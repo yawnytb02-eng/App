@@ -2329,7 +2329,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     if(a === 'mgdel'){ mg.dlg = { kind:b.dataset.loc ? 'local' : 'trash', app:app, name:nameOf(app).n, saved:false, local:!b.dataset.loc && !!localOf(app) }; render(); return true; }
     if(a === 'mgnow'){ var t = (mg.trash || []).filter(function(x){ return x.app === app; })[0]; mg.dlg = { kind:'erase', app:app, name:nameOf(app).n, days:t ? daysLeft(t.at) : 0, saved:false }; render(); return true; }
     if(a === 'mgren'){ mg.dlg = { kind:'rename', app:app, name:nameOf(app).n }; render(); setTimeout(function(){ var i = document.getElementById('mg-name'); if(i){ i.focus(); i.select(); } }, 30); return true; }
-    if(a === 'mgrn'){ var i2 = document.getElementById('mg-name'), v2 = i2 ? i2.value.trim().slice(0, 40) : ''; if(!v2){ toast('Type a name first.'); return true; } metaSet('names', app, v2 === nameOf0(app).n ? '' : v2); mg.dlg = null; toast('Renamed.'); render(); return true; }
+    if(a === 'mgrn'){ var i2 = document.getElementById('mg-name'), v2 = i2 ? i2.value.trim().slice(0, 40) : ''; if(!v2){ toast('Type a name first.'); return true; } metaSet('names', app, v2 === nameOf0(app).n ? '' : v2); (rows || []).forEach(function(r0){ if(r0.app === app) r0.name = nameOf(app); }); mg.dlg = null; toast('Renamed.'); render(); return true; }
     if(a === 'mgarc'){ metaSet('arch', app, 1); toast('Archived. You can restore it from the Archived list.'); render(); return true; }
     if(a === 'mgunarc'){ metaSet('arch', app, 0); toast('Restored to your dashboard.'); render(); return true; }
     if(a === 'mgall'){ downloadAll(); return true; }
