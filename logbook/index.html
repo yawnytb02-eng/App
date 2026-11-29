@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="copyright" content="&copy; 2026 Clean Routine Co. All rights reserved.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://covers.openlibrary.org https://images.openbeautyfacts.org https://*.archive.org https://archive.org; font-src 'self' data:; media-src 'self'; manifest-src 'self' blob:; connect-src 'self' https://itkuknjylgqhrjysarre.supabase.co https://openlibrary.org https://world.openbeautyfacts.org; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://covers.openlibrary.org https://images.openbeautyfacts.org https://*.archive.org https://archive.org https://books.google.com https://*.googleusercontent.com; font-src 'self' data:; media-src 'self'; manifest-src 'self' blob:; connect-src 'self' https://itkuknjylgqhrjysarre.supabase.co https://openlibrary.org https://www.googleapis.com https://world.openbeautyfacts.org; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F7F2E7">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2358,30 +2358,36 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
 
 
   /* Covers on the library cards: shown from the phone; looked up once, quietly, when online. */
-  var busy = false;
-  function tile0(t){ var h = 0; for(var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360; return '<div class="f4-bkc f4-bkt" style="background:hsl(' + h + ',28%,38%)">' + esc((t.trim().charAt(0) || '?').toUpperCase()) + '</div>'; }
-  function fetchCover(title){
-    var f = F(); if(!f.covers) f.covers = {}; if(!f.covTry) f.covTry = {};
-    var key = norm(title); if(busy || !key || f.covers[key] || (f.covTry[key] && Date.now() - f.covTry[key] < 7 * 864e5) || !navigator.onLine) return;
-    busy = true; f.covTry[key] = Date.now();
-    var ac = new AbortController(), to = setTimeout(function(){ ac.abort(); }, 9000);
-    fetch('https://openlibrary.org/search.json?fields=cover_i&limit=5&q=' + encodeURIComponent(title), { signal: ac.signal }).then(function(r){ return r.json(); }).then(function(j){
-      clearTimeout(to); var b = j && j.docs && j.docs.filter(function(d){ return d.cover_i; })[0];
-      if(b && b.cover_i) shrink('https://covers.openlibrary.org/b/id/' + b.cover_i + '-M.jpg', function(img){ busy = false; if(img){ f.covers[key] = img; } saveDB(); if(img) render(); });
-      else { busy = false; saveDB(); }
-    }).catch(function(){ clearTimeout(to); busy = false; });
+  var Q = [], running = false, note = '';
+  function getJ(url, ms){ var ac = new AbortController(), to = setTimeout(function(){ ac.abort(); }, ms || 15000); return fetch(url, { signal: ac.signal }).then(function(r){ clearTimeout(to); if(!r.ok) throw new Error('http ' + r.status); return r.json(); }, function(e){ clearTimeout(to); throw e; }); }
+  /* Google Books first (fast), then Open Library. Resolves to an image link, '' for no match, or throws when no service could be reached. */
+  function findCoverUrl(title, author){
+    var reached = false;
+    var g = 'https://www.googleapis.com/books/v1/volumes?maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks))&q=intitle:' + encodeURIComponent(title) + (author ? '+inauthor:' + encodeURIComponent(author) : '');
+    return getJ(g).then(function(j){ reached = true; var it = (j.items || []).filter(function(x){ return x.volumeInfo && x.volumeInfo.imageLinks && (x.volumeInfo.imageLinks.thumbnail || x.volumeInfo.imageLinks.smallThumbnail); })[0]; if(it){ var l = it.volumeInfo.imageLinks; return String(l.thumbnail || l.smallThumbnail).replace(/^http:/, 'https:').replace('&edge=curl', ''); } return ''; }, function(){ return ''; })
+      .then(function(u){ if(u) return u;
+        return getJ('https://openlibrary.org/search.json?fields=cover_i&limit=6&q=' + encodeURIComponent(title + (author ? ' ' + author : ''))).then(function(j){ reached = true; var d = (j.docs || []).filter(function(x){ return x.cover_i; })[0]; return d ? 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg' : ''; }, function(){ return ''; });
+      }).then(function(u){ if(!u && !reached) throw new Error('unreachable'); return u; });
   }
+  function pump(){
+    if(running || !Q.length) return; var job = Q.shift(), f = F(); running = true;
+    findCoverUrl(job.title, job.author).then(function(u){
+      if(!u){ f.covTry[job.key] = Date.now(); running = false; saveDB(); note = ''; pump(); return; }
+      shrink(u, function(img){ running = false; if(img){ f.covers[job.key] = img; note = ''; saveDB(); render(); } else { f.covTry[job.key] = Date.now(); saveDB(); pump(); } });
+    }, function(){ f.covTry[job.key] = Date.now() - 7 * 864e5 + 120000; running = false; note = 'Could not look up covers right now. It will try again later.'; showNote(); });
+  }
+  function showNote(){ var b = document.querySelector('.bk-add, .add-row-btn'); if(!note || !b || document.getElementById('f4-cvn')) return; b.insertAdjacentHTML('afterend', '<p id="f4-cvn" class="f4-fs" style="text-align:center;margin:6px 0">' + esc(note) + '</p>'); }
   function shelfCovers(){
     var cards = document.querySelectorAll('.bk-card:not(.f4hc)'); if(!cards.length) return;
-    var f = F(), missing = null;
+    var f = F(); if(!f.covers) f.covers = {}; if(!f.covTry) f.covTry = {};
     cards.forEach(function(c){
       var t = c.querySelector('.bk-title'), box = c.querySelector('.bk-cover'); if(!t || !box) return;
-      var title = t.textContent, cv = f.covers && f.covers[norm(title)];
+      var title = t.textContent, key = norm(title), cv = f.covers[key], a = c.querySelector('.bk-author:not(.none)');
       c.classList.add('f4hc');
       if(cv){ box.style.backgroundImage = 'url(' + cv + ')'; box.classList.add('f4-has'); }
-      else if(!missing && title !== 'Untitled') missing = title;
+      else if(title !== 'Untitled' && navigator.onLine && !(f.covTry[key] && Date.now() - f.covTry[key] < 7 * 864e5) && !Q.some(function(q){ return q.key === key; })) Q.push({ key: key, title: title, author: a ? a.textContent.trim() : '' });
     });
-    if(missing) fetchCover(missing);
+    pump(); showNote();
   }
   /* Reading: Open Library lookup, only online. Cover is shrunk and saved on the phone. */
   function msg(t){ var e = document.getElementById('f4-fs'); if(e) e.textContent = t; }
@@ -2413,7 +2419,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
         if(a && b.author_name && !a.value) a.value = b.author_name[0];
         if(pg && b.number_of_pages_median && !pg.value) pg.value = b.number_of_pages_median;
         var done = function(img){ if(img){ var f = F(); if(!f.covers) f.covers = {}; f.covers[norm(q)] = img; saveDB(); } say(img ? 'Found it. Cover saved on this phone.' : 'Found it.'); };
-        if(b.cover_i) shrink('https://covers.openlibrary.org/b/id/' + b.cover_i + '-M.jpg', done); else done(null);
+        findCoverUrl(q, a && a.value ? a.value : '').then(function(u){ if(u) shrink(u, done); else done(null); }, function(){ done(null); });
       }).catch(function(){ clearTimeout(to); say('Could not reach the book list. Try again later.'); });
   };
 })();
@@ -2498,7 +2504,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var p = info(k), q = [p.brand, p.name].filter(Boolean).join(' ').trim();
     if(!q){ say(k, 'Type the name or brand first.'); return; }
     if(!navigator.onLine){ say(k, 'You are offline. Add your own photo instead.'); return; }
-    say(k, 'Looking…'); var ac = new AbortController(), to = setTimeout(function(){ ac.abort(); }, 9000);
+    say(k, 'Looking…'); var ac = new AbortController(), to = setTimeout(function(){ ac.abort(); }, 15000);
     fetch('https://world.openbeautyfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=8&fields=product_name,brands,image_front_small_url&search_terms=' + encodeURIComponent(q), { signal: ac.signal })
       .then(function(r){ return r.json(); }).then(function(j){
         clearTimeout(to); var hit = (j.products || []).filter(function(x){ return x.image_front_small_url; })[0];
