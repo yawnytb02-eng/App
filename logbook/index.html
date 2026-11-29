@@ -2483,8 +2483,30 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       if(more && !more.querySelector('.f4-pa')) more.insertAdjacentHTML('afterbegin', '<div class="f4-pa f4-pm"><label class="f4-pb">' + (o && o.img ? 'Change photo' : 'Add a photo') + '<input type="file" accept="image/*" hidden onchange="f4PPhoto(\'' + id + '\',this.files[0])"></label><button type="button" class="f4-pb" onclick="f4PFind(\'' + id + '\')">Find picture</button>' + (o && o.img ? '<button type="button" class="f4-pb quiet" onclick="f4PDel(\'' + id + '\')">Remove</button>' : '') + '<span class="f4-ps" id="f4-ps-' + id + '"></span></div>');
     });
   }
+  var Q = [], running = false;
+  function getJ(url){ var ac = new AbortController(), to = setTimeout(function(){ ac.abort(); }, 15000); return fetch(url, { signal: ac.signal }).then(function(r){ clearTimeout(to); if(!r.ok) throw new Error('http'); return r.json(); }, function(e){ clearTimeout(to); throw e; }); }
+  function search(q){
+    var u = function(host){ return 'https://world.' + host + '/cgi/search.pl?search_simple=1&action=process&json=1&page_size=8&fields=product_name,brands,image_front_small_url&search_terms=' + encodeURIComponent(q); };
+    var pick = function(j){ var h = (j.products || []).filter(function(x){ return x.image_front_small_url; })[0]; return h ? h.image_front_small_url : ''; };
+    return getJ(u('openbeautyfacts.org')).then(pick);
+  }
+  function pump(){
+    if(running || !Q.length) return; var job = Q.shift(), t = F(); if(!t._try) t._try = {}; running = true;
+    search(job.q).then(function(url){
+      if(!url){ t._try[job.id] = Date.now(); running = false; saveDB(); pump(); return; }
+      fit(url, function(img){ running = false; if(img){ var o = F(); o[job.id] = { img: img, auto: 1 }; saveDB(); render(); } else { t._try[job.id] = Date.now(); saveDB(); pump(); } });
+    }, function(){ t._try[job.id] = Date.now() - 7 * 864e5 + 120000; running = false; });
+  }
+  function queue(){
+    if(!navigator.onLine) return; var t = F(); if(!t._try) t._try = {};
+    document.querySelectorAll('.vt-card').forEach(function(c){
+      var id = c.getAttribute('data-card'); if(t[id] || (t._try[id] && Date.now() - t._try[id] < 7 * 864e5) || Q.some(function(x){ return x.id === id; })) return;
+      var i = info(id), q = [i.brand, i.name].filter(Boolean).join(' ').trim(); if(q.length > 2) Q.push({ id: id, q: q });
+    });
+    pump();
+  }
   var prev = window.render;
-  window.render = function(){ var r = prev.apply(this, arguments); try{ if(ROUTE && ROUTE.view === 'page' && ROUTE.pageId === 'income') dress(); }catch(e){} return r; };
+  window.render = function(){ var r = prev.apply(this, arguments); try{ if(ROUTE && ROUTE.view === 'page' && ROUTE.pageId === 'income'){ dress(); queue(); } }catch(e){} return r; };
   function say(k, t){ var e = document.getElementById('f4-ps-' + k); if(e) e.textContent = t; }
   function fit(src, cb){
     var plain = function(){ var q = new Image(); q.onload = function(){ cb(src); }; q.onerror = function(){ cb(null); }; q.src = src; };
@@ -2493,7 +2515,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     im.onerror = plain; im.src = src;
   }
 
-  function put(k, img){ var o = F(); if(img) o[k] = { img: img }; else delete o[k]; saveDB(); render(); }
+  function put(k, img){ var o = F(); if(img) o[k] = { img: img }; else { delete o[k]; if(!o._try) o._try = {}; o._try[k] = Date.now(); } saveDB(); render(); }
   window.f4PPhoto = function(k, file){
     if(!file) return; say(k, 'Saving…'); var fr = new FileReader();
     fr.onload = function(){ fit(fr.result, function(img){ if(img) put(k, img); else say(k, 'Could not read that photo.'); }); };
