@@ -928,6 +928,16 @@ html[data-look=glass] body nav.bottom-tabs,html[data-look=glass] body .bottom-ta
  html body #app:has(>.home-hero){max-width:none;width:100%;box-sizing:border-box;padding-left:32px;padding-right:32px}
  html body #app:has(>.home-hero)>.f5-fold{box-sizing:border-box;max-width:100%;margin-left:0!important;margin-right:0!important;width:100%}
 }
+@media(min-width:1100px){
+ html body .home-hero{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"b s" "h s" "q s" "v s";column-gap:48px;align-content:center;padding:32px 72px 32px 40px!important;min-height:0}
+ html body .home-hero>.brand{grid-area:b;margin:0 0 6px}
+ html body .home-hero>.headline{grid-area:h;margin:0 0 10px;font-size:clamp(30px,3vw,42px)}
+ html body .home-hero>.day-quote{grid-area:q;margin:0 0 14px;max-width:46ch}
+ html body .home-hero>.lb-saved{grid-area:v;margin:0}
+ html body .home-hero>.f5-stats{grid-area:s;align-self:center;display:grid!important;grid-template-columns:repeat(3,1fr);gap:12px;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left}
+ html body .home-hero>.f5-stats>span{display:flex;flex-direction:column;gap:4px;padding:18px 18px 16px;border-radius:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);font-size:12.5px;line-height:1.2;opacity:1}
+ html body .home-hero>.f5-stats>span>b{font-size:clamp(28px,2.8vw,40px);font-weight:700;line-height:1;letter-spacing:-.02em}
+}
 </style>
 <script id="lb-glue">
 (function(){
