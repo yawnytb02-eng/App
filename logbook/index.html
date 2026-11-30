@@ -892,6 +892,11 @@ html[data-look=glass] body .focus-card *:not(button):not(svg):not(path):not(inpu
 /* hide scrollbars everywhere, scrolling still works */
 html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
+.f5-stats{all:unset;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 2px;cursor:pointer;font-size:14px;opacity:.92;-webkit-tap-highlight-color:transparent}
+.f5-stats b{font-weight:800;font-size:16px;margin-right:3px}
+.f5-stats:active{opacity:.7}
+.focus-card.f5-idle .focus-head{display:none}
+.focus-card.f5-idle .focus-idle{padding-top:20px;padding-bottom:20px}
 </style>
 <script id="lb-glue">
 (function(){
@@ -2904,7 +2909,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var row = app.querySelector('.week-strip-row'), hint = app.querySelector('.lb-hint');
     var wsc = app.querySelector('.week-summary-card'), fc = app.querySelector('.focus-card');
     if(!row) return;
-    var anchor = hint || row;
+    var anchor = hint || row, idle = fc && fc.querySelector('.focus-idle') && !fc.querySelector('.focus-card-body');
     var kids = body ? [].slice.call(body.children) : [], idx = -1;
     kids.forEach(function(e, i){ if(idx < 0 && e.classList.contains('section-label') && /^Setup/i.test((e.textContent || '').trim())) idx = i; });
     var pagesNodes = idx < 0 ? kids : kids.slice(0, idx), setupNodes = idx < 0 ? [] : kids.slice(idx);
@@ -2913,8 +2918,17 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var wrap = document.createElement('div'); wrap.className = 'f5-today'; pagesNodes.forEach(function(n){ wrap.appendChild(n); });
     anchor.insertAdjacentElement('afterend', wrap);
     var after = wrap;
-    if(wsc){ after.insertAdjacentElement('afterend', wsc); after = wsc; }
-    if(tt){ after.insertAdjacentElement('afterend', tt); after = tt; }
+    if(wsc){
+      var nums = wsc.querySelectorAll('.streak-box .num'), ring = wsc.querySelector('.ring-center'), hq = app.querySelector('.home-hero .day-quote');
+      if(hq && nums.length > 1 && !app.querySelector('.f5-stats')){
+        var st = document.createElement('button'); st.type = 'button'; st.className = 'f5-stats'; st.setAttribute('onclick', "nav('tracker')"); st.setAttribute('aria-label', 'Open Progress');
+        st.innerHTML = '<span><b>' + esc2(nums[0].textContent) + '</b> day streak</span><span><b>' + esc2(nums[1].textContent) + '</b> logged</span>' + (ring ? '<span><b>' + esc2(ring.textContent) + '</b> today</span>' : '');
+        hq.insertAdjacentElement('afterend', st);
+      }
+      wsc.remove();
+    }
+    if(fc && idle) fc.classList.add('f5-idle');
+    if(tt) setupNodes.unshift(tt);
     if(toggle){
       if(setupNodes.length){ var f2 = mkFold('setup', 'Setup and more', 'monthly pages', setupNodes); toggle.replaceWith(f2); }
       else toggle.remove();
