@@ -646,6 +646,8 @@ details.raw{margin:2px 0 8px}details.raw summary{cursor:pointer;font-size:12.5px
 
 
 /* ---------- 1.5: grouped nav, glass, new dashboard ---------- */
+html,body,*{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
 html[data-lk=glass]{background:var(--bg)}
 html[data-lk=glass] body{background:transparent !important}
 html[data-lk=glass] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70vmax 52vmax at 0% 0%,color-mix(in srgb,var(--acc) 80%,transparent),transparent 62%),radial-gradient(60vmax 50vmax at 105% 30%,rgba(90,170,200,.7),transparent 62%),radial-gradient(70vmax 55vmax at 20% 105%,rgba(230,110,150,.65),transparent 62%),radial-gradient(40vmax 40vmax at 90% 95%,rgba(150,110,230,.55),transparent 62%)}
