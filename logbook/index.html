@@ -851,7 +851,7 @@ html[data-look=glass]{--g:rgba(255,255,255,.55);--g2:rgba(255,255,255,.7);--gl:r
 html[data-look=glass][data-theme=dark]{--g:rgba(40,34,30,.5);--g2:rgba(50,44,38,.65);--gl:rgba(255,255,255,.12);--gs:0 8px 32px rgba(0,0,0,.35)}
 html[data-look=glass] body{background:radial-gradient(60vmax 50vmax at 10% -10%,rgba(214,150,90,.45),transparent 60%),radial-gradient(50vmax 45vmax at 105% 20%,rgba(120,150,110,.38),transparent 60%),radial-gradient(60vmax 50vmax at 30% 110%,rgba(200,120,120,.3),transparent 60%),var(--bg);background-attachment:fixed}
 html[data-look=glass][data-theme=dark] body{background:radial-gradient(60vmax 50vmax at 10% -10%,rgba(190,120,60,.32),transparent 60%),radial-gradient(50vmax 45vmax at 105% 20%,rgba(80,120,90,.3),transparent 60%),radial-gradient(60vmax 50vmax at 30% 110%,rgba(150,80,90,.25),transparent 60%),var(--bg);background-attachment:fixed}
-html[data-look=glass] body .week-day,html[data-look=glass] body .week-summary-card,html[data-look=glass] body .focus-card,html[data-look=glass] body .in-card,html[data-look=glass] body .settings-section,html[data-look=glass] body .f4-card,html[data-look=glass] body .bxs-empty,html[data-look=glass] body .page-tile,html[data-look=glass] body .f5-fold,html[data-look=glass] body .f5-look,html[data-look=glass] body .assist-toggle{background:var(--g);border:1px solid var(--gl);box-shadow:var(--gs);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+html[data-look=glass] body .week-day:not(.selected):not(.today),html[data-look=glass] body .week-summary-card,html[data-look=glass] body .focus-card,html[data-look=glass] body .in-card,html[data-look=glass] body .settings-section,html[data-look=glass] body .f4-card,html[data-look=glass] body .bxs-empty,html[data-look=glass] body .page-tile,html[data-look=glass] body .f5-fold,html[data-look=glass] body .f5-look,html[data-look=glass] body .assist-toggle{background:var(--g);border:1px solid var(--gl);box-shadow:var(--gs);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
 html[data-look=glass] body .week-summary-card,html[data-look=glass] body .focus-card,html[data-look=glass] body .settings-section,html[data-look=glass] body .f5-fold,html[data-look=glass] body .f5-look{border-radius:26px}
 html[data-look=glass] body .settings-row,html[data-look=glass] body .f5-look3 button{background:transparent}
 html[data-look=glass] body .f5-look3 button{background:var(--g2)}
@@ -876,6 +876,19 @@ html body .sheet .pill-row.ui-chips:has(.pill:nth-child(7)){flex-wrap:wrap;overf
 html body .sheet .pill-row.ui-chips{position:relative;z-index:0;padding-bottom:2px}
 html body .sheet .ui-otherrow{position:relative;z-index:1;clear:both;margin-top:14px}
 html body .sheet .ui-sheetbody{max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* Glass, stronger: real colour behind the glass (fixed pseudo-element, works on iPhone too) */
+html[data-look=glass]{background:var(--bg)}
+html[data-look=glass] body{background:transparent !important}
+html[data-look=glass] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70vmax 52vmax at 0% 0%,color-mix(in srgb,var(--accent) 85%,transparent),transparent 62%),radial-gradient(60vmax 50vmax at 105% 30%,rgba(90,170,200,.75),transparent 62%),radial-gradient(70vmax 55vmax at 20% 105%,rgba(230,110,150,.7),transparent 62%),radial-gradient(40vmax 40vmax at 90% 95%,rgba(150,110,230,.6),transparent 62%)}
+html[data-look=glass][data-theme=dark] body::before{background:radial-gradient(70vmax 52vmax at 0% 0%,color-mix(in srgb,var(--accent) 70%,transparent),transparent 62%),radial-gradient(60vmax 50vmax at 105% 30%,rgba(50,120,170,.65),transparent 62%),radial-gradient(70vmax 55vmax at 20% 105%,rgba(170,60,110,.6),transparent 62%),radial-gradient(40vmax 40vmax at 90% 95%,rgba(100,70,190,.55),transparent 62%)}
+html[data-look=glass]{--g:rgba(255,255,255,.28);--g2:rgba(255,255,255,.4);--gl:rgba(255,255,255,.7);--gs:0 8px 32px rgba(60,40,20,.14), inset 0 1px 0 rgba(255,255,255,.7)}
+html[data-look=glass][data-theme=dark]{--g:rgba(255,255,255,.09);--g2:rgba(255,255,255,.14);--gl:rgba(255,255,255,.22);--gs:0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2)}
+html[data-look=glass] body .week-day:not(.selected):not(.today),html[data-look=glass] body .week-summary-card,html[data-look=glass] body .focus-card,html[data-look=glass] body .in-card,html[data-look=glass] body .settings-section,html[data-look=glass] body .f4-card,html[data-look=glass] body .bxs-empty,html[data-look=glass] body .page-tile,html[data-look=glass] body .f5-fold,html[data-look=glass] body .f5-look,html[data-look=glass] body .assist-toggle,html[data-look=glass] body .bar-btn,html[data-look=glass] body .theme-toggle,html[data-look=glass] body .back,html[data-look=glass] body .date-pill{-webkit-backdrop-filter:blur(16px) saturate(1.9);backdrop-filter:blur(16px) saturate(1.9)}
+html[data-look=glass] body .bar-btn,html[data-look=glass] body .theme-toggle,html[data-look=glass] body .back,html[data-look=glass] body .date-pill{background:var(--g);border:1px solid var(--gl);box-shadow:var(--gs)}
+html[data-look=glass] body .bottom-tabs{background:var(--g2)}
+html[data-look=glass] #app,html[data-look=glass] #app>div:not(.home-hero),html[data-look=glass] .app-bar,html[data-look=glass] .topbar,html[data-look=glass] .focus-card>*,html[data-look=glass] .app-shell{background:transparent !important}
+html[data-look=glass] body .focus-card{background:var(--g) !important}
+html[data-look=glass] body .focus-card *:not(button):not(svg):not(path):not(input):not(select){background:transparent !important}
 </style>
 <script id="lb-glue">
 (function(){
@@ -2888,21 +2901,19 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var row = app.querySelector('.week-strip-row'), hint = app.querySelector('.lb-hint');
     var wsc = app.querySelector('.week-summary-card'), fc = app.querySelector('.focus-card');
     if(!row) return;
-    var anchor = hint || row, idle = fc && fc.querySelector('.focus-idle') && !fc.querySelector('.focus-card-body');
-    if(fc && !idle) anchor = fc;
+    var anchor = hint || row;
     var kids = body ? [].slice.call(body.children) : [], idx = -1;
     kids.forEach(function(e, i){ if(idx < 0 && e.classList.contains('section-label') && /^Setup/i.test((e.textContent || '').trim())) idx = i; });
     var pagesNodes = idx < 0 ? kids : kids.slice(0, idx), setupNodes = idx < 0 ? [] : kids.slice(idx);
+    var tt = null; setupNodes = setupNodes.filter(function(n){ if(!tt && (n.classList.contains('clock-strip') || n.querySelector && n.querySelector('.clock-strip'))){ tt = n; return false; } return true; });
+    if(fc){ anchor.insertAdjacentElement('afterend', fc); anchor = fc; }
     var wrap = document.createElement('div'); wrap.className = 'f5-today'; pagesNodes.forEach(function(n){ wrap.appendChild(n); });
     anchor.insertAdjacentElement('afterend', wrap);
     var after = wrap;
     if(wsc){ after.insertAdjacentElement('afterend', wsc); after = wsc; }
-    if(fc && idle){
-      var sub = ''; try{ sub = (fc.querySelector('.focus-head') || {}).textContent.replace(/\s+/g, ' ').trim().slice(0, 40); }catch(e){}
-      var fold = mkFold('sched', 'Schedule', sub, [fc]); after.insertAdjacentElement('afterend', fold); after = fold;
-    }
+    if(tt){ after.insertAdjacentElement('afterend', tt); after = tt; }
     if(toggle){
-      if(setupNodes.length){ var f2 = mkFold('setup', 'Setup and more', 'monthly pages, timetable', setupNodes); toggle.replaceWith(f2); }
+      if(setupNodes.length){ var f2 = mkFold('setup', 'Setup and more', 'monthly pages', setupNodes); toggle.replaceWith(f2); }
       else toggle.remove();
     }
   }
