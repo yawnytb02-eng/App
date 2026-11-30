@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="copyright" content="&copy; 2026 Clean Routine Co. All rights reserved.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://covers.openlibrary.org https://images.openbeautyfacts.org https://*.archive.org https://archive.org https://books.google.com https://*.googleusercontent.com https://*.gstatic.com; font-src 'self' data:; media-src 'self'; manifest-src 'self' blob:; connect-src 'self' https://itkuknjylgqhrjysarre.supabase.co https://openlibrary.org https://www.googleapis.com https://world.openbeautyfacts.org; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F7F2E7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -937,6 +937,19 @@ html[data-look=glass] body nav.bottom-tabs,html[data-look=glass] body .bottom-ta
  html body .home-hero>.f5-stats{grid-area:s;align-self:center;display:grid!important;grid-template-columns:repeat(3,1fr);gap:12px;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left}
  html body .home-hero>.f5-stats>span{display:flex;flex-direction:column;gap:4px;padding:18px 18px 16px;border-radius:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);font-size:12.5px;line-height:1.2;opacity:1}
  html body .home-hero>.f5-stats>span>b{font-size:clamp(28px,2.8vw,40px);font-weight:700;line-height:1;letter-spacing:-.02em}
+}
+
+/* 1.8: feel like an installed app, not a web page */
+html,body{-webkit-touch-callout:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html body,html body *{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body{-webkit-user-select:none;user-select:none}
+html body input,html body textarea,html body [contenteditable="true"],html body .f5-sel,html body .lb-note,html body .note-text,html body pre{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+html body img,html body svg{-webkit-user-drag:none;user-drag:none}
+html body a,html body img{-webkit-touch-callout:none}
+@media(hover:none) and (pointer:coarse){
+ html body button,html body .box-card,html body .focus-card,html body [role=button]{transition:transform .12s ease,opacity .12s ease}
+ html body button:active,html body [role=button]:active{transform:scale(.97)}
+ html body .bottom-tabs button:active{transform:scale(.92)}
 }
 </style>
 <script id="lb-glue">
@@ -3103,6 +3116,16 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       }
     }catch(e){}
   }
+
+
+  /* ---------- app feel: no pinch / double-tap zoom, no page drag ---------- */
+  (function(){
+    try{
+      ['gesturestart','gesturechange','gestureend'].forEach(function(ev){ document.addEventListener(ev, function(e){ e.preventDefault(); }, {passive:false}); });
+      document.addEventListener('touchmove', function(e){ if(e.touches && e.touches.length > 1) e.preventDefault(); }, {passive:false});
+      document.addEventListener('dragstart', function(e){ if(e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+    }catch(e){}
+  })();
 
   /* ---------- render hook ---------- */
   var prev = window.render;
