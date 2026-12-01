@@ -1022,6 +1022,26 @@ html body .week-strip-row:has(>.today-chip)>.week-strip{width:100%}
 .f6-preset b{display:block;font-size:14px}.f6-preset span{font-size:12px;color:var(--muted)}
 @media(min-width:1200px){html body #app:has(>.home-hero)>.f6-quest,html body #app:has(>.home-hero)>.f6-restlink,html body #app:has(>.home-hero)>.f6-restnote{grid-column:1/-1}}
 @media(max-width:1199px){.f6-quest{margin-left:14px;margin-right:14px}.f6-restlink,.f6-restnote{margin-left:14px;margin-right:14px}}
+/* ===== 2.0 partner sharing ===== */
+.f7-h{padding:14px 16px 4px}.f7-h b{display:block;font-size:15px}.f7-h span{font-size:12.5px;color:var(--muted);line-height:1.4}
+.f7-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+.f7-row b{display:block;font-size:14.5px}.f7-row span{display:block;font-size:12.5px;color:var(--muted)}
+.f7-row button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font-weight:700;border-radius:999px;padding:8px 14px;font-size:13px}
+.f7-dim{color:var(--muted);font-size:13px}
+.f7-code{font-size:34px;font-weight:800;letter-spacing:.14em;text-align:center;padding:18px 8px;margin:0 0 14px;border-radius:18px;background:var(--accent-soft);user-select:text;-webkit-user-select:text}
+.f7-chk{display:flex;gap:10px;align-items:center;padding:9px 2px;font-size:14.5px}
+.f7-fields{margin:0 0 12px;max-height:200px;overflow:auto}
+.f7-jin{text-transform:uppercase;letter-spacing:.12em;text-align:center;font-weight:700}
+.f7-err{color:#b3261e;margin:-4px 0 12px}
+.f7-day{padding:10px 0;border-top:1px solid var(--line)}
+.f7-dl{font-weight:600;font-size:14px;display:flex;gap:10px;align-items:center}.f7-dl i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent,#fff);font-size:12px}
+.f7-df{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 0 32px;font-size:13px;color:var(--muted)}.f7-df b{color:var(--ink)}
+.f7-home{margin:0 0 10px}
+.f7-hrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;margin:0 0 6px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13.5px}
+.f7-hrow i{flex:0 0 24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px}
+.f7-hrow i.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+@media(max-width:1199px){.f7-home{margin-left:14px;margin-right:14px}}
+@media(min-width:1200px){html body #app:has(>.home-hero)>.f7-home{grid-column:1/-1}}
 </style>
 <script id="lb-glue">
 (function(){
@@ -3435,6 +3455,183 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
         return out;
       };
       r1.__f6 = 1; window.render = r1;
+    }
+  }catch(e){}
+})();
+/* ===== 2.0: share a box with a partner (Locket style) ===== */
+(function(){
+  if(window.__f7) return; window.__f7 = 1;
+  function esc4(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function today(){ try{ return todayStr(); }catch(e){ return new Date().toISOString().slice(0, 10); } }
+  function addD(s, n){ var d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function bn(id){ try{ return bxBoxName(id); }catch(e){ return id; } }
+  function sig(){ try{ return !!(window.CLOUD && CLOUD.signedIn && CLOUD.signedIn()); }catch(e){ return false; } }
+  function appId(){ var a = String(typeof STORAGE_KEY === 'string' ? STORAGE_KEY : 'logbook'); return a.length < 3 ? 'logbook' : a.slice(0, 60); }
+  function pretty(k){ return String(k).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^./, function(c){ return c.toUpperCase(); }); }
+  function sh(html){ try{ openSheet(html); }catch(e){} }
+  function closeS(){ try{ closeSheet(); }catch(e){} }
+  function head(t){ return '<div class="sheet-title"><span>' + esc4(t) + '</span><button class="sheet-close" onclick="closeSheet()" aria-label="Close">&times;</button></div>'; }
+  function myShares(){ if(!DB.shares || typeof DB.shares !== 'object') DB.shares = {}; return DB.shares; }
+  function say(t){ try{ flashSaved(t); }catch(e){} }
+  function fail(r){
+    var c = r && r.json && r.json.code, m = r && r.json && r.json.message;
+    if(c === 'P0402' || /steady required/.test(m || '')) return 'Sharing is part of Steady. Both of you need it.';
+    if(c === 'P0404' || /invalid or expired/.test(m || '')) return 'That code is not valid, or it has expired. Ask for a new one.';
+    if(c === 'P0429') return 'You have reached the sharing limit. End one first.';
+    if(r && r.status === 401) return 'Sign in again to share.';
+    return 'Could not do that right now. Check your connection and try again.';
+  }
+  function needSignIn(){ sh(head('Sign in to share') + '<div class="f6-sheet"><p class="f6-p">Sharing works through your account, so both of you need to be signed in. You can sign in from Settings.</p></div>'); }
+
+  /* ----- what gets shared ----- */
+  function fieldsOf(boxId){
+    var seen = {}; Object.keys(DB.days || {}).forEach(function(d){ var p = DB.days[d].pages && DB.days[d].pages[boxId]; if(!p) return; Object.keys(p).forEach(function(k){ if(k.charAt(0) === '_') return; var v = p[k]; if(typeof v === 'string' && (v.length > 300 || /^data:/.test(v))) return; if(typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') seen[k] = 1; }); });
+    return Object.keys(seen);
+  }
+  function build(entry){
+    var out = { name: entry.name || 'A friend', streak: DB.streak || 0, box: bn(entry.box), boxId: entry.box, days: {}, sentAt: Date.now() }, t = today();
+    for(var i = 0; i < 14; i++){
+      var d = addD(t, -i), p = DB.days && DB.days[d] && DB.days[d].pages && DB.days[d].pages[entry.box];
+      if(!p || !p._touched){ continue; }
+      var f = {}; if(entry.fields === null || entry.fields === undefined) { Object.keys(p).forEach(function(k){ if(k.charAt(0) === '_') return; var v = p[k]; if((typeof v === 'string' && v.length <= 300 && !/^data:/.test(v)) || typeof v === 'number' || typeof v === 'boolean') f[k] = v; }); }
+      else (entry.fields || []).forEach(function(k){ if(p[k] != null && p[k] !== '') f[k] = p[k]; });
+      out.days[d] = { done: true, f: f };
+    }
+    return out;
+  }
+  var lastHash = {};
+  window.f7Push = function(force){
+    if(!sig()) return; var s = myShares(), ids = Object.keys(s); if(!ids.length) return;
+    ids.forEach(function(id){
+      var e = s[id], pl = build(e), h = JSON.stringify(pl.days) + pl.streak;
+      if(!force && lastHash[id] === h) return; lastHash[id] = h;
+      CLOUD.api('POST', 'rpc/share_update', { p_id: id, p_scope: { box: e.box, fields: e.fields === undefined ? null : e.fields }, p_payload: pl }).then(function(r){ if(!r.ok) lastHash[id] = ''; }, function(){ lastHash[id] = ''; });
+    });
+  };
+  var pushT = null; function pushSoon(){ clearTimeout(pushT); pushT = setTimeout(function(){ try{ window.f7Push(false); }catch(e){} }, 4000); }
+
+  /* ----- share a box ----- */
+  window.f7Share = function(boxId){
+    if(!sig()) return needSignIn();
+    var fs = fieldsOf(boxId), nm = (DB.shareName || '');
+    var list = fs.length ? '<div class="f7-fields" id="f7-fl" hidden>' + fs.map(function(k){ return '<label class="f7-chk"><input type="checkbox" value="' + esc4(k) + '" checked> <span>' + esc4(pretty(k)) + '</span></label>'; }).join('') + '</div>' : '';
+    sh(head('Share ' + bn(boxId)) + '<div class="f6-sheet"><p class="f6-p">Your partner sees when you finish this box, your streak, and only what you choose below. Nothing else from your logbook.</p>'
+      + '<input id="f7-name" class="f6-in" maxlength="30" placeholder="Your name for your partner" value="' + esc4(nm) + '">'
+      + '<div class="f6-chips"><button type="button" class="f6-chip on" id="f7-whole" onclick="f7Mode(true)">Whole box</button>' + (fs.length ? '<button type="button" class="f6-chip" id="f7-pick" onclick="f7Mode(false)">Pick fields</button>' : '') + '</div>' + list
+      + '<button type="button" class="f6-go" onclick="f7Create(\'' + boxId + '\')">Get an invite code</button></div>');
+  };
+  window.f7Mode = function(whole){ var a = document.getElementById('f7-whole'), b = document.getElementById('f7-pick'), l = document.getElementById('f7-fl'); if(a) a.classList.toggle('on', whole); if(b) b.classList.toggle('on', !whole); if(l) l.hidden = whole; };
+  window.f7Create = function(boxId){
+    var name = ((document.getElementById('f7-name') || {}).value || '').trim() || 'A friend', l = document.getElementById('f7-fl'), fields = null;
+    if(l && !l.hidden){ fields = [].slice.call(l.querySelectorAll('input:checked')).map(function(i){ return i.value; }); }
+    DB.shareName = name; var entry = { box: boxId, fields: fields, name: name }, pl = build(entry);
+    CLOUD.api('POST', 'rpc/share_create', { p_app: appId(), p_label: name, p_scope: { box: boxId, fields: fields }, p_payload: pl }).then(function(r){
+      var row = r.ok && r.json && (Array.isArray(r.json) ? r.json[0] : r.json);
+      if(!row || !row.id){ sh(head('Could not share') + '<div class="f6-sheet"><p class="f6-p">' + esc4(fail(r)) + '</p></div>'); return; }
+      entry.code = row.code; entry.at = Date.now(); myShares()[row.id] = entry; saveDB(); lastHash[row.id] = JSON.stringify(pl.days) + pl.streak;
+      f7Code(row.id);
+    }, function(){ sh(head('Could not share') + '<div class="f6-sheet"><p class="f6-p">Check your connection and try again.</p></div>'); });
+  };
+  window.f7Code = function(id){
+    var e = myShares()[id]; if(!e) return;
+    sh(head('Invite code') + '<div class="f6-sheet"><p class="f6-p">Send this to your partner. They open Settings, then Partner, and enter it. It works once and lasts 2 days.</p><div class="f7-code">' + esc4(e.code || '') + '</div>'
+      + '<button type="button" class="f6-go" onclick="f7Copy(\'' + id + '\')">Copy invite</button></div>');
+  };
+  window.f7Copy = function(id){
+    var e = myShares()[id]; if(!e) return; var txt = 'Join me on Clean Routine. Open the app, go to Settings, then Partner, and enter this code: ' + e.code;
+    try{ navigator.clipboard.writeText(txt).then(function(){ say('Invite copied'); }, function(){ say('Select the code to copy it'); }); }catch(x){ say('Select the code to copy it'); }
+  };
+  window.f7End = function(id){
+    CLOUD.api('POST', 'rpc/share_end', { p_id: id }).then(function(r){ delete myShares()[id]; fromThem = null; saveDB(); closeS(); say('Sharing ended'); render(); }, function(){ say('Could not end it. Try again.'); });
+  };
+  window.f7Renew = function(id){
+    CLOUD.api('POST', 'rpc/share_renew', { p_id: id }).then(function(r){ var c = r.ok ? r.json : null; if(typeof c === 'string' && c){ myShares()[id].code = c; saveDB(); f7Code(id); } else say('Could not make a new code'); }, function(){ say('Could not make a new code'); });
+  };
+
+  /* ----- join and view ----- */
+  window.f7Join = function(){
+    if(!sig()) return needSignIn();
+    sh(head('Join with a code') + '<div class="f6-sheet"><p class="f6-p">Enter the 8 letter code your partner sent you.</p><input id="f7-jc" class="f6-in f7-jin" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="ABCD2345"><button type="button" class="f6-go" onclick="f7JoinGo()">Join</button></div>');
+  };
+  window.f7JoinGo = function(){
+    var c = ((document.getElementById('f7-jc') || {}).value || '').trim(); if(c.length < 6) return;
+    CLOUD.api('POST', 'rpc/share_accept', { p_code: c }).then(function(r){
+      var row = r.ok && r.json && (Array.isArray(r.json) ? r.json[0] : r.json);
+      if(!row || !row.id){ var p = document.querySelector('#f7-jc'); if(p){ p.insertAdjacentHTML('afterend', '<p class="f6-p f7-err">' + esc4(fail(r)) + '</p>'); } return; }
+      fromThem = null; closeS(); say('Connected with ' + (row.label || 'your partner')); render();
+    }, function(){ say('Check your connection and try again.'); });
+  };
+  var fromThem = null, fetchedAt = 0;
+  function loadThem(cb, force){
+    if(!sig()){ cb([]); return; }
+    if(!force && fromThem && Date.now() - fetchedAt < 120000){ cb(fromThem); return; }
+    var uid = ''; try{ uid = CLOUD.userId(); }catch(e){}
+    CLOUD.api('GET', 'logbook_shares?select=id,label,scope,payload,updated_at,owner&partner=eq.' + encodeURIComponent(uid) + '&order=updated_at.desc').then(function(r){ fromThem = r.ok && Array.isArray(r.json) ? r.json : (fromThem || []); fetchedAt = Date.now(); cb(fromThem); }, function(){ cb(fromThem || []); });
+  }
+  function dayLine(d, v){ var dt = new Date(d + 'T12:00:00'), lab = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); var f = v && v.f ? Object.keys(v.f).map(function(k){ return '<span>' + esc4(pretty(k)) + ': <b>' + esc4(v.f[k]) + '</b></span>'; }).join('') : ''; return '<div class="f7-day"><div class="f7-dl"><i>✓</i>' + lab + '</div>' + (f ? '<div class="f7-df">' + f + '</div>' : '') + '</div>'; }
+  window.f7View = function(id){
+    loadThem(function(list){
+      var s = list.filter(function(x){ return x.id === id; })[0]; if(!s){ say('Could not load it'); return; }
+      var p = s.payload || {}, ds = Object.keys(p.days || {}).sort().reverse();
+      sh(head(esc4(s.label || p.name || 'Partner')) + '<div class="f6-sheet"><p class="f6-p"><b>' + esc4(p.box || 'A box') + '</b> · ' + (p.streak || 0) + ' day streak</p>' + (ds.length ? ds.slice(0, 10).map(function(d){ return dayLine(d, p.days[d]); }).join('') : '<p class="f6-p">Nothing finished in the last 2 weeks.</p>')
+        + '<button type="button" class="f6-link" onclick="f7End(\'' + id + '\')">Stop seeing this</button></div>');
+    }, true);
+  };
+
+  /* ----- Settings group ----- */
+  function settings(){
+    if(document.getElementById('f7-set')) return;
+    var secs = document.querySelectorAll('.settings-section'); if(!secs.length) return;
+    var look = null; secs.forEach(function(s){ if(!look && s.querySelector('.f5-look')) look = s; });
+    var host = look || secs[0], g = document.createElement('div'); g.className = 'settings-section c4-group'; g.id = 'f7-set';
+    g.innerHTML = '<div class="f7-h"><b>Partner</b><span>Share a box with one person, like a Locket. They see only what you choose.</span></div><div id="f7-body"><div class="f7-row f7-dim">Loading…</div></div>';
+    host.insertAdjacentElement('afterend', g);
+    paintSettings();
+  }
+  function paintSettings(){
+    var b = document.getElementById('f7-body'); if(!b) return; var mine = myShares(), ids = Object.keys(mine);
+    function rows(list){
+      var h = ids.map(function(id){ var e = mine[id]; return '<div class="f7-row"><div><b>' + esc4(bn(e.box)) + '</b><span>Shared by you' + (e.code ? ' · waiting, code ' + esc4(e.code) : '') + '</span></div><button type="button" onclick="' + (e.code ? 'f7Code' : 'f7End') + '(\'' + id + '\')">' + (e.code ? 'Show code' : 'End') + '</button></div>'; }).join('');
+      h += list.map(function(x){ var p = x.payload || {}; return '<div class="f7-row"><div><b>' + esc4(x.label || p.name || 'Partner') + '</b><span>' + esc4(p.box || 'A box') + ' · ' + (p.streak || 0) + ' day streak</span></div><button type="button" onclick="f7View(\'' + x.id + '\')">Open</button></div>'; }).join('');
+      if(!h) h = '<div class="f7-row f7-dim">Nothing shared yet. Open any box and tap “Share this box”.</div>';
+      h += '<div class="f7-row"><div><b>Have a code?</b><span>Join a partner\'s shared box</span></div><button type="button" onclick="f7Join()">Join</button></div>';
+      b.innerHTML = h;
+    }
+    if(!sig()){ b.innerHTML = '<div class="f7-row f7-dim">Sign in to share a box with a partner.</div>'; return; }
+    loadThem(rows, false);
+  }
+
+  /* ----- box page link and Today row ----- */
+  function pageLink(){
+    var id = ROUTE && ROUTE.pageId; if(!id || document.getElementById('f7-link')) return;
+    var bar = document.getElementById('f6-page'); if(!bar) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'f7-link'; b.className = 'f6-whylink'; b.textContent = 'Share this box'; b.setAttribute('onclick', "f7Share('" + id + "')"); bar.appendChild(b);
+  }
+  function homeRow(){
+    var app = document.getElementById('app'); if(!app || document.getElementById('f7-home') || !sig()) return;
+    loadThem(function(list){
+      var cur = document.getElementById('app'); if(!list.length || !cur || document.getElementById('f7-home') || (ROUTE && ROUTE.view !== 'home')) return; var host = cur.querySelector('.f5-today'); if(!host) return; var t = today();
+      var el = document.createElement('div'); el.id = 'f7-home'; el.className = 'f7-home';
+      el.innerHTML = list.slice(0, 2).map(function(x){ var p = x.payload || {}, did = p.days && p.days[t]; return '<button type="button" class="f7-hrow" onclick="f7View(\'' + x.id + '\')"><i class="' + (did ? 'on' : '') + '">' + (did ? '✓' : '') + '</i><span><b>' + esc4(x.label || p.name || 'Partner') + '</b> ' + (did ? 'finished ' + esc4(p.box || 'a box') + ' today' : 'has not finished ' + esc4(p.box || 'it') + ' yet') + '</span></button>'; }).join('');
+      host.insertAdjacentElement('beforebegin', el);
+    }, false);
+  }
+
+  try{
+    var r0 = window.render;
+    if(typeof r0 === 'function' && !r0.__f7){
+      var r1 = function(){
+        var out = r0.apply(this, arguments);
+        try{
+          var v = ROUTE && ROUTE.view;
+          if(v === 'settings') settings();
+          else if(v === 'page') pageLink();
+          else if(v === 'home') homeRow();
+          if(Object.keys(myShares()).length) pushSoon();
+        }catch(e){ try{ console.warn('f7', e); }catch(_){} }
+        return out;
+      };
+      r1.__f7 = 1; window.render = r1;
     }
   }catch(e){}
 })();
