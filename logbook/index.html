@@ -3354,13 +3354,54 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     if(r.streak >= 3) c.push(['●', plural(r.streak, 'day', 'days') + ' in a row', 'Rest days count as safe, so it only breaks if you stop without one.']);
     return c;
   }
+
+  /* ---------- typed insights: each field type explains itself in words ---------- */
+  try{ window.__fxc = typeof FXC !== 'undefined' ? FXC : null; }catch(e){}
+  var TY_NUM = { number: 1, duration: 1, money: 1, percent: 1 };
+  function fieldList(boxId){
+    var out = [];
+    try{ var cfg = bxCfg(boxId); if(cfg && cfg.fields) cfg.fields.forEach(function(f){ if(f.deleted) return; out.push({ key: 'cf_' + f.id, label: f.label, type: f.type, unit: f.unit, max: f.max }); }); }catch(e){}
+    try{ if(typeof FXC !== 'undefined' && FXC[boxId]) FXC[boxId].forEach(function(f){ var ty = { r: 'scale', n: 'number', y: 'toggle', o: 'choice' }[f.t]; if(ty) out.push({ key: f.k, label: f.l, type: ty, unit: f.u, max: f.m }); }); }catch(e){}
+    return out;
+  }
+  function getv(p, k){ if(!p) return undefined; if(k in p) return p[k]; if(k.indexOf('.') > 0){ var c = p; k.split('.').some(function(x){ c = c && c[x]; return c == null; }); return c; } return undefined; }
+  function valsFor(boxId, f, days){
+    var out = []; days.forEach(function(d){ var pg = DB.days && DB.days[d] && DB.days[d].pages && DB.days[d].pages[boxId]; if(!pg || !pg._touched) return; var v = getv(pg, f.key); if(v == null || v === '') return;
+      if(f.type === 'toggle'){ out.push(v === true || v === 1 ? 1 : 0); }
+      else if(f.type === 'choice'){ if(typeof v === 'string') out.push(v); }
+      else if(f.type === 'scale' || TY_NUM[f.type]){ var n = typeof v === 'number' ? v : parseFloat(v); if(isFinite(n)) out.push(n); } });
+    return out;
+  }
+  function sum(a){ return a.reduce(function(x, y){ return x + y; }, 0); }
+  function avg(a){ return a.length ? sum(a) / a.length : 0; }
+  function mins(n){ var h = Math.floor(n / 60), m = Math.round(n % 60); return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + ' min'; }
+  function rnd1(n){ return Math.round(n * 10) / 10; }
+  function typed(){
+    var days1 = lastNDays(7), days0 = lastNDays(14).slice(0, 7), days4 = lastNDays(28), cards = [];
+    boxIds().forEach(function(id){
+      var nm = bname(id);
+      fieldList(id).forEach(function(f){
+        var a = valsFor(id, f, days1), b = valsFor(id, f, days0), lab = esc3(f.label || 'this');
+        if(f.type === 'duration' && a.length >= 2){ var t1 = sum(a), t0 = sum(b); cards.push([Math.abs(t1 - t0) / Math.max(1, t0 || t1), '⏱', mins(t1) + ' of ' + lab.toLowerCase() + ' this week', nm + ': about ' + mins(t1 / a.length) + ' per day you logged it' + (b.length ? (t1 > t0 ? ', up from ' + mins(t0) + ' last week.' : t1 < t0 ? ', down from ' + mins(t0) + ' last week.' : ', same as last week.') : '.')]); }
+        else if(f.type === 'money' && a.length >= 2){ var m1 = sum(a), m0 = sum(b), u = f.unit || '$'; cards.push([Math.abs(m1 - m0) / Math.max(1, m0 || m1), u, u + Math.round(m1).toLocaleString('en-US') + ' ' + lab.toLowerCase() + ' this week', nm + (b.length ? (m1 > m0 ? ': up ' + Math.round((m1 - m0) / Math.max(1, m0) * 100) + '% from last week.' : m1 < m0 ? ': down ' + Math.round((m0 - m1) / Math.max(1, m0) * 100) + '% from last week.' : ': same as last week.') : '.')]); }
+        else if(f.type === 'percent' && a.length >= 2){ cards.push([.3, '%', lab + ' averaged ' + Math.round(avg(a)) + '%', nm + ', over ' + a.length + ' days this week.']); }
+        else if(f.type === 'number' && a.length >= 3){ var n1 = sum(a), n0 = sum(b), un = f.unit ? ' ' + esc3(f.unit) : ''; cards.push([Math.abs(n1 - n0) / Math.max(1, n0 || n1) * .8, '#', rnd1(n1) + un + ' ' + lab.toLowerCase() + ' this week', nm + (b.length ? (n1 > n0 ? ': more than last week (' + rnd1(n0) + ').' : n1 < n0 ? ': less than last week (' + rnd1(n0) + ').' : ': same as last week.') : '.')]); }
+        else if(f.type === 'scale' && a.length >= 3){ var mx = f.max === 10 ? 10 : (f.max || 5), s1 = avg(a), s0 = avg(b); cards.push([b.length >= 3 ? Math.abs(s1 - s0) / mx * 2 : .15, '◔', lab + ' averaged ' + rnd1(s1) + ' out of ' + mx, nm + (b.length >= 3 ? (s1 > s0 + .2 ? ': better than last week (' + rnd1(s0) + ').' : s1 < s0 - .2 ? ': lower than last week (' + rnd1(s0) + '). Worth a look at what changed.' : ': steady compared with last week.') : '.')]); }
+        else if(f.type === 'toggle' && a.length >= 3){ var y = sum(a); cards.push([.2, '✓', 'Yes to ' + lab.toLowerCase() + ' on ' + y + ' of ' + a.length + ' days', nm + ', this week.']); }
+        else if(f.type === 'choice'){ var c = valsFor(id, f, days4); if(c.length >= 5){ var tally = {}; c.forEach(function(v){ tally[v] = (tally[v] || 0) + 1; }); var top = Object.keys(tally).sort(function(x, y){ return tally[y] - tally[x]; })[0]; if(tally[top] >= 3 && tally[top] / c.length >= .4) cards.push([.1, '★', 'Your usual ' + lab.toLowerCase() + ': ' + esc3(top), nm + ': ' + tally[top] + ' of the last ' + c.length + ' times.']); } }
+      });
+    });
+    cards.sort(function(x, y){ return y[0] - x[0]; });
+    return cards.slice(0, 4).map(function(c){ return [c[1], c[2], c[3]]; });
+  }
+
   function bars(r){
     var mx = Math.max(1, Math.max.apply(null, r.weeks)); return '<div class="f6-bars">' + r.weeks.map(function(v, i){ return '<div class="f6-bar"><i style="height:' + Math.round(v / mx * 56) + 'px"></i><span>' + (i === r.weeks.length - 1 ? 'now' : '') + '</span><em>' + v + '</em></div>'; }).join('') + '</div><div class="f6-cap">Days logged per week, last 8 weeks</div>';
   }
   function progress(){
     var host = document.querySelector('.in-wrap') || document.getElementById('app'); if(!host || document.getElementById('f6-note')) return;
     var r = stats(), wrap = document.createElement('div'); wrap.id = 'f6-note'; wrap.className = 'f6-wrap';
-    var cs = cards(r);
+    var cs = cards(r).concat((function(){ try{ return typed(); }catch(e){ return []; } })());
     wrap.innerHTML = '<div class="f6-card"><div class="f6-h">Your week, in words</div><p class="f6-note">' + note(r) + '</p></div>'
       + (cs.length ? '<div class="f6-cards">' + cs.map(function(x){ return '<div class="f6-ins"><div class="f6-ico">' + x[0] + '</div><div><b>' + x[1] + '</b><span>' + x[2] + '</span></div></div>'; }).join('') + '</div>' : '')
       + (r.days >= 3 ? '<details class="f6-num"><summary>See the numbers</summary>' + bars(r) + '</details>' : '');
