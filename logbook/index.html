@@ -3273,7 +3273,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   function skips(){ if(!DB.skips || typeof DB.skips !== 'object') DB.skips = {}; return DB.skips; }
   function monthKey(d){ return d.slice(0, 7); }
   var REST_LIMIT = 4;
-  function restUsed(d){ var k = monthKey(d), n = 0, s = skips(); Object.keys(s).forEach(function(x){ if(monthKey(x) === k && s[x].protect !== false) n++; }); return n; }
+  function restUsed(d){ var k = monthKey(d), n = 0, s = skips(); Object.keys(s).forEach(function(x){ if(monthKey(x) === k && s[x] && !s[x].off && s[x].protect !== false) n++; }); return n; }
   function plural(n, a, b){ return n + ' ' + (n === 1 ? a : b); }
   function openSh(html){ try{ openSheet(html); }catch(e){} }
   function closeSh(){ try{ closeSheet(); }catch(e){} }
@@ -3281,7 +3281,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   /* ---------- 1. Rest day with a reason ---------- */
   var REASONS = [['sick', 'Sick'], ['travel', 'Travelling'], ['rest', 'Planned rest'], ['busy', 'Really busy'], ['other', 'Something else']];
   window.f6Rest = function(d){
-    d = d || tdy(); var s = skips(), has = s[d];
+    d = d || tdy(); var s = skips(), has = s[d] && !s[d].off ? s[d] : null;
     var left = Math.max(0, REST_LIMIT - restUsed(d) + (has && has.protect !== false ? 1 : 0));
     var chips = REASONS.map(function(r){ return '<button type="button" class="f6-chip' + (has && has.r === r[0] ? ' on' : '') + '" onclick="f6RestSet(\'' + d + '\',\'' + r[0] + '\')">' + r[1] + '</button>'; }).join('');
     openSh('<div class="sheet-title"><span>Rest day</span><button class="sheet-close" onclick="closeSheet()" aria-label="Close">&times;</button></div>'
@@ -3289,13 +3289,13 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       + '<div class="f6-chips">' + chips + '</div>'
       + (has ? '<button type="button" class="f6-link" onclick="f6RestClear(\'' + d + '\')">Not a rest day after all</button>' : '') + '</div>');
   };
-  window.f6RestSet = function(d, r){ var s = skips(), prot = restUsed(d) - (s[d] && s[d].protect !== false ? 1 : 0) < REST_LIMIT; s[d] = { r: r, protect: prot, at: Date.now() }; try{ recomputeStreak(); }catch(e){} saveDB(); closeSh(); try{ flashSaved('Rest day saved'); }catch(e){} render(); };
-  window.f6RestClear = function(d){ delete skips()[d]; try{ recomputeStreak(); }catch(e){} saveDB(); closeSh(); render(); };
+  window.f6RestSet = function(d, r){ var s = skips(), prot = restUsed(d) - (s[d] && !s[d].off && s[d].protect !== false ? 1 : 0) < REST_LIMIT; s[d] = { r: r, protect: prot, at: Date.now() }; try{ recomputeStreak(); }catch(e){} saveDB(); closeSh(); try{ flashSaved('Rest day saved'); }catch(e){} render(); };
+  window.f6RestClear = function(d){ skips()[d] = { r: '', protect: false, off: true, at: Date.now() }; try{ recomputeStreak(); }catch(e){} saveDB(); closeSh(); render(); };
 
   function homeRest(){
     var app = document.getElementById('app'); if(!app || document.getElementById('f6-rest')) return;
     var anchor = app.querySelector('.home-hero'); if(!anchor) return;
-    var d = (ROUTE && ROUTE.date) || tdy(), s = skips()[d], logged = doneOn(d).length > 0;
+    var d = (ROUTE && ROUTE.date) || tdy(), s = skips()[d], logged = doneOn(d).length > 0; if(s && s.off) s = null;
     var el = document.createElement('div'); el.id = 'f6-rest';
     if(s){
       var nm = (REASONS.filter(function(r){ return r[0] === s.r; })[0] || [0, 'Rest day'])[1];
@@ -3313,7 +3313,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var w1 = lastNDays(7), w0 = lastNDays(14).slice(0, 7), s = skips();
     function cnt(w){ return w.filter(function(d){ return doneOn(d).length; }).length; }
     function boxes(w){ return w.reduce(function(a, d){ return a + doneOn(d).length; }, 0); }
-    var r = { days: all.length, thisWeek: cnt(w1), lastWeek: cnt(w0), boxThis: boxes(w1), boxLast: boxes(w0), nb: nb, rest7: w1.filter(function(d){ return s[d]; }).length, streak: DB.streak || 0 };
+    var r = { days: all.length, thisWeek: cnt(w1), lastWeek: cnt(w0), boxThis: boxes(w1), boxLast: boxes(w0), nb: nb, rest7: w1.filter(function(d){ return s[d] && !s[d].off; }).length, streak: DB.streak || 0 };
     /* best and quietest weekday, last 8 weeks */
     var wd = [0,0,0,0,0,0,0], wc = [0,0,0,0,0,0,0];
     lastNDays(56).forEach(function(d){ var g = new Date(d + 'T00:00:00').getDay(); wc[g]++; if(doneOn(d).length) wd[g]++; });
@@ -3420,7 +3420,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var cur = (DB.why && DB.why[id]) || '';
     openSh('<div class="sheet-title"><span>Why this box?</span><button class="sheet-close" onclick="closeSheet()" aria-label="Close">&times;</button></div><div class="f6-sheet"><p class="f6-p">One short line, just for you. It only shows up quietly when you have missed a few days.</p><input id="f6-why" class="f6-in" maxlength="80" placeholder="I do this so I sleep better" value="' + esc3(cur) + '"><button type="button" class="f6-go" onclick="f6WhySave(\'' + id + '\')">Save</button></div>');
   };
-  window.f6WhySave = function(id){ var v = (document.getElementById('f6-why') || {}).value || ''; if(!DB.why || typeof DB.why !== 'object') DB.why = {}; v = v.trim(); if(v) DB.why[id] = v; else delete DB.why[id]; saveDB(); closeSh(); render(); };
+  window.f6WhySave = function(id){ var v = (document.getElementById('f6-why') || {}).value || ''; if(!DB.why || typeof DB.why !== 'object') DB.why = {}; v = v.trim(); DB.why[id] = v; saveDB(); closeSh(); render(); };
   function missedDays(id){ var t = tdy(), g = 0; for(var i = 0; i < 30; i++){ var d = addDays(t, -i), p = DB.days && DB.days[d] && DB.days[d].pages && DB.days[d].pages[id]; if(p && p._touched) return i; } return 99; }
   function page(){
     var id = ROUTE && ROUTE.pageId, body = document.querySelector('.page-body'); if(!id || !body || document.getElementById('f6-page')) return;
@@ -3439,7 +3439,9 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
 
   /* ---------- 5. Side quests ---------- */
   var PRESETS = [['No sugar', 14], ['In bed before 11', 14], ['20 minutes of reading', 21], ['A 20 minute walk', 14], ['Phone away at night', 7], ['Drink 2 litres of water', 14], ['Wake up early', 21], ['Something of my own', 14]];
-  function quest(){ var q = DB.quest; return q && q.title && q.start ? q : null; }
+  function quest(){ var q = DB.quest; if(!q || !q.title || !q.start || !q.id) return null; if(DB.questEnded && DB.questEnded[q.id]) return null; return q; }
+  function qNew(t, n){ return { id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: t, days: n, start: tdy(), done: [] }; }
+  function qStop(){ var q = DB.quest; if(!DB.questEnded || typeof DB.questEnded !== 'object') DB.questEnded = {}; if(q && q.id) DB.questEnded[q.id] = Date.now(); saveDB(); }
   function qDay(q){ return Math.min(q.days, between(q.start, tdy()) + 1); }
   function qDone(q){ return Array.isArray(q.done) ? q.done.length : 0; }
   window.f6QuestShelf = function(){
@@ -3449,10 +3451,10 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   window.f6QuestPick = function(i){
     var p = PRESETS[i]; if(!p) return;
     if(i === PRESETS.length - 1){ openSh('<div class="sheet-title"><span>Your own quest</span><button class="sheet-close" onclick="closeSheet()" aria-label="Close">&times;</button></div><div class="f6-sheet"><input id="f6-qt" class="f6-in" maxlength="40" placeholder="What is the quest?"><div class="f6-chips">' + [7, 14, 21, 30].map(function(n){ return '<button type="button" class="f6-chip' + (n === 14 ? ' on' : '') + '" onclick="f6QLen(this,' + n + ')">' + n + ' days</button>'; }).join('') + '</div><button type="button" class="f6-go" onclick="f6QuestGo()">Start</button></div>'); window.__f6len = 14; return; }
-    DB.quest = { title: p[0], days: p[1], start: tdy(), done: [] }; saveDB(); closeSh(); try{ flashSaved('Side quest started'); }catch(e){} render();
+    DB.quest = qNew(p[0], p[1]); saveDB(); closeSh(); try{ flashSaved('Side quest started'); }catch(e){} render();
   };
   window.f6QLen = function(el, n){ window.__f6len = n; el.parentNode.querySelectorAll('.f6-chip').forEach(function(c){ c.classList.remove('on'); }); el.classList.add('on'); };
-  window.f6QuestGo = function(){ var v = ((document.getElementById('f6-qt') || {}).value || '').trim(); if(!v) return; DB.quest = { title: v, days: window.__f6len || 14, start: tdy(), done: [] }; saveDB(); closeSh(); render(); };
+  window.f6QuestGo = function(){ var v = ((document.getElementById('f6-qt') || {}).value || '').trim(); if(!v) return; DB.quest = qNew(v, window.__f6len || 14); saveDB(); closeSh(); render(); };
   window.f6QuestToday = function(){
     var q = quest(); if(!q) return; var t = tdy(); if(!Array.isArray(q.done)) q.done = [];
     var i = q.done.indexOf(t); if(i >= 0) q.done.splice(i, 1); else q.done.push(t);
@@ -3464,8 +3466,8 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var q = quest(); if(!q) return; var n = qDone(q);
     openSh('<div class="sheet-title"><span>Side quest finished</span><button class="sheet-close" onclick="closeSheet()" aria-label="Close">&times;</button></div><div class="f6-sheet"><p class="f6-big">' + esc3(q.title) + '</p><p class="f6-p">You checked in on <b>' + n + ' of ' + q.days + ' days</b>. ' + (n >= q.days * .8 ? 'That is a real habit forming.' : n >= q.days * .5 ? 'More than half is a solid start. Run it again if you want.' : 'Starting counts. Pick a smaller one next time.') + '</p><button type="button" class="f6-go" onclick="f6QuestEnd()">Done</button></div>');
   };
-  window.f6QuestEnd = function(){ delete DB.quest; saveDB(); closeSh(); render(); };
-  window.f6QuestStop = function(){ delete DB.quest; saveDB(); render(); };
+  window.f6QuestEnd = function(){ qStop(); closeSh(); render(); };
+  window.f6QuestStop = function(){ qStop(); render(); };
   function homeQuest(){
     var app = document.getElementById('app'); if(!app || document.getElementById('f6-quest')) return;
     var q = quest(), host = app.querySelector('.f5-today'); if(!host) return;
@@ -3540,13 +3542,18 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     }
     return out;
   }
-  var lastHash = {};
+  var lastHash = {}, failAt = {};
   window.f7Push = function(force){
     if(!sig()) return; var s = myShares(), ids = Object.keys(s); if(!ids.length) return;
     ids.forEach(function(id){
       var e = s[id], pl = build(e), h = JSON.stringify(pl.days) + pl.streak;
-      if(!force && lastHash[id] === h) return; lastHash[id] = h;
-      CLOUD.api('POST', 'rpc/share_update', { p_id: id, p_scope: { box: e.box, fields: e.fields === undefined ? null : e.fields }, p_payload: pl }).then(function(r){ if(!r.ok) lastHash[id] = ''; }, function(){ lastHash[id] = ''; });
+      if(!force && lastHash[id] === h) return;
+      if(!force && failAt[id] && Date.now() - failAt[id] < 300000) return;
+      lastHash[id] = h;
+      CLOUD.api('POST', 'rpc/share_update', { p_id: id, p_scope: { box: e.box, fields: e.fields === undefined ? null : e.fields }, p_payload: pl }).then(function(r){
+        if(!r.ok){ lastHash[id] = ''; failAt[id] = Date.now(); }
+        else { failAt[id] = 0; if(r.json === false){ delete myShares()[id]; saveDB(); } }
+      }, function(){ lastHash[id] = ''; failAt[id] = Date.now(); });
     });
   };
   var pushT = null; function pushSoon(){ clearTimeout(pushT); pushT = setTimeout(function(){ try{ window.f7Push(false); }catch(e){} }, 4000); }
@@ -3569,7 +3576,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     CLOUD.api('POST', 'rpc/share_create', { p_app: appId(), p_label: name, p_scope: { box: boxId, fields: fields }, p_payload: pl }).then(function(r){
       var row = r.ok && r.json && (Array.isArray(r.json) ? r.json[0] : r.json);
       if(!row || !row.id){ sh(head('Could not share') + '<div class="f6-sheet"><p class="f6-p">' + esc4(fail(r)) + '</p></div>'); return; }
-      entry.code = row.code; entry.at = Date.now(); myShares()[row.id] = entry; saveDB(); lastHash[row.id] = JSON.stringify(pl.days) + pl.streak;
+      entry.code = row.code; entry.at = Date.now(); entry.exp = new Date(Date.now() + 172800000).toISOString(); myShares()[row.id] = entry; saveDB(); lastHash[row.id] = JSON.stringify(pl.days) + pl.streak;
       f7Code(row.id);
     }, function(){ sh(head('Could not share') + '<div class="f6-sheet"><p class="f6-p">Check your connection and try again.</p></div>'); });
   };
@@ -3586,7 +3593,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     CLOUD.api('POST', 'rpc/share_end', { p_id: id }).then(function(r){ delete myShares()[id]; fromThem = null; saveDB(); closeS(); say('Sharing ended'); render(); }, function(){ say('Could not end it. Try again.'); });
   };
   window.f7Renew = function(id){
-    CLOUD.api('POST', 'rpc/share_renew', { p_id: id }).then(function(r){ var c = r.ok ? r.json : null; if(typeof c === 'string' && c){ myShares()[id].code = c; saveDB(); f7Code(id); } else say('Could not make a new code'); }, function(){ say('Could not make a new code'); });
+    CLOUD.api('POST', 'rpc/share_renew', { p_id: id }).then(function(r){ var c = r.ok ? r.json : null; if(typeof c === 'string' && c){ myShares()[id].code = c; myShares()[id].exp = new Date(Date.now() + 172800000).toISOString(); saveDB(); f7Code(id); } else say('Could not make a new code'); }, function(){ say('Could not make a new code'); });
   };
 
   /* ----- join and view ----- */
@@ -3632,14 +3639,29 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   function paintSettings(){
     var b = document.getElementById('f7-body'); if(!b) return; var mine = myShares(), ids = Object.keys(mine);
     function rows(list){
-      var h = ids.map(function(id){ var e = mine[id]; return '<div class="f7-row"><div><b>' + esc4(bn(e.box)) + '</b><span>Shared by you' + (e.code ? ' · waiting, code ' + esc4(e.code) : '') + '</span></div><button type="button" onclick="' + (e.code ? 'f7Code' : 'f7End') + '(\'' + id + '\')">' + (e.code ? 'Show code' : 'End') + '</button></div>'; }).join('');
+      var nowMs = Date.now();
+      var h = ids.map(function(id){ var e = mine[id], old = e.code && e.exp && Date.parse(e.exp) < nowMs; return '<div class="f7-row"><div><b>' + esc4(bn(e.box)) + '</b><span>Shared by you' + (e.code ? (old ? ' · code expired' : ' · waiting for your partner') : ' · connected') + '</span></div><button type="button" onclick="' + (old ? 'f7Renew' : e.code ? 'f7Code' : 'f7End') + '(\'' + id + '\')">' + (old ? 'New code' : e.code ? 'Show code' : 'End') + '</button></div>'; }).join('');
       h += list.map(function(x){ var p = x.payload || {}; return '<div class="f7-row"><div><b>' + esc4(x.label || p.name || 'Partner') + '</b><span>' + esc4(p.box || 'A box') + ' · ' + (p.streak || 0) + ' day streak</span></div><button type="button" onclick="f7View(\'' + x.id + '\')">Open</button></div>'; }).join('');
       if(!h) h = '<div class="f7-row f7-dim">Nothing shared yet. Open any box and tap “Share this box”.</div>';
       h += '<div class="f7-row"><div><b>Have a code?</b><span>Join a partner\'s shared box</span></div><button type="button" onclick="f7Join()">Join</button></div>';
       b.innerHTML = h;
     }
     if(!sig()){ b.innerHTML = '<div class="f7-row f7-dim">Sign in to share a box with a partner.</div>'; return; }
-    loadThem(rows, false);
+    loadThem(function(list){ rows(list); }, false);
+    reconcile();
+  }
+  var recAt = 0; window.f7Reconcile = function(force){ if(force) recAt = 0; reconcile(); };
+  function reconcile(){
+    var mine = myShares(); if(!Object.keys(mine).length || Date.now() - recAt < 30000 || !sig()) return; recAt = Date.now();
+    var uid = ''; try{ uid = CLOUD.userId(); }catch(e){}
+    CLOUD.api('GET', 'logbook_shares?select=id,partner,code,exp&owner=eq.' + encodeURIComponent(uid)).then(function(r){
+      if(!r.ok || !Array.isArray(r.json)) return; var by = {}, changed = false; r.json.forEach(function(x){ by[x.id] = x; });
+      Object.keys(mine).forEach(function(id){ var x = by[id], e = mine[id];
+        if(!x){ delete mine[id]; changed = true; return; }
+        if(x.partner && e.code){ delete e.code; delete e.exp; changed = true; }
+        else if(!x.partner && x.exp && e.exp !== x.exp){ e.exp = x.exp; changed = true; } });
+      if(changed){ saveDB(); paintSettings(); }
+    }, function(){});
   }
 
   /* ----- box page link and Today row ----- */
