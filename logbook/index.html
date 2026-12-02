@@ -805,6 +805,8 @@ body.sheet-open{position:static!important;width:auto!important;top:auto!importan
 .pill,.ui-chip,.vt-tab,.bk-tab,.bk-add,.add-row-btn,.fin-btn,.mv-slim,.hr-edit2,.hr-add,.rd-choose,.sb-go,.rt-slot,.home-rest-toggle,.vt-act,.vt-more button,.bk-card .rd-btn,.lib-continue-btn,.confirm-actions button,.confirm-cancel-btn,.confirm-ok-btn,.lib-newbook-link{border-radius:12px !important}.vt-tabs,.bk-tabs{border-radius:16px}
 .focus-tt-link{border-radius:12px !important}
 .f4-sg{display:grid;gap:4px;margin:6px 0}.f4-sg button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;padding:9px 12px;border:1px solid var(--line,rgba(0,0,0,.15));border-radius:12px;background:var(--surface-2,transparent);color:inherit;font:inherit;cursor:pointer}.f4-sg button b{font-size:14px}.f4-sg button span{font-size:12px;color:var(--muted)}.f4-pk{font-size:13px;color:var(--muted)}.f4-pk button{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:4px}
+
+.rd-choose .ico.f4-cvslot{width:40px;height:58px;border-radius:6px;overflow:hidden;background:none;padding:0}.rd-choose .ico.f4-cvslot img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 /* ===== 1.5 ===== */
 html body .bottom-tabs{gap:2px}
 html body .bottom-tabs button{flex-direction:column;gap:3px;font-size:11px;font-weight:600;line-height:1}
@@ -1043,7 +1045,11 @@ html body .week-strip-row:has(>.today-chip)>.week-strip{width:100%}
 @media(max-width:1199px){.f7-home{margin-left:14px;margin-right:14px}}
 @media(min-width:1200px){html body #app:has(>.home-hero)>.f7-home{grid-column:1/-1}}
 
-.tile-icon.f6-cvt{width:34px;height:50px;border-radius:6px;overflow:hidden;background:none;padding:0}.tile-icon.f6-cvt img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+/* 1.11: rating rows (1 to 5, 1 to 10) read clearly in every look */
+html body .scale-row{gap:8px}
+html body .scale-row .scale-dot{min-height:44px;font-size:16px;font-weight:700;letter-spacing:0;color:var(--ink);opacity:1;border-radius:12px}
+html body .scale-row .scale-dot.active{background:var(--accent);color:var(--accent-ink,#fff);border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+@media(max-width:480px){html body .scale-row{gap:5px}html body .scale-row .scale-dot{min-height:42px;font-size:15px}}
 </style>
 <script id="lb-glue">
 (function(){
@@ -2586,9 +2592,14 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       if(at) at.insertAdjacentHTML('beforebegin', html); else pb.insertAdjacentHTML('beforeend', html);
     }catch(e){}
     if(isRead) try{ shelfCovers(); }catch(e){}
-    if(isRead && on('reading') && !document.getElementById('f4-cvr')) try{
-      var bk = typeof libCurrentBook === 'function' ? libCurrentBook() : null, cv = bk && F().covers && F().covers[norm(bk.title)];
-      if(cv){ var h = pb.querySelector('.field-card'); if(h) h.insertAdjacentHTML('beforebegin', '<div id="f4-cvr" class="f4-find"><img class="f4-cover" alt="" src="' + cv + '"><b>' + esc(bk.title) + '</b></div>'); }
+    if(isRead && on('reading')) try{
+      var bk = typeof libCurrentBook === 'function' ? libCurrentBook() : null;
+      if(bk && bk.title){
+        var f = F(); if(!f.covers) f.covers = {}; if(!f.covTry) f.covTry = {};
+        var key = norm(bk.title), cv = f.covers[key], ico = pb.querySelector('.rd-choose .ico');
+        if(cv && ico && !ico.querySelector('img')){ ico.classList.add('f4-cvslot'); ico.innerHTML = '<img alt="" src="' + String(cv).replace(/"/g, '&quot;') + '">'; }
+        else if(!cv && navigator.onLine && !(f.covTry[key] && Date.now() - f.covTry[key] < 7 * 864e5) && !Q.some(function(q){ return q.key === key; })){ Q.push({ key: key, title: bk.title, author: bk.author || '' }); pump(); }
+      }
     }catch(e){}
   }
   function norm(t){ return String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
@@ -3479,9 +3490,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       if(over && !q.finished){ q.finished = true; saveDB(); }
       el.innerHTML = '<div><div class="f6-qk">Side quest</div><div class="f6-qt">' + esc3(q.title) + '</div><div class="f6-qs">' + (over ? 'Time is up. See how it went.' : 'Day ' + qDay(q) + ' of ' + q.days + ' · ' + qDone(q) + ' checked') + '</div></div>'
         + (over ? '<button type="button" class="f6-qb on" onclick="f6QuestFinish()">Finish</button>' : '<button type="button" class="f6-qb' + (checked ? ' on' : '') + '" onclick="f6QuestToday()" aria-pressed="' + checked + '">' + (checked ? 'Done today' : 'Check today') + '</button>');
-    } else {
-      el.className += ' f6-qempty'; el.innerHTML = '<button type="button" onclick="f6QuestShelf()">Start a side quest · 7 to 30 days</button>';
-    }
+    } else { return; }
     host.insertAdjacentElement('beforebegin', el);
   }
 
@@ -3523,18 +3532,6 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     new MutationObserver(function(){ if(fdT) return; fdT = requestAnimationFrame(function(){ fdT = 0; fixDots(); }); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-theme', 'data-look'] });
   }catch(e){}
 
-  /* ---------- current book cover on the Reading tile ---------- */
-  function tileCover(){
-    try{
-      var tile = document.querySelector('.page-tile[onclick="openPage(\'reading\')"]'); if(!tile) return;
-      var bk = typeof libCurrentBook === 'function' ? libCurrentBook() : null; if(!bk || !bk.title) return;
-      var F = window.f4F && window.f4F(), key = String(bk.title).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-      var cv = F && F.covers && F.covers[key]; if(!cv) return;
-      var ic = tile.querySelector('.tile-icon'); if(!ic || ic.querySelector('img')) return;
-      ic.classList.add('f6-cvt'); ic.innerHTML = '<img alt="" src="' + String(cv).replace(/"/g, '&quot;') + '">';
-    }catch(e){}
-  }
-
   /* ---------- render hook ---------- */
   try{
     var r0 = window.render;
@@ -3543,7 +3540,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
         var out = r0.apply(this, arguments);
         try{
           var v = ROUTE && ROUTE.view;
-          if(v === 'home'){ homeRest(); homeQuest(); homeWhy(); questRows(); tileCover(); }
+          if(v === 'home'){ homeRest(); homeQuest(); homeWhy(); questRows(); }
           else if(v === 'settings') questRows();
           else if(v === 'tracker') progress();
           else if(v === 'page') page();
