@@ -1050,6 +1050,30 @@ html body .scale-row{gap:8px}
 html body .scale-row .scale-dot{min-height:44px;font-size:16px;font-weight:700;letter-spacing:0;color:var(--ink);opacity:1;border-radius:12px}
 html body .scale-row .scale-dot.active{background:var(--accent);color:var(--accent-ink,#fff);border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 @media(max-width:480px){html body .scale-row{gap:5px}html body .scale-row .scale-dot{min-height:42px;font-size:15px}}
+
+/* 1.11.1: the page a partner sees */
+#f7-pv{position:fixed;inset:0;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg,#fff);color:var(--ink)}
+html[data-look=glass] #f7-pv{background:var(--bg-solid,var(--bg,#161310))}
+.f7p-in{max-width:720px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom))}
+.f7p-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.f7p-back,.f7p-cal,.f7p-ar{border:1px solid var(--line,rgba(0,0,0,.1));background:var(--surface,#fff);color:var(--ink);border-radius:12px;height:40px;min-width:40px;padding:0 12px;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.f7p-ttl{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column}.f7p-ttl b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f7p-ttl span{font-size:12px;color:var(--ink-soft)}
+.f7p-cal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.f7p-week{display:flex;align-items:center;gap:6px;margin-bottom:12px}.f7p-ar{padding:0;font-size:20px;flex:0 0 auto}
+.f7p-strip{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.f7p-d{border:1px solid var(--line,rgba(0,0,0,.08));background:var(--surface,#fff);color:var(--ink);border-radius:12px;padding:7px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;cursor:pointer;position:relative}
+.f7p-d span{font-size:11px;color:var(--ink-soft)}.f7p-d b{font-size:16px}.f7p-d:disabled{opacity:.4;cursor:default}
+.f7p-d.has::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);position:absolute;bottom:3px}.f7p-d.has b{margin-bottom:5px}
+.f7p-d.on{background:var(--ink);color:var(--on-ink,#fff);border-color:transparent}.f7p-d.on span{color:inherit;opacity:.8}.f7p-d.on.has::after{background:var(--on-ink,#fff)}
+.f7p-date{font-weight:700;font-size:15px;margin:6px 2px 10px}
+.f7p-done{display:inline-flex;gap:6px;align-items:center;background:var(--accent-soft,rgba(0,0,0,.06));color:var(--accent);padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;margin-bottom:10px}
+.f7p-card{margin-bottom:10px}.f7p-ro{pointer-events:none}
+.f7p-num{font-size:26px;font-weight:700}.f7p-num small{font-size:13px;font-weight:500;color:var(--ink-soft);margin-left:6px}
+.f7p-yn{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--surface-2);font-weight:600}.f7p-yn.on{background:var(--accent);color:var(--accent-ink,#fff)}
+.f7p-chips{display:flex;flex-wrap:wrap;gap:6px}.f7p-chips span{background:var(--accent-soft,var(--surface-2));padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.f7p-txt{line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.f7p-empty{text-align:center;color:var(--ink-soft);padding:40px 10px;border:1px dashed var(--line,rgba(0,0,0,.15));border-radius:16px}
+.f7p-note{margin-top:14px}
 </style>
 <script id="lb-glue">
 (function(){
@@ -3583,13 +3607,22 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   }
   function build(entry){
     var out = { name: entry.name || 'A friend', streak: DB.streak || 0, box: bn(entry.box), boxId: entry.box, days: {}, sentAt: Date.now() }, t = today();
-    for(var i = 0; i < 14; i++){
+    out.meta = {};
+    for(var i = 0; i < 30; i++){
       var d = addD(t, -i), p = DB.days && DB.days[d] && DB.days[d].pages && DB.days[d].pages[entry.box];
       if(!p || !p._touched){ continue; }
       var f = {}; if(entry.fields === null || entry.fields === undefined) { Object.keys(p).forEach(function(k){ if(k.charAt(0) === '_') return; var v = p[k]; if((typeof v === 'string' && v.length <= 300 && !/^data:/.test(v)) || typeof v === 'number' || typeof v === 'boolean') f[k] = v; }); }
       else (entry.fields || []).forEach(function(k){ if(p[k] != null && p[k] !== '') f[k] = p[k]; });
       out.days[d] = { done: true, f: f };
     }
+    try{
+      var used = {}; Object.keys(out.days).forEach(function(d){ Object.keys(out.days[d].f).forEach(function(k){ used[k] = 1; }); });
+      var fx = (window.__fxc && window.__fxc[entry.box]) || [], cfg = null; try{ cfg = bxCfg(entry.box); }catch(e){}
+      var ord = 0;
+      fx.forEach(function(x){ if(used[x.k]) out.meta[x.k] = { l: x.l, t: x.t === 'r' ? 's' : x.t === 'y' ? 'y' : x.t === 'n' ? 'n' : x.t === 'o' ? 'o' : 't', m: x.m || 0, u: x.u || '', o: ord++ }; });
+      ((cfg && cfg.fields) || []).forEach(function(f){ var k = 'cf_' + f.id; if(!used[k]) return; var t = f.type;
+        out.meta[k] = { l: String(f.label || '').slice(0, 60), t: t === 'scale' ? 's' : t === 'toggle' ? 'y' : (t === 'number' || t === 'duration' || t === 'money' || t === 'percent') ? 'n' : (t === 'choice' || t === 'multi' || t === 'list') ? 'o' : 't', m: Number(f.max || f.scaleMax || 0) || (t === 'scale' ? 5 : 0), u: t === 'money' ? '' : t === 'percent' ? '%' : t === 'duration' ? 'min' : '', o: ord++ }; });
+    }catch(e){}
     return out;
   }
   var lastHash = {}, failAt = {};
@@ -3640,7 +3673,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     try{ navigator.clipboard.writeText(txt).then(function(){ say('Invite copied'); }, function(){ say('Select the code to copy it'); }); }catch(x){ say('Select the code to copy it'); }
   };
   window.f7End = function(id){
-    CLOUD.api('POST', 'rpc/share_end', { p_id: id }).then(function(r){ delete myShares()[id]; fromThem = null; saveDB(); closeS(); say('Sharing ended'); render(); }, function(){ say('Could not end it. Try again.'); });
+    CLOUD.api('POST', 'rpc/share_end', { p_id: id }).then(function(r){ delete myShares()[id]; fromThem = null; saveDB(); closeS(); say('Sharing ended'); try{ f7PvClose(); }catch(e){} render(); }, function(){ say('Could not end it. Try again.'); });
   };
   window.f7Renew = function(id){
     CLOUD.api('POST', 'rpc/share_renew', { p_id: id }).then(function(r){ var c = r.ok ? r.json : null; if(typeof c === 'string' && c){ myShares()[id].code = c; myShares()[id].exp = new Date(Date.now() + 172800000).toISOString(); saveDB(); f7Code(id); } else say('Could not make a new code'); }, function(){ say('Could not make a new code'); });
@@ -3667,12 +3700,46 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     CLOUD.api('GET', 'logbook_shares?select=id,label,scope,payload,updated_at,owner&partner=eq.' + encodeURIComponent(uid) + '&order=updated_at.desc').then(function(r){ fromThem = r.ok && Array.isArray(r.json) ? r.json : (fromThem || []); fetchedAt = Date.now(); cb(fromThem); }, function(){ cb(fromThem || []); });
   }
   function dayLine(d, v){ var dt = new Date(d + 'T12:00:00'), lab = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); var f = v && v.f ? Object.keys(v.f).map(function(k){ return '<span>' + esc4(pretty(k)) + ': <b>' + esc4(v.f[k]) + '</b></span>'; }).join('') : ''; return '<div class="f7-day"><div class="f7-dl"><i>✓</i>' + lab + '</div>' + (f ? '<div class="f7-df">' + f + '</div>' : '') + '</div>'; }
+  /* ----- the partner's page: the box laid out like yours, read-only, with a day picker ----- */
+  var PV = null;
+  function valHtml(k, v, m){
+    var t = m && m.t || (typeof v === 'boolean' ? 'y' : typeof v === 'number' ? 'n' : 't');
+    if(t === 's' && typeof v === 'number'){ var mx = m && m.m || 5, h = '', r; for(r = 1; r <= mx; r++) h += '<div class="scale-dot' + (r <= v ? ' active' : '') + '">' + r + '</div>'; return '<div class="scale-row f7p-ro">' + h + '</div>'; }
+    if(t === 'y' || typeof v === 'boolean') return '<div class="f7p-yn' + ((v === true || v === 'true' || v === 1) ? ' on' : '') + '">' + ((v === true || v === 'true' || v === 1) ? 'Yes' : 'No') + '</div>';
+    if(t === 'n' && (typeof v === 'number' || /^-?[\d.,]+$/.test(String(v)))) return '<div class="f7p-num">' + esc4(typeof v === 'number' ? v.toLocaleString('en-US') : v) + (m && m.u ? '<small>' + esc4(m.u) + '</small>' : '') + '</div>';
+    var str = String(v); if(t === 'o' && str.length < 60) return '<div class="f7p-chips">' + str.split(/\s*,\s*/).filter(Boolean).map(function(x){ return '<span>' + esc4(x) + '</span>'; }).join('') + '</div>';
+    return '<div class="f7p-txt">' + esc4(str) + '</div>';
+  }
+  function mondayOf(d){ var x = new Date(d + 'T12:00:00'), g = (x.getDay() + 6) % 7; return addD(d, -g); }
+  function paintPV(){
+    var el = document.getElementById('f7-pv'); if(!el || !PV) return;
+    var p = PV.p, days = p.days || {}, t = today(), oldest = addD(t, -29), sel = PV.sel, mon = mondayOf(sel), strip = '', i, d, x, lab;
+    for(i = 0; i < 7; i++){ d = addD(mon, i); x = new Date(d + 'T12:00:00'); lab = x.toLocaleDateString('en-US', { weekday: 'narrow' });
+      strip += '<button type="button" class="f7p-d' + (d === sel ? ' on' : '') + (days[d] ? ' has' : '') + '"' + (d > t ? ' disabled' : '') + ' onclick="f7PvDay(\'' + d + '\')"><span>' + lab + '</span><b>' + x.getDate() + '</b></button>'; }
+    var cur = days[sel], body = '';
+    if(cur){
+      var keys = Object.keys(cur.f || {}), meta = p.meta || {};
+      keys.sort(function(a, b){ var oa = meta[a] ? meta[a].o : 999, ob = meta[b] ? meta[b].o : 999; return oa - ob; });
+      body = '<div class="f7p-done"><i>✓</i> Finished ' + esc4(p.box || 'this box') + '</div>' + keys.map(function(k){ var m = meta[k]; return '<div class="field-card f7p-card"><div class="fc-label">' + esc4(m && m.l ? m.l : pretty(k.replace(/^cf_/, ''))) + '</div>' + valHtml(k, cur.f[k], m) + '</div>'; }).join('');
+      if(!keys.length) body += '<p class="f6-p">They finished it and chose not to share any details.</p>';
+    } else body = '<div class="f7p-empty">' + (sel > t ? 'This day has not happened yet.' : 'Nothing finished on this day.') + '</div>';
+    var sub = (p.streak || 0) + ' day streak · ' + esc4(p.box || 'A box');
+    el.innerHTML = '<div class="f7p-in"><div class="f7p-top"><button type="button" class="f7p-back" onclick="f7PvClose()">‹ Back</button><div class="f7p-ttl"><b>' + esc4(PV.name) + '</b><span>' + sub + '</span></div>'
+      + '<label class="f7p-cal" aria-label="Pick a day">📅<input type="date" min="' + oldest + '" max="' + t + '" value="' + sel + '" onchange="f7PvDay(this.value)"></label></div>'
+      + '<div class="f7p-week"><button type="button" class="f7p-ar" onclick="f7PvDay(\'' + addD(sel, -7) + '\')" aria-label="Earlier week">‹</button><div class="f7p-strip">' + strip + '</div><button type="button" class="f7p-ar" onclick="f7PvDay(\'' + (addD(sel, 7) > t ? t : addD(sel, 7)) + '\')" aria-label="Later week">›</button></div>'
+      + '<div class="f7p-date">' + new Date(sel + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '</div>' + body
+      + '<p class="f6-p f7p-note">You can look back 30 days. Only what they chose to share is here, and it updates when they open their app.</p>'
+      + '<button type="button" class="f6-link" onclick="f7End(\'' + PV.id + '\')">Stop seeing this</button></div>';
+  }
+  window.f7PvDay = function(d){ if(!PV || !d) return; var t = today(), o = addD(t, -29); PV.sel = d > t ? t : d < o ? o : d; paintPV(); };
+  window.f7PvClose = function(){ var e = document.getElementById('f7-pv'); if(e) e.remove(); document.documentElement.classList.remove('f7p-open'); PV = null; };
   window.f7View = function(id){
     loadThem(function(list){
       var s = list.filter(function(x){ return x.id === id; })[0]; if(!s){ say('Could not load it'); return; }
-      var p = s.payload || {}, ds = Object.keys(p.days || {}).sort().reverse();
-      sh(head(esc4(s.label || p.name || 'Partner')) + '<div class="f6-sheet"><p class="f6-p"><b>' + esc4(p.box || 'A box') + '</b> · ' + (p.streak || 0) + ' day streak</p>' + (ds.length ? ds.slice(0, 10).map(function(d){ return dayLine(d, p.days[d]); }).join('') : '<p class="f6-p">Nothing finished in the last 2 weeks.</p>')
-        + '<button type="button" class="f6-link" onclick="f7End(\'' + id + '\')">Stop seeing this</button></div>');
+      var p = s.payload || {}, ds = Object.keys(p.days || {}).sort(); try{ closeS(); }catch(e){}
+      PV = { id: id, p: p, name: s.label || p.name || 'Partner', sel: ds.length ? ds[ds.length - 1] : today() };
+      var el = document.getElementById('f7-pv'); if(!el){ el = document.createElement('div'); el.id = 'f7-pv'; document.body.appendChild(el); }
+      document.documentElement.classList.add('f7p-open'); paintPV(); el.scrollTop = 0;
     }, true);
   };
 
