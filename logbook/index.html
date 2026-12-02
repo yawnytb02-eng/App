@@ -1042,6 +1042,8 @@ html body .week-strip-row:has(>.today-chip)>.week-strip{width:100%}
 .f7-hrow i.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
 @media(max-width:1199px){.f7-home{margin-left:14px;margin-right:14px}}
 @media(min-width:1200px){html body #app:has(>.home-hero)>.f7-home{grid-column:1/-1}}
+
+.tile-icon.f6-cvt{width:34px;height:50px;border-radius:6px;overflow:hidden;background:none;padding:0}.tile-icon.f6-cvt img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 </style>
 <script id="lb-glue">
 (function(){
@@ -3483,6 +3485,56 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     host.insertAdjacentElement('beforebegin', el);
   }
 
+  /* ---------- side quest entry points (Setup and more, Settings) ---------- */
+  function qRowHtml(){
+    var q = quest(), on = q ? "f6QuestJump()" : "f6QuestShelf()";
+    var d = q ? ('Day ' + qDay(q) + ' of ' + q.days + ': ' + esc3(q.title)) : 'A short challenge, 7 to 30 days';
+    var row = typeof window.f4Row === 'function' ? window.f4Row : null;
+    return row ? row(q ? 'Your side quest' : 'Start a side quest', d, on, 'star') : '';
+  }
+  window.f6QuestJump = function(){ var e = document.getElementById('f6-quest'); if(!e){ nav('home'); return; } e.scrollIntoView({behavior:'smooth', block:'center'}); };
+  function questRows(){
+    try{
+      var inn = document.querySelector('.f5-fold[data-fold="setup"] .f5-fold-in');
+      if(inn && !inn.querySelector('.f6-qrow')){ var w = document.createElement('div'); w.className = 'f6-qrow'; w.innerHTML = qRowHtml(); inn.insertBefore(w, inn.firstChild); }
+      var secs = document.querySelectorAll('.settings-section');
+      if(secs.length && !document.getElementById('f6-qset')){
+        var g = document.createElement('div'); g.className = 'settings-section c4-group'; g.id = 'f6-qset'; g.innerHTML = '<div class="settings-heading">Side quests</div>' + qRowHtml();
+        secs[secs.length - 1].insertAdjacentElement('beforebegin', g);
+      }
+    }catch(e){}
+  }
+
+  /* ---------- rating numbers are always readable ---------- */
+  function lum(c){ var m = (c || '').match(/[\d.]+/g); if(!m || m.length < 3) return null; var a = m.slice(0,3).map(function(v){ v = v / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }
+  function ratio(a, b){ var x = lum(a), y = lum(b); if(x == null || y == null) return 21; var hi = Math.max(x, y), lo = Math.min(x, y); return (hi + .05) / (lo + .05); }
+  function fixDots(){
+    try{
+      var dots = document.querySelectorAll('.scale-dot'), i, e, cs, bg, fg, bgl, par;
+      for(i = 0; i < dots.length; i++){
+        e = dots[i]; e.style.removeProperty('color'); cs = getComputedStyle(e); bg = cs.backgroundColor; fg = cs.color;
+        if(!bg || /,\s*0\)$/.test(bg) || bg === 'transparent'){ par = e.closest('.ui-card,.card,.page-body') || document.body; bg = getComputedStyle(par).backgroundColor; }
+        if(ratio(fg, bg) < 4.5){ bgl = lum(bg); e.style.setProperty('color', (bgl != null && bgl < .4) ? '#FFFFFF' : '#141110', 'important'); }
+      }
+    }catch(e){}
+  }
+  var fdT = 0; window.f6FixDots = fixDots;
+  try{
+    new MutationObserver(function(){ if(fdT) return; fdT = requestAnimationFrame(function(){ fdT = 0; fixDots(); }); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-theme', 'data-look'] });
+  }catch(e){}
+
+  /* ---------- current book cover on the Reading tile ---------- */
+  function tileCover(){
+    try{
+      var tile = document.querySelector('.page-tile[onclick="openPage(\'reading\')"]'); if(!tile) return;
+      var bk = typeof libCurrentBook === 'function' ? libCurrentBook() : null; if(!bk || !bk.title) return;
+      var F = window.f4F && window.f4F(), key = String(bk.title).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      var cv = F && F.covers && F.covers[key]; if(!cv) return;
+      var ic = tile.querySelector('.tile-icon'); if(!ic || ic.querySelector('img')) return;
+      ic.classList.add('f6-cvt'); ic.innerHTML = '<img alt="" src="' + String(cv).replace(/"/g, '&quot;') + '">';
+    }catch(e){}
+  }
+
   /* ---------- render hook ---------- */
   try{
     var r0 = window.render;
@@ -3491,7 +3543,8 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
         var out = r0.apply(this, arguments);
         try{
           var v = ROUTE && ROUTE.view;
-          if(v === 'home'){ homeRest(); homeQuest(); homeWhy(); }
+          if(v === 'home'){ homeRest(); homeQuest(); homeWhy(); questRows(); tileCover(); }
+          else if(v === 'settings') questRows();
           else if(v === 'tracker') progress();
           else if(v === 'page') page();
         }catch(e){ try{ console.warn('f6', e); }catch(_){} }
