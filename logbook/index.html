@@ -606,11 +606,6 @@ body.sheet-open{position:static!important;width:auto!important;top:auto!importan
   .page-tile .tile-status{font-size:12px}
 }
 
-.lb-rep{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 32px);margin:10px 16px 0;padding:12px 16px;border-radius:16px;border:1px dashed var(--line);background:transparent;color:var(--ink-soft);font:600 14px/1 inherit;cursor:pointer}
-.lb-rep span{font-weight:500;font-size:12px;color:var(--muted)}
-.lb-rep-note{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--ink-soft)}
-.lb-rep-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink)}
-.lb-rep-row input{width:20px;height:20px;accent-color:var(--accent)}
 #app .onboard-skip,#app .onboard-ghost{display:none!important}
 
 .lb-recap{display:flex;align-items:center;gap:8px;margin:10px 16px 0;padding:12px 8px 12px 16px;border-radius:16px;background:var(--surface-2);color:var(--ink)}
@@ -1646,56 +1641,12 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
       return { destroy:function(){ root.removeEventListener('click', onClick); root.removeEventListener('keydown', onKey); clearTimeout(timer); }, redraw:draw };
     };
   })(window);
-  /* ---- Fill from yesterday (you choose which boxes), light haptics, setup is not skippable ---- */
+  /* ---- light haptics, first-use hint, setup is not skippable (the old yesterday-fill button was removed in 1.11.3; Same as last time covers it) ---- */
   (function(){
-    function pad(n){ return String(n).padStart(2, '0'); }
-    function dstr(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-    function yest(){ var d = new Date(); d.setDate(d.getDate() - 1); return dstr(d); }
-    function realKeys(pg){ return Object.keys(pg || {}).filter(function(k){ return k.charAt(0) !== '_'; }); }
-    function copyable(v){ return v !== '' && v != null && !(typeof v === 'string' && (v.length > 30 || v.indexOf('data:') === 0)); }
-    function used(){ try{ var t = todayStr(); DB.copied = DB.copied || {}; var o = {}; o[t] = (DB.copied[t] || {}); DB.copied = o; return DB.copied[t]; }catch(e){ return {}; } }
-    function eligible(){
-      var out = [];
-      try{
-        var t = todayStr(), y = yest(), yd = DB.days && DB.days[y], td = DB.days && DB.days[t], u = used();
-        if(!yd) return out;
-        pagesList(t).forEach(function(p){
-          var yp = yd.pages && yd.pages[p.id]; if(!yp || !pageIsDone(y, p.id)) return;
-          var keys = realKeys(yp).filter(function(k){ return copyable(yp[k]); }); if(!keys.length) return;
-          var tp = td && td.pages && td.pages[p.id]; if(tp && realKeys(tp).length) return;
-          if(u[p.id]) return;
-          out.push({ id:p.id, name:(typeof nameOf === 'function' ? nameOf(p.id) : p.name) || p.id });
-        });
-      }catch(e){}
-      return out;
-    }
-    window.lbRepOpen = function(){
-      var list = eligible(); if(!list.length) return;
-      openSheet('<div class="sheet-title"><span>Fill from yesterday</span><button class="sheet-close" onclick="closeSheet()" aria-label="Close">' + icon('close', 15) + '</button></div>' +
-        '<div class="bx-form"><p class="lb-rep-note">Pick the boxes that went the same as yesterday. Each one fills once today, and still counts only when you tap Finish.</p>' +
-        list.map(function(b){ return '<label class="lb-rep-row"><input type="checkbox" value="' + esc(b.id) + '"><span>' + esc(b.name) + '</span></label>'; }).join('') +
-        '<div class="bx-actions"><button class="sec" onclick="closeSheet()">Cancel</button><button class="pri" onclick="lbRepGo()">Fill selected</button></div></div>');
-    };
-    window.lbRepGo = function(){
-      var ids = [].slice.call(document.querySelectorAll('.lb-rep-row input:checked')).map(function(i){ return i.value; });
-      if(!ids.length){ closeSheet(); return; }
-      var t = todayStr(), y = yest(), n = 0, u = used();
-      ids.forEach(function(id){
-        var yp = DB.days[y] && DB.days[y].pages && DB.days[y].pages[id]; if(!yp || u[id]) return;
-        var tp = getPage(t, id);
-        realKeys(yp).forEach(function(k){ if(copyable(yp[k])) tp[k] = JSON.parse(JSON.stringify(yp[k])); });
-        u[id] = 1; n++;
-      });
-      saveDB(); closeSheet(); render(); try{ flashSaved(n + (n === 1 ? ' box filled. Tap Finish to log it' : ' boxes filled. Tap Finish to log them')); }catch(e){}
-    };
     var r3 = window.render;
     window.render = function(){
       var out = r3.apply(this, arguments);
       try{
-        if(ROUTE.view === 'home' && SELECTED_DATE === todayStr() && !document.querySelector('.lb-rep')){
-          var n = eligible().length, row = document.querySelector('.week-strip-row');
-          if(n && row) row.insertAdjacentHTML('afterend', '<button class="lb-rep" onclick="lbRepOpen()">Fill from yesterday <span>' + n + (n === 1 ? ' box' : ' boxes') + '</span></button>');
-        }
         if(ROUTE.view === 'home' && DB.onboarded && !document.querySelector('.lb-hint') && pagesList(todayStr()).length && !Object.keys(DB.finished || {}).length){
           var hr = document.querySelector('.week-strip-row'); if(hr) hr.insertAdjacentHTML('afterend', '<p class="lb-hint">Tap a box to log it. Tap Finish when you are done.</p>');
         }
@@ -3559,6 +3510,28 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   try{
     new MutationObserver(function(){ if(fdT) return; fdT = requestAnimationFrame(function(){ fdT = 0; fixDots(); clearTimeout(fdL); fdL = setTimeout(fixDots, 500); }); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-theme', 'data-look'] });
   }catch(e){}
+
+  /* ---------- a tapped rating sticks: duplicate taps are ignored, and a revert puts the tap back ---------- */
+  (function(){
+    var last = {}, seqN = 0;
+    function guard(name, keyOf){
+      var o = window[name]; if(typeof o !== 'function' || o.__f6g) return;
+      var w = function(){
+        var a = [].slice.call(arguments), id = name + '|' + a.join('|'), now = Date.now();
+        if(last[id] && now - last[id] < 450){ return; }
+        last[id] = now; var me = ++seqN, d = a[0], bx = a[1], key = keyOf(a);
+        var out = o.apply(this, arguments);
+        try{
+          var after = getPage(d, bx)[key];
+          setTimeout(function(){ if(me !== seqN) return; try{ var cur = getPage(d, bx)[key]; if(cur !== after && after !== undefined){ getPage(d, bx)[key] = after; markTouched(d, bx); render(); } }catch(e){} }, 1600);
+        }catch(e){}
+        return out;
+      };
+      w.__f6g = 1; window[name] = w;
+    }
+    guard('setScale', function(a){ return a[2]; });
+    guard('bxSetScale', function(a){ return 'cf_' + a[2]; });
+  })();
 
   /* ---------- render hook ---------- */
   try{
