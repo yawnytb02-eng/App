@@ -1,0 +1,10 @@
+# Files that live in the repo but should not be served by Cloudflare
+.assetsignore
+wrangler.jsonc
+README.md
+LICENSE
+CNAME
+logbook/native-icons
+.git
+.wrangler
+node_modules

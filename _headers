@@ -1,0 +1,44 @@
+# Cloudflare static assets headers (ignored by GitHub Pages)
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+# Always check for a new version: pages and the offline service workers
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/logbook/
+  Cache-Control: no-cache
+/logbook/index.html
+  Cache-Control: no-cache
+/logbook/sw.js
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/logbook/manifest.webmanifest
+  Cache-Control: no-cache
+/whatsnew/
+  Cache-Control: no-cache
+
+# Fonts never change under the same name
+/logbook/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Pictures and video
+/logbook/shots/*
+  Cache-Control: public, max-age=604800
+/logbook/icons/*
+  Cache-Control: public, max-age=604800
+/whatsnew/*.jpg
+  Cache-Control: public, max-age=604800
+/intro.mp4
+  Cache-Control: public, max-age=604800
+/intro.webm
+  Cache-Control: public, max-age=604800
+/intro-poster.jpg
+  Cache-Control: public, max-age=604800
+/mail/*
+  Cache-Control: public, max-age=604800

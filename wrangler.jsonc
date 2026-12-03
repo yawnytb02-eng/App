@@ -1,0 +1,9 @@
+{
+  // Clean Routine Co. static site on Cloudflare (Workers static assets).
+  // The custom domain is attached in the Cloudflare dashboard at cutover, not here.
+  "name": "cleanroutineco",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "."
+  }
+}
