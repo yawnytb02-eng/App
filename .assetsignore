@@ -8,3 +8,4 @@ logbook/native-icons
 .git
 .wrangler
 node_modules
+worker.js

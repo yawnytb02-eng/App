@@ -2,8 +2,12 @@
   // Clean Routine Co. static site on Cloudflare (Workers static assets).
   // The custom domain is attached in the Cloudflare dashboard at cutover, not here.
   "name": "cleanroutineco",
+  "main": "worker.js",
   "compatibility_date": "2026-12-03",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS",
+    // Only the two videos go through the Worker (to support Range requests); all else is static and free.
+    "run_worker_first": ["/intro.mp4", "/intro.webm"]
   }
 }
