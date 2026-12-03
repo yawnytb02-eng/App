@@ -1051,29 +1051,23 @@ html body .scale-row .scale-dot{min-height:44px;font-size:16px;font-weight:700;l
 html body .scale-row .scale-dot.active{background:var(--accent);color:var(--accent-ink,#fff);border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 @media(max-width:480px){html body .scale-row{gap:5px}html body .scale-row .scale-dot{min-height:42px;font-size:15px}}
 
-/* 1.11.1: the page a partner sees */
-#f7-pv{position:fixed;inset:0;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg,#fff);color:var(--ink)}
-html[data-look=glass] #f7-pv{background:var(--bg-solid,var(--bg,#161310))}
-.f7p-in{max-width:720px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom))}
-.f7p-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.f7p-back,.f7p-cal,.f7p-ar{border:1px solid var(--line,rgba(0,0,0,.1));background:var(--surface,#fff);color:var(--ink);border-radius:12px;height:40px;min-width:40px;padding:0 12px;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
-.f7p-ttl{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column}.f7p-ttl b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f7p-ttl span{font-size:12px;color:var(--ink-soft)}
-.f7p-cal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.f7p-week{display:flex;align-items:center;gap:6px;margin-bottom:12px}.f7p-ar{padding:0;font-size:20px;flex:0 0 auto}
-.f7p-strip{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.f7p-d{border:1px solid var(--line,rgba(0,0,0,.08));background:var(--surface,#fff);color:var(--ink);border-radius:12px;padding:7px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;cursor:pointer;position:relative}
-.f7p-d span{font-size:11px;color:var(--ink-soft)}.f7p-d b{font-size:16px}.f7p-d:disabled{opacity:.4;cursor:default}
-.f7p-d.has::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);position:absolute;bottom:3px}.f7p-d.has b{margin-bottom:5px}
-.f7p-d.on{background:var(--ink);color:var(--on-ink,#fff);border-color:transparent}.f7p-d.on span{color:inherit;opacity:.8}.f7p-d.on.has::after{background:var(--on-ink,#fff)}
-.f7p-date{font-weight:700;font-size:15px;margin:6px 2px 10px}
-.f7p-done{display:inline-flex;gap:6px;align-items:center;background:var(--accent-soft,rgba(0,0,0,.06));color:var(--accent);padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;margin-bottom:10px}
+/* 1.11.2: the page a partner sees (a real page, same topbar, week strip and calendar as the rest of the app) */
+.f7p-body{padding-bottom:120px}
+.f7p-sub{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 4px 12px}.f7p-sub b{font-family:var(--font-display);font-size:18px;letter-spacing:-.01em}.f7p-sub span{font-size:12.5px;color:var(--ink-soft);font-weight:600}
+.f7p-wk{margin-bottom:6px}.f7p-future{opacity:.38;pointer-events:none}
+.f7p-head{font-family:var(--font-display);font-weight:700;font-size:15px;margin:18px 4px 10px}
+.f7p-done{display:inline-flex;gap:6px;align-items:center;background:var(--green-soft,rgba(80,200,120,.16));color:var(--green,#3a9b62);padding:6px 12px;border-radius:999px;font-weight:700;font-size:12.5px;margin:0 0 10px 2px}
 .f7p-card{margin-bottom:10px}.f7p-ro{pointer-events:none}
-.f7p-num{font-size:26px;font-weight:700}.f7p-num small{font-size:13px;font-weight:500;color:var(--ink-soft);margin-left:6px}
-.f7p-yn{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--surface-2);font-weight:600}.f7p-yn.on{background:var(--accent);color:var(--accent-ink,#fff)}
-.f7p-chips{display:flex;flex-wrap:wrap;gap:6px}.f7p-chips span{background:var(--accent-soft,var(--surface-2));padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px}
-.f7p-txt{line-height:1.5;white-space:pre-wrap;word-break:break-word}
-.f7p-empty{text-align:center;color:var(--ink-soft);padding:40px 10px;border:1px dashed var(--line,rgba(0,0,0,.15));border-radius:16px}
-.f7p-note{margin-top:14px}
+.f7p-num{font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:-.02em}.f7p-num small{font-size:13px;font-weight:600;color:var(--ink-soft);margin-left:6px;letter-spacing:0}
+.f7p-yn{display:inline-block;padding:8px 20px;border-radius:999px;background:var(--surface-2);font-weight:700}.f7p-yn.on{background:var(--accent);color:var(--accent-ink,#fff)}
+.f7p-chips{display:flex;flex-wrap:wrap;gap:8px}.f7p-chips span{background:var(--surface-2);padding:8px 14px;border-radius:999px;font-weight:600;font-size:14px}
+.f7p-txt{line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.f7p-empty{display:flex;flex-direction:column;gap:4px;text-align:center;color:var(--ink-soft);padding:44px 16px;border:1px dashed var(--line,rgba(127,127,127,.3));border-radius:var(--r-lg,18px)}.f7p-empty b{color:var(--ink);font-family:var(--font-display);font-size:16px}
+.f7p-note{margin:18px 4px 6px}
+.f7p-in-l{animation:f7pl .26s var(--ease-out,ease-out)}.f7p-in-r{animation:f7pr .26s var(--ease-out,ease-out)}
+@keyframes f7pl{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}@keyframes f7pr{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.f7p-in-l,.f7p-in-r{animation:none}}
+.f7p-wrap{display:contents}
 </style>
 <script id="lb-glue">
 (function(){
@@ -3541,19 +3535,29 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   /* ---------- rating numbers are always readable ---------- */
   function lum(c){ var m = (c || '').match(/[\d.]+/g); if(!m || m.length < 3) return null; var a = m.slice(0,3).map(function(v){ v = v / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }
   function ratio(a, b){ var x = lum(a), y = lum(b); if(x == null || y == null) return 21; var hi = Math.max(x, y), lo = Math.min(x, y); return (hi + .05) / (lo + .05); }
+  function clear0(c){ return !c || c === 'transparent' || /,\s*0\)$/.test(c) || /\/\s*0\s*\)$/.test(c); }
+  function accentRef(){
+    var sels = ['.pill.active', '.ui-chip.on', '.chip.active', '.bx-finish', '.finish-btn', '.btn-primary', '.week-day.today', '.pill-row .pill.active'], i, e, c;
+    for(i = 0; i < sels.length; i++){ e = document.querySelector(sels[i]); if(e){ c = getComputedStyle(e).backgroundColor; if(!clear0(c)) return c; } }
+    return null;
+  }
   function fixDots(){
     try{
-      var dots = document.querySelectorAll('.scale-dot'), i, e, cs, bg, fg, bgl, par;
+      var dots = document.querySelectorAll('.scale-dot'), i, e, cs, bg, fg, bgl, par, act, ref = null, refDone = false;
       for(i = 0; i < dots.length; i++){
-        e = dots[i]; e.style.removeProperty('color'); cs = getComputedStyle(e); bg = cs.backgroundColor; fg = cs.color;
-        if(!bg || /,\s*0\)$/.test(bg) || bg === 'transparent'){ par = e.closest('.ui-card,.card,.page-body') || document.body; bg = getComputedStyle(par).backgroundColor; }
+        e = dots[i]; e.style.removeProperty('color'); e.style.removeProperty('background-color'); cs = getComputedStyle(e); bg = cs.backgroundColor; fg = cs.color; act = e.classList.contains('active');
+        if(clear0(bg)){
+          if(act){ if(!refDone){ ref = accentRef(); refDone = true; } bg = ref || '#C9922F'; } else bg = 'rgba(127,127,127,.22)';
+          e.style.setProperty('background-color', bg, 'important');
+          if(!act){ par = e.closest('.field-card,.ui-card,.card,.page-body') || document.body; var pb = getComputedStyle(par).backgroundColor; bg = clear0(pb) ? getComputedStyle(document.body).backgroundColor : pb; }
+        }
         if(ratio(fg, bg) < 4.5){ bgl = lum(bg); e.style.setProperty('color', (bgl != null && bgl < .4) ? '#FFFFFF' : '#141110', 'important'); }
       }
     }catch(e){}
   }
-  var fdT = 0; window.f6FixDots = fixDots;
+  var fdT = 0, fdL = 0; window.f6FixDots = fixDots;
   try{
-    new MutationObserver(function(){ if(fdT) return; fdT = requestAnimationFrame(function(){ fdT = 0; fixDots(); }); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-theme', 'data-look'] });
+    new MutationObserver(function(){ if(fdT) return; fdT = requestAnimationFrame(function(){ fdT = 0; fixDots(); clearTimeout(fdL); fdL = setTimeout(fixDots, 500); }); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-theme', 'data-look'] });
   }catch(e){}
 
   /* ---------- render hook ---------- */
@@ -3711,35 +3715,53 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     return '<div class="f7p-txt">' + esc4(str) + '</div>';
   }
   function mondayOf(d){ var x = new Date(d + 'T12:00:00'), g = (x.getDay() + 6) % 7; return addD(d, -g); }
-  function paintPV(){
-    var el = document.getElementById('f7-pv'); if(!el || !PV) return;
-    var p = PV.p, days = p.days || {}, t = today(), oldest = addD(t, -29), sel = PV.sel, mon = mondayOf(sel), strip = '', i, d, x, lab;
+  var IC = function(n, z){ try{ return icon(n, z || 18); }catch(e){ return ''; } };
+  function fmtL(d){ return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
+  function paintPV(anim){
+    var el = document.getElementById('app'); if(!el || !PV) return;
+    var keep = el.querySelector('.bottom-tabs'), p = PV.p, days = p.days || {}, t = today(), sel = PV.sel, mon = mondayOf(sel), strip = '', i, d, x, lab;
     for(i = 0; i < 7; i++){ d = addD(mon, i); x = new Date(d + 'T12:00:00'); lab = x.toLocaleDateString('en-US', { weekday: 'narrow' });
-      strip += '<button type="button" class="f7p-d' + (d === sel ? ' on' : '') + (days[d] ? ' has' : '') + '"' + (d > t ? ' disabled' : '') + ' onclick="f7PvDay(\'' + d + '\')"><span>' + lab + '</span><b>' + x.getDate() + '</b></button>'; }
+      strip += '<div class="week-day' + (d === sel ? ' today selected' : '') + (d > t ? ' f7p-future' : '') + '" onclick="f7PvDay(\'' + d + '\')"><div class="dow">' + lab + '</div><div class="dnum">' + x.getDate() + '</div><div class="dots">' + (days[d] ? '<span class="dot"></span>' : '') + '</div></div>'; }
     var cur = days[sel], body = '';
     if(cur){
       var keys = Object.keys(cur.f || {}), meta = p.meta || {};
       keys.sort(function(a, b){ var oa = meta[a] ? meta[a].o : 999, ob = meta[b] ? meta[b].o : 999; return oa - ob; });
-      body = '<div class="f7p-done"><i>✓</i> Finished ' + esc4(p.box || 'this box') + '</div>' + keys.map(function(k){ var m = meta[k]; return '<div class="field-card f7p-card"><div class="fc-label">' + esc4(m && m.l ? m.l : pretty(k.replace(/^cf_/, ''))) + '</div>' + valHtml(k, cur.f[k], m) + '</div>'; }).join('');
-      if(!keys.length) body += '<p class="f6-p">They finished it and chose not to share any details.</p>';
-    } else body = '<div class="f7p-empty">' + (sel > t ? 'This day has not happened yet.' : 'Nothing finished on this day.') + '</div>';
-    var sub = (p.streak || 0) + ' day streak · ' + esc4(p.box || 'A box');
-    el.innerHTML = '<div class="f7p-in"><div class="f7p-top"><button type="button" class="f7p-back" onclick="f7PvClose()">‹ Back</button><div class="f7p-ttl"><b>' + esc4(PV.name) + '</b><span>' + sub + '</span></div>'
-      + '<label class="f7p-cal" aria-label="Pick a day">📅<input type="date" min="' + oldest + '" max="' + t + '" value="' + sel + '" onchange="f7PvDay(this.value)"></label></div>'
-      + '<div class="f7p-week"><button type="button" class="f7p-ar" onclick="f7PvDay(\'' + addD(sel, -7) + '\')" aria-label="Earlier week">‹</button><div class="f7p-strip">' + strip + '</div><button type="button" class="f7p-ar" onclick="f7PvDay(\'' + (addD(sel, 7) > t ? t : addD(sel, 7)) + '\')" aria-label="Later week">›</button></div>'
-      + '<div class="f7p-date">' + new Date(sel + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '</div>' + body
-      + '<p class="f6-p f7p-note">You can look back 30 days. Only what they chose to share is here, and it updates when they open their app.</p>'
+      body = '<div class="f7p-done">' + IC('check', 14) + ' Finished</div>' + keys.map(function(k){ var m = meta[k]; return '<div class="field-card f7p-card"><div class="fc-label">' + esc4(m && m.l ? m.l : pretty(k.replace(/^cf_/, ''))) + '</div>' + valHtml(k, cur.f[k], m) + '</div>'; }).join('');
+      if(!keys.length) body += '<div class="f7p-empty">They finished it and kept the details to themselves.</div>';
+    } else body = '<div class="f7p-empty"><b>' + (sel > t ? 'Not yet' : 'Nothing finished') + '</b><span>' + (sel > t ? 'This day has not happened yet.' : 'They did not finish this box on this day.') + '</span></div>';
+    var html = '<div class="topbar"><button class="back" onclick="f7PvClose()">' + IC('chevleft', 18) + ' Back</button><div class="title">' + esc4(PV.name) + '</div><div class="topbar-right"><button class="theme-toggle" onclick="f7PvCal()" aria-label="Jump to a day">' + IC('calendar', 18) + '</button><div class="date-pill">' + x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).replace(/.*/, new Date(sel + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</div></div></div>'
+      + '<div class="page-body f7p-body">'
+      + '<div class="f7p-sub"><b>' + esc4(p.box || 'A box') + '</b><span>' + (p.streak || 0) + ' day streak</span></div>'
+      + '<div class="week-strip-row f7p-wk"><div class="week-strip">' + strip + '</div></div>'
+      + '<div class="f7p-head">' + esc4(fmtL(sel)) + '</div><div class="f7p-cards' + (anim ? ' f7p-in-' + anim : '') + '">' + body + '</div>'
+      + '<p class="f6-p f7p-note">Swipe left or right to change day. You can look back 30 days. Only what they chose to share is here, and it updates when they open their app.</p>'
       + '<button type="button" class="f6-link" onclick="f7End(\'' + PV.id + '\')">Stop seeing this</button></div>';
+    var cur2 = el.children, k2; for(k2 = cur2.length - 1; k2 >= 0; k2--){ if(cur2[k2] !== keep) el.removeChild(cur2[k2]); }
+    var w = document.createElement('div'); w.className = 'f7p-wrap'; w.innerHTML = html; while(w.firstChild) el.insertBefore(w.firstChild, keep || null);
+    try{ var pb = el.querySelector('.f7p-body'); pb.addEventListener('touchstart', function(e){ PV.tx = e.touches[0].clientX; PV.ty = e.touches[0].clientY; }, { passive: true });
+      pb.addEventListener('touchend', function(e){ if(PV.tx == null) return; var dx = e.changedTouches[0].clientX - PV.tx, dy = e.changedTouches[0].clientY - PV.ty; PV.tx = null; if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) f7PvDay(addD(PV.sel, dx < 0 ? 1 : -1), dx < 0 ? 'l' : 'r'); }, { passive: true }); }catch(e){}
   }
-  window.f7PvDay = function(d){ if(!PV || !d) return; var t = today(), o = addD(t, -29); PV.sel = d > t ? t : d < o ? o : d; paintPV(); };
-  window.f7PvClose = function(){ var e = document.getElementById('f7-pv'); if(e) e.remove(); document.documentElement.classList.remove('f7p-open'); PV = null; };
+  window.f7PvDay = function(d, dir){ if(!PV || !d) return; var t = today(), o = addD(t, -29), n = d > t ? t : d < o ? o : d; if(n === PV.sel && dir) return; var a = dir || (n > PV.sel ? 'l' : 'r'); PV.sel = n; try{ buzz(8); }catch(e){} paintPV(a); try{ closeSheet(); }catch(e){} };
+  window.f7PvClose = function(){ PV = null; try{ navBack(); }catch(e){ nav('home'); } };
+  function calHtml(){
+    var y = PV.cm.y, m = PV.cm.m, t = today(), o = addD(t, -29), sel = PV.sel, lead = (new Date(y, m, 1).getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate(), g = '', n, ds;
+    for(n = 0; n < lead; n++) g += '<div class="cal-day cal-day-empty" aria-hidden="true"></div>';
+    for(n = 1; n <= nd; n++){ ds = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0'); var off = ds > t || ds < o;
+      g += '<button type="button" class="cal-day' + (ds === t ? ' today' : '') + (ds === sel ? ' selected' : '') + '"' + (off ? ' disabled style="opacity:.3"' : '') + ' onclick="f7PvDay(\'' + ds + '\')">' + n + ((PV.p.days || {})[ds] ? '<span class="cdot"></span>' : '') + '</button>'; }
+    for(n = lead + nd; n < 42; n++) g += '<div class="cal-day cal-day-empty" aria-hidden="true"></div>';
+    return '<div class="cal-head"><div><div class="cal-eyebrow">Selected</div><div class="cal-selected-label">' + esc4(fmtL(sel)) + '</div></div>' + (sel !== t ? '<button class="cal-today-chip" type="button" onclick="f7PvDay(\'' + t + '\')">Today</button>' : '') + '</div>'
+      + '<div class="cal-nav"><button class="cal-nav-btn" type="button" onclick="f7PvMonth(-1)" aria-label="Previous month">' + IC('chevleft', 16) + '</button><div class="cal-monthyear-btn" style="pointer-events:none"><span>' + new Date(y, m, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + '</span></div><button class="cal-nav-btn" type="button" onclick="f7PvMonth(1)" aria-label="Next month">' + IC('chevright', 16) + '</button></div>'
+      + '<div class="cal-grid">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function(c){ return '<div class="cal-dow">' + c + '</div>'; }).join('') + g + '</div>'
+      + '<div class="cal-footer"><div class="cal-footer-note">Dots mark days they finished. The last 30 days are available.</div></div>';
+  }
+  window.f7PvCal = function(){ if(!PV) return; var x = new Date(PV.sel + 'T12:00:00'); PV.cm = { y: x.getFullYear(), m: x.getMonth() }; openSheet(calHtml()); };
+  window.f7PvMonth = function(k){ if(!PV) return; var x = new Date(PV.cm.y, PV.cm.m + k, 1); PV.cm = { y: x.getFullYear(), m: x.getMonth() }; var e = document.querySelector('#active-sheet .sheet'); if(e) e.innerHTML = '<div class="sheet-grabber"></div>' + calHtml(); };
   window.f7View = function(id){
     loadThem(function(list){
       var s = list.filter(function(x){ return x.id === id; })[0]; if(!s){ say('Could not load it'); return; }
       var p = s.payload || {}, ds = Object.keys(p.days || {}).sort(); try{ closeS(); }catch(e){}
       PV = { id: id, p: p, name: s.label || p.name || 'Partner', sel: ds.length ? ds[ds.length - 1] : today() };
-      var el = document.getElementById('f7-pv'); if(!el){ el = document.createElement('div'); el.id = 'f7-pv'; document.body.appendChild(el); }
-      document.documentElement.classList.add('f7p-open'); paintPV(); el.scrollTop = 0;
+      nav('f7p', id);
     }, true);
   };
 
@@ -3804,7 +3826,8 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
         var out = r0.apply(this, arguments);
         try{
           var v = ROUTE && ROUTE.view;
-          if(v === 'settings') settings();
+          if(v === 'f7p'){ if(PV) paintPV(); else navBack(); }
+          else if(v === 'settings') settings();
           else if(v === 'page') pageLink();
           else if(v === 'home') homeRow();
           if(Object.keys(myShares()).length) pushSoon();
