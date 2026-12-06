@@ -2090,7 +2090,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
       + '<label class="field"><span>A line under the date</span><input type="text" id="ctag" maxlength="90" placeholder="Show up. Log it." value="' + esc(cs.g) + '" autocomplete="off"></label></div>';
   }
   document.addEventListener('click', function(e){
-    var lk = e.target.closest && e.target.closest('[data-lk]'); if(!lk) return; var pr = lk.getAttribute('data-lk').split(':'); cs[pr[0]] = pr[1]; xSync(); pvRefresh(150);
+    var lk = e.target.closest && e.target.closest('button[data-lk]'); if(!lk) return; var pr = lk.getAttribute('data-lk').split(':'); cs[pr[0]] = pr[1]; xSync(); pvRefresh(150);
   });
   function editorHtml(){
     var s = cs.sel; if(!s || s === 'home') return homeEditor(); if(s === 'links') return linksEditor();
