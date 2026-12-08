@@ -550,8 +550,18 @@ details.raw{margin:2px 0 8px}details.raw summary{cursor:pointer;font-size:12.5px
 .adsearch,.adf{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}.adsearch input,.adf input,.adf select,.adt select{font:inherit;min-height:38px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line2);background:var(--bg);color:var(--ink);min-width:0}.adsearch input{flex:1 1 220px}.adf input[type=text],.adf input[type=email]{flex:1 1 220px}.adf input[type=number]{width:96px}
 .adrow{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:8px}.adhead{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;padding:12px 14px;cursor:pointer;color:var(--ink)}.adhead .ade{font-weight:700;margin-right:8px;word-break:break-all}.adhead .adm{display:block;color:var(--mute);font-size:13px;margin-top:3px}.adhead em{font-style:normal;font-size:11px;font-weight:700;border-radius:12px;padding:2px 8px;background:var(--ink);color:var(--bg);margin-right:5px}.adhead em.w{background:var(--err);color:#fff}.adact{padding:2px 14px 14px;border-top:1px solid var(--line)}
 .adpg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}.adqr{display:flex;justify-content:center;margin:12px 0}.adqr img{background:#fff;border-radius:12px;padding:8px}
-.bnr{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.25);text-align:center}
+.bnr{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 44px 10px 16px;font-size:14px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.25);text-align:center}
+.bnr button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer;opacity:.8}
+.bnr button:hover,.bnr button:focus-visible{opacity:1;background:rgba(127,127,127,.25)}
 @media(max-width:999px){.bnr{bottom:76px}}
+/* signed-in app on a wide screen: drawn at 80% (what most people already pick with browser zoom). The logbooks are separate pages and stay at 100%. The vh rules are divided by the same factor so full-height parts still fill the screen. */
+@media(min-width:1100px){
+  html.appz{zoom:.8}
+  html.appz .shell{min-height:calc(100dvh / .8)}
+  html.appz .side{height:calc(100dvh / .8);max-height:calc(100dvh / .8)}
+  html.appz dialog{max-height:calc((100vh - 24px) / .8)}
+  html.appz .sheet{max-height:calc((100vh - 24px) / .8)}
+}
 @media(max-width:700px){.adg{grid-template-columns:repeat(2,minmax(0,1fr))}.adtile b{font-size:24px}.adfn{grid-template-columns:1fr auto}.adfn>div{grid-column:1/-1;order:3}}
 .bill{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.bill h4{margin:0 0 8px;font-size:15px}.bill .bl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.bill .bl:last-child{border-bottom:0}.bill .bl span{color:var(--mute);font-size:13px}.bill .bl button{font:700 13px/1 inherit;min-height:34px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}.bill .bl button:hover{border-color:var(--ink)}.bill .bn{margin:0 0 10px;font-size:14px;font-weight:600}.bill .bn small{display:block;color:var(--mute);font-weight:500;font-size:13px;margin-top:2px}.bill .bc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.bill .bc .btn{min-height:38px;font-size:13.5px}.bill .bq{padding:12px 14px;border-radius:14px;background:var(--tint);font-size:13.5px;font-weight:600;margin:10px 0}.bill .sk{height:12px;border-radius:6px;background:var(--line);margin:10px 0;width:70%;animation:blp 1.2s ease-in-out infinite}@keyframes blp{50%{opacity:.4}}@media(prefers-reduced-motion:reduce){.bill .sk{animation:none}}
 .mbact{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.mbprev{margin:0 0 14px;padding:10px 14px;border:1.5px dashed var(--acc);border-radius:12px;font-size:13.5px;font-weight:600;color:var(--soft)}
@@ -2290,9 +2300,12 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   var FL = {}, BANNER = '';
   function showBanner(){
     var el = document.getElementById('bnr');
-    if(!BANNER){ if(el) el.remove(); return; }
+    var gone = ''; try{ gone = localStorage.getItem('cr-bnr-x') || ''; }catch(e){}
+    if(!BANNER || gone === BANNER){ if(el) el.remove(); return; }
     if(!el){ el = document.createElement('div'); el.id = 'bnr'; el.className = 'bnr'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.textContent = BANNER;
+    el.innerHTML = '<span></span><button type="button" aria-label="Dismiss this message">&times;</button>';
+    el.firstChild.textContent = BANNER;
+    el.lastChild.onclick = function(){ try{ localStorage.setItem('cr-bnr-x', BANNER); }catch(e){} el.remove(); };
   }
   function loadFlags(){
     return fetch(SB + '/rest/v1/rpc/get_flags', { method:'POST', headers:{ 'apikey':KEY, 'Content-Type':'application/json' }, body:'{}' }).then(j).then(function(r){
@@ -2908,6 +2921,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     /* Hold the page height steady while it redraws, signed in or out. A viewer that sizes itself to the page (and always reports scroll 0) would otherwise see it shrink and jump to the top. */
     if(h0 > 0) rootEl.style.minHeight = h0 + 'px';
     rootEl.innerHTML = sess ? shell() : landing();
+    document.documentElement.classList.toggle('appz', !!sess);
     if($('pvf')) studioInit();
     if($('intro')){ introCur = 0; var iv = $('iv'); if(iv){ iv.addEventListener('loadedmetadata', function(){ introDur = iv.duration; introKick(); }); iv.load && 0; } introKick(); }
     var key = sess ? (location.hash || '#/') : 'out', anim = key !== lastKey; lastKey = key; $('root').dataset.anim = anim ? '1' : ''; if(anim) countUp();
