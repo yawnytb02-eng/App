@@ -552,6 +552,7 @@ details.raw{margin:2px 0 8px}details.raw summary{cursor:pointer;font-size:12.5px
 .adpg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}.adqr{display:flex;justify-content:center;margin:12px 0}.adqr img{background:#fff;border-radius:12px;padding:8px}
 .bnr{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.25);text-align:center}
 @media(max-width:999px){.bnr{bottom:76px}}
+.bnr{display:flex;align-items:center;gap:10px;padding-right:8px}.bnr span{flex:1}.bnr .bnrx{flex:none;width:32px;height:32px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:inherit;font-family:inherit;font-size:22px;font-weight:700;line-height:1;opacity:.7;cursor:pointer}.bnr .bnrx:hover,.bnr .bnrx:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 18%,transparent)}
 @media(max-width:700px){.adg{grid-template-columns:repeat(2,minmax(0,1fr))}.adtile b{font-size:24px}.adfn{grid-template-columns:1fr auto}.adfn>div{grid-column:1/-1;order:3}}
 .bill{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.bill h4{margin:0 0 8px;font-size:15px}.bill .bl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.bill .bl:last-child{border-bottom:0}.bill .bl span{color:var(--mute);font-size:13px}.bill .bl button{font:700 13px/1 inherit;min-height:34px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}.bill .bl button:hover{border-color:var(--ink)}.bill .bn{margin:0 0 10px;font-size:14px;font-weight:600}.bill .bn small{display:block;color:var(--mute);font-weight:500;font-size:13px;margin-top:2px}.bill .bc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.bill .bc .btn{min-height:38px;font-size:13.5px}.bill .bq{padding:12px 14px;border-radius:14px;background:var(--tint);font-size:13.5px;font-weight:600;margin:10px 0}.bill .sk{height:12px;border-radius:6px;background:var(--line);margin:10px 0;width:70%;animation:blp 1.2s ease-in-out infinite}@keyframes blp{50%{opacity:.4}}@media(prefers-reduced-motion:reduce){.bill .sk{animation:none}}
 .mbact{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.mbprev{margin:0 0 14px;padding:10px 14px;border:1.5px dashed var(--acc);border-radius:12px;font-size:13.5px;font-weight:600;color:var(--soft)}
@@ -2287,12 +2288,15 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     function bye(){ if(bye.d) return; bye.d = 1; var t = (Date.now() - T0) / 1000; track(t < 30 ? 'time_lt30s' : t < 180 ? 'time_30s_3m' : 'time_gt3m'); track(PV < 2 ? 'pv_1' : PV < 4 ? 'pv_2_3' : 'pv_4p'); }
     document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') bye(); }); addEventListener('pagehide', bye);
   }catch(e){}
-  var FL = {}, BANNER = '';
+  var FL = {}, BANNER = '', BNR_OFF = '';
   function showBanner(){
     var el = document.getElementById('bnr');
-    if(!BANNER){ if(el) el.remove(); return; }
+    var gone = BNR_OFF; try{ gone = gone || localStorage.getItem('cr-bnr-x') || ''; }catch(e){}
+    if(!BANNER || gone === BANNER){ if(el) el.remove(); return; }
     if(!el){ el = document.createElement('div'); el.id = 'bnr'; el.className = 'bnr'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.textContent = BANNER;
+    el.textContent = ''; var sp = document.createElement('span'); sp.textContent = BANNER; var x = document.createElement('button'); x.type = 'button'; x.className = 'bnrx'; x.setAttribute('aria-label', 'Dismiss message'); x.innerHTML = '&times;';
+    x.onclick = function(){ BNR_OFF = BANNER; try{ localStorage.setItem('cr-bnr-x', BANNER); }catch(e){} el.remove(); };
+    el.appendChild(sp); el.appendChild(x);
   }
   function loadFlags(){
     return fetch(SB + '/rest/v1/rpc/get_flags', { method:'POST', headers:{ 'apikey':KEY, 'Content-Type':'application/json' }, body:'{}' }).then(j).then(function(r){
@@ -3092,7 +3096,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     var b = e.target.closest('[data-act]');
     if(b){
       var a = b.dataset.act;
-      if(a === 'tone'){ if(sess){ var cl = look ? 'glass' : tone === 'night' ? 'dark' : 'light', nl = cl === 'light' ? 'dark' : cl === 'dark' ? 'glass' : 'light'; look = nl === 'glass'; store('lbs-look', look ? 'glass' : ''); tone = look ? (osNight() ? 'night' : 'day') : (nl === 'dark' ? 'night' : 'day'); if(!look) store('lbs-tone', tone); buzz(10); } else { tone = tone === 'night' ? 'day' : 'night'; store('lbs-tone', tone); } applyTheme(); var sg = $('choose'); if(sg){ sg.setAttribute('style', themeVars(stTh(stageId))); var om = sg.querySelector('svg.mo'); if(om) om.outerHTML = motif(TH[stageId].mo, stTh(stageId).acc); } else render(); }
+      if(a === 'tone'){ if(sess){ var cl = look ? 'glass' : tone === 'night' ? 'dark' : 'light', nl = cl === 'light' ? 'dark' : cl === 'dark' ? 'glass' : 'light'; look = nl === 'glass'; store('lbs-look', look ? 'glass' : ''); tone = look ? (osNight() ? 'night' : 'day') : (nl === 'dark' ? 'night' : 'day'); if(!look) store('lbs-tone', tone); buzz(10); } else { tone = tone === 'night' ? 'day' : 'night'; store('lbs-tone', tone); } applyTheme(); var sg = $('choose'); if(sg){ sg.setAttribute('style', themeVars(stTh(stageId))); var om = sg.querySelector('svg.mo'); if(om) om.outerHTML = motif(TH[stageId].mo, stTh(stageId).acc); } else if(!$('pvf')) render(); }
       else if(a === 'refresh'){ mg.trash = null; load(true); }
       else if(a === 'srch'){ palOpen(); }
       else if(a === 'mini'){ store('lbs-mini', store('lbs-mini') === '1' ? '' : '1'); var shl = document.querySelector('.shell'); if(shl) shl.classList.toggle('mini'); buzz(8); }
