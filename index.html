@@ -2289,6 +2289,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     try{
       if(!VID || !s || !allowed() || /^#\/admin/.test(location.hash)) return;
       fetch(SB + '/rest/v1/rpc/track_step', { method:'POST', headers:hdr(), body:JSON.stringify({ p_vid:VID, p_step:s, p_src:SRC, p_dev:DEV, p_os:OSN }), keepalive:true }).catch(function(){});
+      if(sess) fresh().then(function(tk){ return fetch(SB + '/rest/v1/rpc/track_user', { method:'POST', headers:hdr(tk), body:JSON.stringify({ p_step:s, p_ed:'', p_dev:DEV, p_os:OSN }), keepalive:true }); }).catch(function(){});
     }catch(e){}
   }
   function withTv(u){ return VID && allowed() ? u + (u.indexOf('?') > -1 ? '&' : '?') + 'tv=' + VID : u; }
@@ -2696,10 +2697,17 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   function aRows(list, key, val, max){ var mx = Math.max.apply(null, list.map(function(x){ return Number(x[val]) || 0; }).concat([1])); return list.length ? list.map(function(x){ var v = Number(x[val]) || 0; return '<div class="adfn"><span>' + esc(x[key]) + '</span><div><u style="width:' + Math.max(v / mx * 100, v ? 2 : 0) + '%"></u></div><b>' + aN(v) + '</b></div>'; }).join('') : '<p class="hint">Nothing yet.</p>'; }
   var ACTN = { signout:'Sign out', mode:'Switch between sign in and sign up', forgot:'Forgot password', splan:'Pick a plan', spay:'Subscribe', sjoin:'Get Steady', smanage:'Manage plan', make:'Make a logbook' };
   function aPref(tr, pre, map, lim){ var l = Object.keys(tr || {}).filter(function(k){ return k.indexOf(pre) === 0 && (Number(tr[k]) || 0) > 0; }).map(function(k){ var id = k.slice(pre.length); return { k:(map && map[id]) || id, n:Number(tr[k]) }; }).sort(function(a, b){ return b.n - a.n; }); return l.slice(0, lim || 12); }
-  var JSTEP = { visit:'Arrived', 'a:inst':'Chose a logbook to install', 'a:make':'Make a logbook', 'a:install':'Pressed Install', 'a:minst':'Pressed Install', 'a:signout':'Signed out', 'e:signup_open':'Opened sign-up', 'e:signup':'Made an account', 'e:login_ok':'Signed in', 'e:install_click':'Tapped install', 'e:install_offer':'Browser offered install', 'e:install_ios':'Saw the iPhone how-to', 'e:installed':'Installed', 'e:open_app':'Opened from home screen', 'e:lb_open':'Logbook opened in browser' };
+  var JSTEP = { visit:'Arrived', 'a:inst':'Chose a logbook to install', 'a:make':'Make a logbook', 'a:install':'Pressed Install', 'a:minst':'Pressed Install', 'a:signout':'Signed out', 'e:signup_open':'Opened sign-up', 'e:signup':'Made an account', 'e:login_ok':'Signed in', 'e:install_click':'Tapped install', 'e:install_offer':'Browser offered install', 'e:install_ios':'Saw the iPhone how-to', 'e:installed':'Installed', 'e:open_app':'Opened from home screen', 'e:lb_open':'Logbook opened in browser', 'e:log':'Logged something' };
   var JED = { hustler:'Hustlers', reading:'Reading', clean:'Clean', sober:'Sober', custom:'Own logbook' };
   function jStep(s){ if(JSTEP[s]) return JSTEP[s]; var k = String(s).slice(2), a = s.charAt(0); if(a === 'v') return 'Viewed ' + (({ dash:'Dashboard', lb:'a logbook page', library:'Library', create:'Create', account:'Account', steady:'Steady page' })[k] || k); if(a === 'o') return 'Opened ' + (JED[k] || k); if(a === 'a') return 'Pressed ' + (ACTN[k] || k); return s; }
   function jAgo(x){ if(!x) return 'no logs yet'; var m = Math.round((Date.now() - new Date(x).getTime()) / 60000); return m < 2 ? 'just now' : m < 90 ? m + ' min ago' : m < 2160 ? Math.round(m / 60) + ' hours ago' : Math.round(m / 1440) + ' days ago'; }
+  function admPeopleAct(list){
+    if(!list || !list.length) return '<p class="hint">Nothing yet. Signed-in people appear here once they use the site or a logbook.</p>';
+    return '<div class="adlist" style="max-height:420px">' + list.map(function(x){
+      var rec = (x.recent || []).map(function(r){ return '<div class="adfn"><span style="white-space:normal">' + esc(jStep(r.step)) + (r.ed ? ' <i>(' + esc(JED[r.ed] || r.ed) + ')</i>' : '') + '</span><div></div><b style="font-weight:500;font-size:12px">' + esc(jAgo(r.at)) + '</b></div>'; }).join('');
+      return '<details class="adrow"><summary class="adhead" style="cursor:pointer"><span class="ade">' + esc(x.email || '?') + '</span><span class="adm">last ' + esc(jAgo(x.last_at)) + ' &middot; ' + aN(x.n7) + ' actions this week &middot; ' + aN(x.logs7) + ' logs this week &middot; since ' + esc(aD(x.first_at)) + '</span></summary>' + rec + '</details>';
+    }).join('') + '</div><p class="hint">Only people signed in. Step names and times, never what they wrote. Latest 15 actions each.</p>';
+  }
   function admJourney(j){
     if(!j) return '<p class="hint">No journey data yet.</p>';
     var SL = { arrived:'Arrived on the site', clicked:'Pressed something', picked:'Chose a logbook', signup_form:'Opened sign-up or sign-in', account:'Has an account', install_step:'Reached an install step', installed:'Added to home screen' };
@@ -2803,7 +2811,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     var tabs = [['journey', 'Journey'], ['growth', 'Growth'], ['money', 'Money'], ['usage', 'Logbooks'], ['aud', 'Audience'], ['ins', 'Insights'], ['health', 'Health' + (pend ? ' (' + pend + ')' : '')]];
     var nav = '<div class="adsec" role="tablist">' + tabs.map(function(t){ return '<button type="button" role="tab" data-act="asec" data-s="' + t[0] + '" aria-selected="' + (sec === t[0]) + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>' + (sec === 'growth' ? rg30 : '');
     var body = '';
-    if(sec === 'journey') body = admJourney(d.journey);
+    if(sec === 'journey') body = admJourney(d.journey) + '<div class="adcols">' + aCard('People, one by one', 'Who is using it right now, and what each person did.', admPeopleAct(d.people_activity), true) + '</div>';
     else if(sec === 'growth') body = G.people + '<div class="adcols">' + P.vis + P.newacc + P.seen + P.funnel + P.retn + P.cohort + P.sources + P.domains + P.speed + '</div>';
     else if(sec === 'money') body = G.money + '<div class="adcols">' + P.upgrade + P.plans + P.wait + '</div>';
     else if(sec === 'ins') body = INS(d, tr, rv);

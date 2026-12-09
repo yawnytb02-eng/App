@@ -6021,14 +6021,15 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   var w = Math.min(screen.width || 0, screen.height || 0) || innerWidth, DEV = w < 600 ? 'phone' : w < 1000 ? 'tablet' : 'desktop';
   function send(fn, body){ try{ fetch(SB + '/rest/v1/rpc/' + fn, { method:'POST', headers:H, body:JSON.stringify(body), keepalive:true }).catch(function(){}); }catch(e){} }
   var seen = {};
-  function step(s){ if(seen[s]) return; seen[s] = 1; send('track_step', { p_vid:VID, p_step:s, p_ed:ED, p_dev:DEV, p_os:OS }); }
+  function who(s){ try{ if(window.CLOUD && CLOUD.signedIn() && CLOUD.api) CLOUD.api('POST', 'rpc/track_user', { p_step:s, p_ed:ED, p_dev:DEV, p_os:OS }).catch(function(){}); }catch(e){} }
+  function step(s){ if(seen[s]) return; seen[s] = 1; send('track_step', { p_vid:VID, p_step:s, p_ed:ED, p_dev:DEV, p_os:OS }); setTimeout(function(){ who(s); }, 2500); }
   var standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  var last = 0, orig = window.saveDB;
+  if(typeof orig === 'function'){
+    window.saveDB = function(){ var r = orig.apply(this, arguments); try{ var n = Date.now(); if(n - last > 180000 && document.visibilityState === 'visible'){ last = n; if(standalone) send('log_use', { p_ed:ED }); who('e:log'); } }catch(e){} return r; };
+  }
   if(standalone){
     step('e:open_app');
-    var last = 0, orig = window.saveDB;
-    if(typeof orig === 'function'){
-      window.saveDB = function(){ var r = orig.apply(this, arguments); try{ var n = Date.now(); if(n - last > 180000 && document.visibilityState === 'visible'){ last = n; send('log_use', { p_ed:ED }); } }catch(e){} return r; };
-    }
   } else {
     step('e:lb_open');
     window.addEventListener('beforeinstallprompt', function(){ step('e:install_offer'); });
