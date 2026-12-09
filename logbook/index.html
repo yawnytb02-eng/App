@@ -1387,7 +1387,7 @@ html[data-look=glass] .tmt{background:var(--g2);border-color:var(--gl);-webkit-b
 .tmt-toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* Settings: Focus library */
-.tml-in{padding:0 16px 16px}
+.tml-in{padding:0 16px 16px;max-height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain}
 .tml-day{margin:16px 0 6px;font-size:13px;font-weight:800;letter-spacing:.02em}
 .tml-card{border:1px solid var(--line,rgba(128,128,128,.3));border-radius:18px;background:var(--bg,transparent);padding:4px 14px 12px;margin-bottom:10px}
 .tml-card>header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 0 4px;border-bottom:1px solid var(--line,rgba(128,128,128,.25))}
@@ -5985,6 +5985,43 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
 })();
   render();
 })();
+</script>
+<script>
+/* Journey and use counts (anonymous). Steps of the install path while this runs in the browser, then one count per logbook while it runs from the home screen.
+   Never sent: your name, account, IP, or anything you type or save. Off when the browser says Do Not Track / Global Privacy Control, or with localStorage cr-notrack = 1. */
+!function(){try{
+  var SB = 'https://itkuknjylgqhrjysarre.supabase.co', SK = 'sb_publishable_EtleRuUUnLTHw6xmymBDUA_FByfgd0A', off = false;
+  try{ off = navigator.doNotTrack === '1' || !!navigator.globalPrivacyControl || localStorage.getItem('cr-notrack') === '1'; }catch(e){ off = true; }
+  if(off || !/(^|\.)cleanroutineco\.app$/.test(location.hostname) && localStorage.getItem('cr-track-test') !== '1') return;
+  var key = (typeof STORAGE_KEY === 'string' ? STORAGE_KEY : ''), ED = /^hustlers/.test(key) ? 'hustler' : /^readingboy/.test(key) ? 'reading' : /^cleanboy/.test(key) ? 'clean' : /^soberboy/.test(key) ? 'sober' : 'custom';
+  var q = new URLSearchParams(location.search), VID = '';
+  try{
+    VID = /^[a-z0-9]{10,16}$/.test(q.get('tv') || '') ? q.get('tv') : (sessionStorage.getItem('cr-vid') || '');
+    if(!/^[a-z0-9]{10,16}$/.test(VID)){ var a = new Uint8Array(12); crypto.getRandomValues(a); VID = ''; for(var i = 0; i < 12; i++) VID += (a[i] % 36).toString(36); }
+    sessionStorage.setItem('cr-vid', VID);
+    if(q.has('tv')){ var u = new URL(location.href); u.searchParams.delete('tv'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  }catch(e){}
+  var H = { apikey:SK, Authorization:'Bearer ' + SK, 'Content-Type':'application/json' };
+  var ua = navigator.userAgent || '', OS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : 'other';
+  var w = Math.min(screen.width || 0, screen.height || 0) || innerWidth, DEV = w < 600 ? 'phone' : w < 1000 ? 'tablet' : 'desktop';
+  function send(fn, body){ try{ fetch(SB + '/rest/v1/rpc/' + fn, { method:'POST', headers:H, body:JSON.stringify(body), keepalive:true }).catch(function(){}); }catch(e){} }
+  var seen = {};
+  function step(s){ if(seen[s]) return; seen[s] = 1; send('track_step', { p_vid:VID, p_step:s, p_ed:ED, p_dev:DEV, p_os:OS }); }
+  var standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  if(standalone){
+    step('e:open_app');
+    var last = 0, orig = window.saveDB;
+    if(typeof orig === 'function'){
+      window.saveDB = function(){ var r = orig.apply(this, arguments); try{ var n = Date.now(); if(n - last > 180000 && document.visibilityState === 'visible'){ last = n; send('log_use', { p_ed:ED }); } }catch(e){} return r; };
+    }
+  } else {
+    step('e:lb_open');
+    window.addEventListener('beforeinstallprompt', function(){ step('e:install_offer'); });
+    window.addEventListener('appinstalled', function(){ step('e:installed'); });
+    var iosGuide = new MutationObserver(function(){ if(document.querySelector('.lb-inst[aria-label="Add to Home Screen"]')){ step(OS === 'ios' ? 'e:install_ios' : 'e:install_offer'); iosGuide.disconnect(); } });
+    iosGuide.observe(document.body, { childList:true });
+  }
+}catch(e){}}();
 </script>
 </body>
 </html>
