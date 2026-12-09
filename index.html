@@ -765,7 +765,17 @@ html[data-lk=glass] .pal{background:var(--gls);-webkit-backdrop-filter:blur(28px
  .side .tipx{display:none}
  .mini .side nav a:hover .tipx{display:block;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:var(--ink);color:var(--bg);padding:5px 10px;border-radius:8px;font-size:12.5px;white-space:nowrap;z-index:50}
  .mini .side{overflow:visible}
+ .mini .side .me .em{display:none!important}
+ .mini .side .me{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0 10px;word-break:normal}
+ .mini .side nav a{min-height:42px;position:relative}
+ .mini .side nav.nv a span.dot{display:block;width:14px;height:14px;margin:0}
+ .mini .side nav a .td{top:7px;right:calc(50% - 20px);width:9px;height:9px;box-shadow:0 0 0 2px var(--bg)}
+ .mini .side nav{gap:4px}
+ .mini .side .nvk{margin:10px 14px}
+ .mini .side .lbl{align-items:stretch}
 }
+html[data-lk=dark] .modebtn .sun,html[data-lk=light] .modebtn .moon,html[data-lk=glass] .modebtn .sun,html[data-lk=glass] .modebtn .moon{display:none!important}
+html[data-lk=dark] .modebtn .moon,html[data-lk=light] .modebtn .sun{display:block!important}
 </style>
 </head>
 <body>
@@ -2318,7 +2328,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   function showBanner(){
     var el = document.getElementById('bnr');
     var gone = BNR_OFF; try{ gone = gone || localStorage.getItem('cr-bnr-x') || ''; }catch(e){}
-    if(!BANNER || gone === BANNER){ if(el) el.remove(); return; }
+    if(!BANNER || (gone === BANNER && FL.updating !== true)){ if(el) el.remove(); return; }
     if(!el){ el = document.createElement('div'); el.id = 'bnr'; el.className = 'bnr'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.textContent = ''; var sp = document.createElement('span'); sp.textContent = BANNER; var x = document.createElement('button'); x.type = 'button'; x.className = 'bnrx'; x.setAttribute('aria-label', 'Dismiss message'); x.innerHTML = '&times;';
     x.onclick = function(){ BNR_OFF = BANNER; try{ localStorage.setItem('cr-bnr-x', BANNER); }catch(e){} el.remove(); };
@@ -2326,7 +2336,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   }
   function loadFlags(){
     return fetch(SB + '/rest/v1/rpc/get_flags', { method:'POST', headers:{ 'apikey':KEY, 'Content-Type':'application/json' }, body:'{}' }).then(j).then(function(r){
-      var on = !!(r.ok && r.j && r.j.enforce_steady === true); if(r.ok && r.j) FL = r.j; BANNER = typeof FL.banner === 'string' ? FL.banner.slice(0, 200) : ''; showBanner(); if(on !== BILLING_LIVE){ BILLING_LIVE = on; render(); } }).catch(function(){});
+      var on = !!(r.ok && r.j && r.j.enforce_steady === true); if(r.ok && r.j) FL = r.j; BANNER = FL.updating === true ? 'An update is rolling out. Everything you log is saved on your device. If something looks off, close and reopen in a few minutes.' : typeof FL.banner === 'string' ? FL.banner.slice(0, 200) : ''; showBanner(); if(on !== BILLING_LIVE){ BILLING_LIVE = on; render(); } }).catch(function(){});
   }
   loadFlags();
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) loadFlags(); });
@@ -2835,6 +2845,8 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     return '<div class="box adbox"><h3>Switches</h3><p class="hint">Changes apply within seconds. Every change is written to the log.</p>'
       + tg('enforce_steady', 'Subscriptions', f.enforce_steady === true, f.enforce_steady === true ? 'Free limits apply. Sync and extras need Steady.' : 'Everything is free for everyone right now.')
       + tg('signups_open', 'New sign-ups', f.signups_open !== false, 'When off, the site and app show a "paused" message on sign-up. People who already have accounts are not affected.')
+      + tg('updating', 'Waiting for update', f.updating === true, 'When on, the site and every logbook show a calm note that an update is rolling out and that nothing logged is lost. Turn it on before you push, off after.')
+      + tg('error_log', 'Error reports', f.error_log !== false, 'When off, the site and logbooks stop sending error reports to the Health tab. Nothing else changes.')
       + tg('checkout_on', 'Checkout', f.checkout_on !== false, 'When off, nobody can start a purchase. Existing members are not affected.') + '</div>'
       + '<div class="box adbox"><h3>Message bar</h3><p class="hint">Shows a small note at the bottom of the site and app (up to 200 characters). Leave empty to hide.</p><div class="adf"><input id="adban" type="text" maxlength="200" value="' + esc(typeof f.banner === 'string' ? f.banner : '') + '" placeholder="For example: Short maintenance tonight at 9 PM"' + ro + '><button class="btn sm" type="button" data-act="aban"' + ro + '>Save</button></div></div>'
       + '<div class="box adbox"><h3>Lifetime limit</h3><p class="hint">How many Lifetime memberships can be sold. When reached, checkout says sold out.</p><div class="adf"><input id="adcap" type="number" min="0" max="100000" value="' + (typeof f.lifetime_cap === 'number' ? f.lifetime_cap : 200) + '"' + ro + '><button class="btn sm" type="button" data-act="acap"' + ro + '>Save</button></div></div>'
