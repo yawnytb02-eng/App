@@ -63,6 +63,26 @@ html[data-tone=night] .intro video{filter:invert(1);mix-blend-mode:screen;opacit
 .intro .ln>span{display:block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
 .intro .ln:nth-child(2)>span{animation-delay:.12s}
 .price{margin:18px 0 0;font-size:15px;color:var(--soft)}.price b{color:var(--ink)}
+
+/* try-it box in the hero: pick what you did, tap Log, feel it land */
+.tryit{margin-top:26px;max-width:420px;background:var(--panel);border:1.5px solid var(--line2);border-radius:var(--r);padding:16px 16px 18px;box-shadow:0 1px 0 var(--line)}
+.tryit .ty-k{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 8px}
+.tryit .ty-q{font-size:18px;font-weight:750;margin:0 0 12px;letter-spacing:-.01em}
+.ty-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.ty-chips button{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line2);background:var(--bg);color:var(--ink);font:650 14.5px/1 var(--font);cursor:pointer;transition:background-color .15s,border-color .15s,transform .15s}
+.ty-chips button:hover{border-color:var(--ink)}
+.ty-chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ty-log{width:100%;min-height:52px;border-radius:14px;border:0;background:var(--acc);color:#1B1712;font:800 16.5px/1 var(--font);cursor:pointer;transition:transform .12s,opacity .2s}
+.ty-log[disabled]{opacity:.38;cursor:default}.ty-log:not([disabled]):active{transform:scale(.97)}
+.ty-done{text-align:center;padding:4px 0 0}.ty-done[hidden]{display:none}
+.ty-ck{width:64px;height:64px;margin:2px auto 10px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;animation:ty-pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.ty-ck svg{width:32px;height:32px;fill:none;stroke:var(--bg);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:ty-draw .4s .22s ease forwards}
+.ty-t{font-size:22px;font-weight:800;letter-spacing:-.01em}.ty-s{color:var(--soft);margin:2px 0 12px;font-size:15px}
+.ty-wk{display:flex;gap:7px;justify-content:center;margin-bottom:14px}.ty-wk i{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line2)}.ty-wk i.on{background:var(--acc);border-color:var(--acc);animation:ty-pop .5s .35s cubic-bezier(.2,1.4,.4,1) both}
+.ty-cta{width:100%}.ty-again{display:block;margin:10px auto 0;background:none;border:0;color:var(--soft);font:600 14px/1 var(--font);padding:10px;cursor:pointer;text-decoration:underline}
+@keyframes ty-pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes ty-draw{to{stroke-dashoffset:0}}
+@media(min-width:1000px){.beat.b1{max-width:none}.beat.b1 .tryit{position:absolute;left:min(640px,52%);top:50%;transform:translateY(-50%);margin:0;width:360px}}
+@media(prefers-reduced-motion:reduce){.ty-ck,.ty-ck svg,.ty-wk i.on{animation:none!important}.ty-ck svg{stroke-dashoffset:0}}
 .cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--soft);transition:opacity .3s}
 .cue i{display:block;width:1.5px;height:34px;background:linear-gradient(var(--ink),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
@@ -2204,7 +2224,8 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     return '<header class="top"><div class="wrap"><a class="brand" href="#top"><i aria-hidden="true"></i>Clean Routine Co.</a><div class="rt"><nav class="links" aria-label="Sections"><a href="#what">What is it</a><a href="#choose">Logbooks</a><a href="#create">Create your own</a><a href="#signin">Sign in</a></nav>' + MODEBTN + '</div></div></header>'
       + '<main id="top"><section class="intro" id="intro" aria-label="Introduction"><div class="pin"><div class="vid" id="ivw"><video id="iv" muted playsinline preload="auto" poster="intro-poster.jpg" aria-hidden="true" tabindex="-1"><source src="intro.mp4" type="video/mp4"><source src="intro.webm" type="video/webm"></video></div><div class="glow"></div><div class="fade"></div>'
       + '<div class="copy"><div class="wrap">'
-      + '<div class="beat b1" id="bt1"><h1><span class="ln"><span>Track habits.</span></span><span class="ln"><span>Keep streaks.</span></span></h1><p class="lede">Free daily logbooks you put on your phone in seconds. No app store, works offline.</p><div class="row"><a class="btn" href="#choose">Get a logbook</a><a class="btn ghost" href="#signin">Sign in</a></div><p class="price" id="price"><b>Free to use.</b> Optional Steady sync: $29 a year, $4.99 a month, or $49 once.</p></div>'
+      + '<div class="beat b1" id="bt1"><h1><span class="ln"><span>Track habits.</span></span><span class="ln"><span>Keep streaks.</span></span></h1><p class="lede">Free daily logbooks you put on your phone in seconds. No app store, works offline.</p><div class="row"><a class="btn" href="#choose">Get a logbook</a><a class="btn ghost" href="#signin">Sign in</a></div><p class="price" id="price"><b>Free to use.</b> Optional Steady sync: $29 a year, $4.99 a month, or $49 once.</p>'
+      + '<div class="tryit" id="tryit" aria-label="Try logging"><p class="ty-k">Try it. Two taps.</p><div class="ty-in"><p class="ty-q">What did you do today?</p><div class="ty-chips" role="group" aria-label="What you did"><button type="button" data-try="pick" data-v="read">Read</button><button type="button" data-try="pick" data-v="walk">Walked</button><button type="button" data-try="pick" data-v="water">Drank water</button><button type="button" data-try="pick" data-v="move">Worked out</button><button type="button" data-try="pick" data-v="clean">Cleaned up</button></div><button type="button" class="ty-log" data-try="log" disabled>Log it</button></div><div class="ty-done" hidden aria-live="polite"><div class="ty-ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><p class="ty-t">Logged.</p><p class="ty-s" id="ty-s">Day 1 of your streak.</p><div class="ty-wk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div><a class="btn ty-cta" href="#signin" data-try="cta">Keep this streak. It is free.</a><button type="button" class="ty-again" data-try="again">Log another</button></div></div></div>'
       + '<div class="beat b2" id="bt2"><h2>Made for your phone.</h2><p class="lede">Install it from a link. It opens in a blink, works with no signal, and keeps your streak.</p></div>'
       + '<div class="beat b3" id="bt3"><h2>All of it, in one place.</h2><p class="lede">Sign in and every logbook you have synced shows up on a single dashboard.</p><div class="row"><a class="btn" href="#signin">Sign in</a></div></div>'
       + '</div></div><div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i></div><div class="cue" id="cue" aria-hidden="true"><span>Scroll</span><i></i></div></div></section>'
@@ -2292,6 +2313,15 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
       if(sess) fresh().then(function(tk){ return fetch(SB + '/rest/v1/rpc/track_user', { method:'POST', headers:hdr(tk), body:JSON.stringify({ p_step:s, p_ed:'', p_dev:DEV, p_os:OSN }), keepalive:true }); }).catch(function(){});
     }catch(e){}
   }
+  /* the try-it box: pick, log, feel it, then the way in */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-try]'); if(!b) return; var box = document.getElementById('tryit'); if(!box) return;
+    var a = b.getAttribute('data-try');
+    if(a === 'pick'){ box.querySelectorAll('.ty-chips button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); var lg = box.querySelector('.ty-log'); lg.disabled = false; box.setAttribute('data-v', b.getAttribute('data-v') || ''); step('a:try_pick'); return; }
+    if(a === 'log'){ if(b.disabled) return; box.querySelector('.ty-in').hidden = true; box.querySelector('.ty-done').hidden = false; try{ navigator.vibrate && navigator.vibrate(14); }catch(x){} step('e:try_log'); try{ var h = box.querySelector('.ty-t'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll:true }); }catch(x){} return; }
+    if(a === 'again'){ box.querySelector('.ty-done').hidden = true; var inn = box.querySelector('.ty-in'); inn.hidden = false; box.querySelectorAll('.ty-chips button').forEach(function(x){ x.setAttribute('aria-pressed', 'false'); }); box.querySelector('.ty-log').disabled = true; step('a:try_again'); return; }
+    if(a === 'cta'){ step('a:try_cta'); return; }
+  });
   function withTv(u){ return VID && allowed() ? u + (u.indexOf('?') > -1 ? '&' : '?') + 'tv=' + VID : u; }
   try{ if(!sessionStorage.getItem('cr-v')){ sessionStorage.setItem('cr-v', '1'); track('visit'); } }catch(e){}
   function once(ev){ try{ if(sessionStorage.getItem('cr-e-' + ev)) return; sessionStorage.setItem('cr-e-' + ev, '1'); }catch(e){} track(ev); }
