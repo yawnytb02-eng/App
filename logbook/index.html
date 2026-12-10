@@ -228,6 +228,22 @@
   }
   /* Install code: ?i=<10 chars> signs the installed app in once. iPhone keeps a home-screen app's storage apart from Safari, so Safari must not spend the code. */
   var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  /* deeper, still anonymous: which screens, which features, how many days people come back */
+  try{
+    var rd = typeof render === 'function' ? render : null;
+    if(rd){ render = function(){ var x = rd.apply(this, arguments); try{ var v = typeof ROUTE !== 'undefined' && ROUTE && ROUTE.view; if(v && /^[a-z][a-z0-9_-]{1,23}$/i.test(String(v))) step('v:' + String(v).toLowerCase()); }catch(e){} return x; }; }
+    document.addEventListener('click', function(ev){
+      try{
+        var el = ev.target && ev.target.closest && ev.target.closest('[data-tm],[data-rep],[data-act],[data-go],[data-fx],[data-lk]'); if(!el) return;
+        ['tm','rep','act','go','fx','lk'].some(function(k){ var v = el.getAttribute('data-' + k); if(v && /^[a-z][a-z_]{1,17}$/.test(v)){ step('a:' + (k === 'tm' ? 'timer_' : k === 'rep' ? 'reps_' : k === 'fx' ? 'repeat_' : k + '_') + v); return true; } return false; });
+      }catch(e){}
+    }, true);
+    var fb = window.finishBox; if(typeof fb === 'function'){ window.finishBox = function(){ var r = fb.apply(this, arguments); try{ step('e:box_done'); }catch(e){} return r; }; }
+    var d0 = null; try{ d0 = localStorage.getItem('cr-d0'); if(!d0){ d0 = String(Math.floor(Date.now() / 864e5)); localStorage.setItem('cr-d0', d0); } }catch(e){}
+    if(d0){ var dn = Math.floor(Date.now() / 864e5) - parseInt(d0, 10); var bk = dn >= 30 ? 30 : dn >= 14 ? 14 : dn >= 7 ? 7 : dn >= 3 ? 3 : dn; if(bk >= 1) step('e:day_' + bk); }
+    try{ if(!localStorage.getItem('cr-fl')){ var s0 = window.saveDB; if(typeof s0 === 'function'){ var tw = window.saveDB; window.saveDB = function(){ var r = tw.apply(this, arguments); try{ if(!localStorage.getItem('cr-fl') && typeof DB !== 'undefined' && DB && Object.keys(DB.days || {}).length){ localStorage.setItem('cr-fl', '1'); step('e:first_log'); } }catch(e){} return r; }; } } }catch(e){}
+  }catch(e){}
   var standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
   window.__INST = { code: /^[a-z0-9]{10}$/i.test(q.i || '') ? q.i.toLowerCase() : '', ios: ios, standalone: standalone };
   window.__INST.hold = false; /* Safari signs in at once; the code stays usable for a short while so the Home Screen app can sign in too */
@@ -6025,6 +6041,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   var seen = {};
   function who(s){ try{ if(window.CLOUD && CLOUD.signedIn() && CLOUD.api) CLOUD.api('POST', 'rpc/track_user', { p_step:s, p_ed:ED, p_dev:DEV, p_os:OS }).catch(function(){}); }catch(e){} }
   function step(s){ if(seen[s]) return; seen[s] = 1; send('track_step', { p_vid:VID, p_step:s, p_ed:ED, p_dev:DEV, p_os:OS }); setTimeout(function(){ who(s); }, 2500); }
+  window.__crTrack = { step:step, who:who };
   var standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
   var last = 0, orig = window.saveDB;
   if(typeof orig === 'function'){
@@ -6039,6 +6056,113 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var iosGuide = new MutationObserver(function(){ if(document.querySelector('.lb-inst[aria-label="Add to Home Screen"]')){ step(OS === 'ios' ? 'e:install_ios' : 'e:install_offer'); iosGuide.disconnect(); } });
     iosGuide.observe(document.body, { childList:true });
   }
+}catch(e){}}();
+</script>
+<script>
+/* First-run tour: five short cards that show how a logbook works, ending with a real tap on Log, then the Add to Home Screen step.
+   Shows once per device, only when nothing has been logged yet. ?tour=1 replays it. */
+!function(){try{
+  var KEY = 'lb-tour-' + (typeof STORAGE_KEY === 'string' ? STORAGE_KEY : 'x'), force = /[?&]tour=1(&|$)/.test(location.search);
+  function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){} return null; }
+  if(!force && ls(KEY)) return;
+  var T = function(s){ try{ (window.__crTrack || {}).step && window.__crTrack.step(s); }catch(e){} };
+  var NAME = (typeof BRAND !== 'undefined' && BRAND && (BRAND.shortName || BRAND.name)) || 'your logbook';
+  var standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  var touch = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), canInstall = false;
+  window.addEventListener('beforeinstallprompt', function(){ canInstall = true; });
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function e(s){ return String(s).replace(/[<>&"]/g, ''); }
+  var css = document.createElement('style');
+  css.textContent = '.lbt{position:fixed;inset:0;z-index:2600;background:var(--bg,#fff);color:var(--ink,#111);display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}'
+  + '.lbt *{box-sizing:border-box;min-width:0}'
+  + '.lbt-in{width:100%;max-width:440px;min-height:100%;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px))}'
+  + '.lbt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}'
+  + '.lbt-dots{display:flex;gap:8px}.lbt-dots i{width:8px;height:8px;border-radius:50%;background:var(--line,rgba(128,128,128,.35));transition:background .3s,width .3s}.lbt-dots i.on{background:var(--accent,#3F6B49);width:22px;border-radius:5px}.lbt-dots i.dn{background:var(--accent,#3F6B49);opacity:.5}'
+  + '.lbt button{font:inherit;color:inherit;cursor:pointer;min-height:0;min-width:0}'
+  + '.lbt-skip{background:none;border:0;padding:10px 4px;color:var(--ink-soft,#666);font-size:15px}'
+  + '.lbt-art{margin:18px 0 22px;border:1px solid var(--line,rgba(128,128,128,.3));background:var(--surface,#f6f6f4);border-radius:22px;padding:22px 18px;min-height:190px;display:flex;align-items:center;justify-content:center}'
+  + '.lbt h2{font-size:27px;line-height:1.15;margin:0 0 10px;font-weight:750;letter-spacing:-.01em;text-wrap:balance}'
+  + '.lbt p{font-size:16.5px;line-height:1.5;margin:0;color:var(--ink-soft,#555);max-width:38ch}'
+  + '.lbt-body{flex:1;min-height:0}'
+  + '.lbt-act{display:flex;flex-direction:column;gap:10px;margin-top:22px}'
+  + '.lbt .lbt-go{color:#fff;height:54px;border-radius:16px;border:0;background:var(--accent,#3F6B49);color:#fff;font-size:17px;font-weight:700;padding:0 20px;width:100%}'
+  + '.lbt-go[disabled]{opacity:.4;cursor:default}.lbt-alt{height:50px;border-radius:16px;border:1px solid var(--line,rgba(128,128,128,.4));background:transparent;font-size:16px;width:100%}'
+  + '.lbt button:focus{outline:none}.lbt button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent,#3F6B49) 45%,transparent);outline-offset:2px}.lbt-s{animation:lbt-in .45s ease both}@keyframes lbt-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}'
+  + '.lbt-bx{width:100%;display:grid;gap:10px}.lbt-bx div{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line,rgba(128,128,128,.3));background:var(--bg,#fff);border-radius:14px;padding:13px 14px;font-weight:650}.lbt-bx div span{font-weight:500;font-size:13px;color:var(--ink-soft,#666)}.lbt-bx .ok{border-color:var(--accent,#3F6B49)}.lbt-bx .ok span{color:var(--accent,#3F6B49);font-weight:700}'
+  + '.lbt-ring{width:132px;height:132px;border-radius:50%;border:6px solid var(--line,rgba(128,128,128,.3));display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:750;font-variant-numeric:tabular-nums;position:relative}.lbt-ring:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:6px solid transparent;border-top-color:var(--accent,#3F6B49);border-right-color:var(--accent,#3F6B49);transform:rotate(-30deg)}'
+  + '.lbt-days{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.lbt-days b{width:38px;height:38px;border-radius:12px;border:1px solid var(--line,rgba(128,128,128,.35));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:650}.lbt-days b.on{background:var(--accent,#3F6B49);border-color:var(--accent,#3F6B49);color:#fff}'
+  + '.lbt-bars{display:flex;align-items:flex-end;gap:9px;height:96px}.lbt-bars i{width:24px;border-radius:7px;background:var(--accent,#3F6B49);opacity:.85}.lbt-bars i.z{background:var(--line,rgba(128,128,128,.35));opacity:1}'
+  + '.lbt-log{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}.lbt-lt{font-size:17px;font-weight:700;text-align:center}.lbt-n{font-size:54px;font-weight:780;line-height:1;font-variant-numeric:tabular-nums}'
+  + '.lbt .lbt-tap{color:#fff;width:96px;height:96px;border-radius:50%;border:0;background:var(--accent,#3F6B49);color:#fff;font-size:19px;font-weight:750;box-shadow:0 0 0 0 color-mix(in srgb,var(--accent,#3F6B49) 35%,transparent);animation:lbt-br 3.2s ease-in-out infinite}.lbt-tap:active{transform:scale(.95)}'
+  + '@keyframes lbt-br{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent,#3F6B49) 30%,transparent)}50%{box-shadow:0 0 0 16px color-mix(in srgb,var(--accent,#3F6B49) 0%,transparent)}}'
+  + '.lbt .lbt-done .lbt-tap{animation:none;background:var(--surface,#eee);color:var(--accent,#3F6B49);border:2px solid var(--accent,#3F6B49)}'
+  + '.lbt-msg{min-height:22px;font-size:15px;color:var(--accent,#3F6B49);font-weight:650;text-align:center}'
+  + '@media (prefers-reduced-motion:reduce){.lbt-s,.lbt-tap{animation:none!important}}';
+  document.head.appendChild(css);
+  var S = [
+    { h:'Your day, in boxes', p:'Each box is one part of your day. Open it, fill it in, and it counts. Nothing to set up first.',
+      a:'<div class="lbt-bx"><div>Morning<span>done</span></div><div class="ok">Focus<span>in progress</span></div><div>Evening<span>open</span></div></div>' },
+    { h:'Time it, don’t track it', p:'Start a timer from any box. It runs quietly in the background and logs the minutes when you finish. Workouts can count your reps by motion.',
+      a:'<div class="lbt-ring">25:00</div>' },
+    { h:'Set it once', p:'Tell a box which days it fills in, or link boxes that belong together. Tomorrow starts ready.',
+      a:'<div class="lbt-days"><b class="on">M</b><b>T</b><b class="on">W</b><b>T</b><b class="on">F</b><b>S</b><b>S</b></div>' },
+    { h:'Small days add up', p:'Your week and your streak are always one look away. No scores, no pressure, just the days you showed up.',
+      a:'<div class="lbt-bars"><i style="height:44%"></i><i style="height:70%"></i><i class="z" style="height:12%"></i><i style="height:86%"></i><i style="height:62%"></i><i style="height:100%"></i><i class="z" style="height:12%"></i></div>' },
+    { h:'Now you try', p:'', log:true },
+    { h:'Keep it one tap away', p:'Add ' + e(NAME) + ' to your home screen. It opens full screen like an app, already signed in. Takes ten seconds.', inst:true,
+      a:'<div class="lbt-log"><div class="lbt-tap" style="animation:none;display:flex;align-items:center;justify-content:center;border-radius:22px;font-size:34px">✓</div><div class="lbt-lt">' + e(NAME) + '</div></div>' }
+  ];
+  var root = null, i = 0, logged = false;
+  function showInstall(){ return !standalone && (touch || canInstall); }
+  function last(){ return showInstall() ? S.length - 1 : S.length - 2; }
+  function end(how){ ls(KEY, '1'); T('e:tour_' + how); if(root){ root.remove(); root = null; } document.documentElement.style.overflow = ''; }
+  function draw(){
+    var s = S[i], n = last() + 1, dots = '';
+    for(var k = 0; k < n; k++) dots += '<i class="' + (k === i ? 'on' : k < i ? 'dn' : '') + '"></i>';
+    var art = s.log ? '<div class="lbt-log' + (logged ? ' lbt-done' : '') + '"><div class="lbt-lt">Glasses of water</div><div class="lbt-n" id="lbt-n">' + (logged ? 1 : 0) + '</div><button type="button" class="lbt-tap" data-t="log" aria-label="Log a glass of water">' + (logged ? '✓' : 'Log') + '</button><div class="lbt-msg" id="lbt-m" aria-live="polite">' + (logged ? 'Logged. That is the whole habit.' : 'Tap the button to log one.') + '</div></div>' : s.a;
+    var act;
+    if(s.log) act = '<button type="button" class="lbt-go" data-t="next"' + (logged ? '' : ' disabled') + '>' + (i === last() ? 'Start my day' : 'Continue') + '</button>';
+    else if(s.inst) act = '<button type="button" class="lbt-go" data-t="inst">Show me how</button><button type="button" class="lbt-alt" data-t="done">Maybe later</button>';
+    else act = '<button type="button" class="lbt-go" data-t="next">' + (i === last() ? 'Start my day' : 'Next') + '</button>';
+    var head = i === 0 ? 'Welcome to ' + e(NAME) : s.h;
+    var body = s.log ? '<h2>' + s.h + '</h2><p>This is the whole idea. Log one thing and it is on the record.</p>' : '<h2>' + (i === 0 ? head : s.h) + '</h2><p>' + s.p + '</p>';
+    root.innerHTML = '<div class="lbt-in"><div class="lbt-top"><div class="lbt-dots" aria-hidden="true">' + dots + '</div><button type="button" class="lbt-skip" data-t="skip">Skip</button></div><div class="lbt-s"><div class="lbt-art">' + art + '</div><div class="lbt-body">' + body + '</div></div><div class="lbt-act">' + act + '</div></div>';
+    T('e:tour_' + (s.inst ? 'install_view' : i + 1));
+    try{ root.setAttribute('tabindex', '-1'); root.focus({ preventScroll:true }); }catch(x){}
+  }
+  function open(){
+    if(root) return; root = document.createElement('div'); root.className = 'lbt'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Welcome tour');
+    document.documentElement.style.overflow = 'hidden';
+    root.addEventListener('click', function(ev){
+      var b = ev.target.closest('[data-t]'); if(!b) return; var a = b.getAttribute('data-t');
+      if(a === 'skip'){ end('skip_' + (S[i].inst ? 'install' : i + 1)); return; }
+      if(a === 'log' && !logged){ logged = true; T('e:tour_log'); try{ navigator.vibrate && navigator.vibrate(12); }catch(x){} draw(); return; }
+      if(a === 'next'){ if(i >= last()){ end('done'); return; } i++; draw(); return; }
+      if(a === 'inst'){ T('e:tour_install'); end('done'); try{ window.INSTALLGUIDE && INSTALLGUIDE.open(); }catch(x){} return; }
+      if(a === 'done'){ end('done'); return; }
+    });
+    document.addEventListener('keydown', function kd(ev){ if(!root){ document.removeEventListener('keydown', kd); return; } if(ev.key === 'Escape') end('skip_' + (S[i].inst ? 'install' : i + 1)); });
+    document.body.appendChild(root); draw();
+  }
+  var tries = 0;
+  (function wait(){
+    if(root) return;
+    if(++tries > 60) return;
+    try{
+      var ok = typeof DB !== 'undefined' && DB && typeof ROUTE !== 'undefined' && ROUTE;
+      var c = window.CLOUD, ph = c && c.configured && c.configured() ? c.phase() : 'in';
+      var gate = document.querySelector('.lb-inst');
+      if(ok && ph !== 'init' && ph !== 'verifying' && !gate){
+        var needs = c && c.configured && c.configured() && (window.CLOUD_CONFIG || {}).required && ph !== 'in';
+        if(!needs){
+          if(!force && Object.keys(DB.days || {}).length){ ls(KEY, '1'); return; }
+          if(!wait.t0) wait.t0 = Date.now();
+          if(force || Date.now() - wait.t0 > 2600){ open(); return; }   /* give a returning person's synced days time to arrive first */
+        }
+      }
+    }catch(x){}
+    setTimeout(wait, 700);
+  })();
 }catch(e){}}();
 </script>
 </body>
