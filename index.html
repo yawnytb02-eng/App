@@ -2271,8 +2271,8 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     function hook(i){
       var w = F[i].contentWindow, d = w.document, who = i ? 'pc' : 'phone';
       try{ var s = d.createElement('style'); s.textContent = CSS + (i ? '' : 'html{padding-top:30px!important}'); d.head.appendChild(s); }catch(e){}
-      /* one box already on the day (Movement exists in every logbook), so the first tap goes straight to logging; its "Added" toast is hidden */
-      try{ if(typeof w.bxsSheetAdd === 'function'){ var q = d.createElement('style'); q.textContent = '.save-toast{display:none!important}'; d.head.appendChild(q); w.bxsSheetAdd('workout'); if(typeof w.f4TipOk === 'function') w.f4TipOk('home'); setTimeout(function(){ try{ q.remove(); }catch(e){} }, 2200); } }catch(e){}
+      /* one box already on the day (Movement exists in every logbook), and its log page is already open, so a tap logs straight away; its "Added" toast is hidden */
+      try{ if(typeof w.bxsSheetAdd === 'function'){ var q = d.createElement('style'); q.textContent = '.save-toast{display:none!important}'; d.head.appendChild(q); w.bxsSheetAdd('workout'); if(typeof w.f4TipOk === 'function') w.f4TipOk('home'); if(typeof w.openPage === 'function') w.openPage('workout'); setTimeout(function(){ try{ q.remove(); }catch(e){} }, 2200); } }catch(e){}
       d.addEventListener('pointerdown', function(){ if(!T.tap[who]){ T.tap[who] = 1; step('e:try_tap_' + who); } }, true);
       d.addEventListener('wheel', function(e){
         if(e.ctrlKey) return; var dy = e.deltaY, el = e.target;
