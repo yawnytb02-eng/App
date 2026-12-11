@@ -1655,6 +1655,11 @@ html[data-look=glass][data-theme=dark] .gd-card{background:rgba(30,32,40,.55)}
 /* no blur anywhere at the top: the bars are solid, nothing shows through them, and sheets do not blur the page behind */
 html body .topbar,html body .app-bar,html[data-look=glass] body .topbar,html[data-look=glass] body .app-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
 html body .sheet-backdrop,html body .hero-toggle,html body .home-hero.ph .brand{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* no blur, anywhere: no frosted glass on any bar, button, sheet or drawer; the timer's top is solid and sharp (no glow behind the name, no blurred text) */
+html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .tm-top,html body .tm-top *,html body .tm-side,html body .tm-tab,html body .tm-drawer{filter:none!important;text-shadow:none!important}
+html body .tm-orb{will-change:auto!important}
+html body .tm-o1{display:none!important}
 </style>
 <script id="lb-glue">
 (function(){
