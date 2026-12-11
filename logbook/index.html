@@ -1660,6 +1660,10 @@ html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!
 html body .tm-top,html body .tm-top *,html body .tm-side,html body .tm-tab,html body .tm-drawer{filter:none!important;text-shadow:none!important}
 html body .tm-orb{will-change:auto!important}
 html body .tm-o1{display:none!important}
+/* iPhone top safe area: full-screen panels start below the status bar / Dynamic Island, and a solid strip keeps page content from showing through behind the clock */
+#fx-wiz .fxw-top{padding-top:calc(12px + env(safe-area-inset-top,0px));background:var(--bg)}
+#fx-wiz .fxw{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:35;pointer-events:none}
 </style>
 <script id="lb-glue">
 (function(){
