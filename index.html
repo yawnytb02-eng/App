@@ -486,6 +486,36 @@ footer.ft{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute)
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:6px 0 10px}.dbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px}.dbox h4{margin:0 0 8px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.dbox h4 small{font-weight:600;color:var(--mute);font-size:12px}.kv{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:4px 0;border-top:1px solid var(--line)}.kv span{color:var(--soft)}.kv b{text-align:right;font-weight:600;overflow-wrap:anywhere}.dbox .tg{margin-top:8px}
 details.raw{margin:2px 0 8px}details.raw summary{cursor:pointer;font-size:12.5px;color:var(--mute);font-weight:600}
 .lnk{margin-top:16px}.lnk .lrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}.lnk select{flex:1;min-width:180px;height:44px}.lq{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:16px}.lnk .lq>svg{width:176px;height:176px;max-width:176px;flex:none;background:#fff;padding:10px;border-radius:14px;border:1px solid var(--line);box-sizing:border-box}.lq ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:var(--soft);flex:1;min-width:200px}.lq .urlbox{margin-top:10px}
+/* try it: the real logbook on a laptop and a phone, a different edition on every load */
+.try{padding:56px 0 24px;overflow-x:clip}
+.tr-head{text-align:center;max-width:640px;margin:0 auto 34px}
+.tr-kick{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 10px}
+.tr-h2{font-size:clamp(34px,5vw,60px);line-height:1.02;letter-spacing:-.035em;margin:0 0 14px}
+.tr-sub{margin:0 auto 22px;font-size:16.5px;line-height:1.5;color:var(--soft);max-width:520px}.tr-sub b{color:var(--ink)}
+.tr-act{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.tr-alt{height:44px;padding:0 18px;border-radius:14px;border:1.5px solid var(--line2);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.tr-alt:hover{background:var(--line2)}
+.tr-stage{position:relative;width:100%;margin:0 auto;overflow:visible}
+.tr-in{position:absolute;left:0;top:0;width:1000px;height:640px;transform-origin:0 0;opacity:0;transition:opacity .7s ease .1s}
+.try.rdy .tr-in{opacity:1}
+.tr-lap{position:absolute;left:-30px;top:34px;width:750px}
+.tr-lid{width:690px;margin:0 auto;padding:14px 14px 16px;border-radius:20px 20px 6px 6px;background:#1c1f1d;box-shadow:0 30px 60px -28px rgba(20,16,10,.55),inset 0 0 0 1.5px #3a3f3c}
+.tr-base{height:16px;margin:0 -2px;border-radius:2px 2px 18px 18px;background:linear-gradient(#cfcac0,#a9a398);box-shadow:0 22px 30px -16px rgba(20,16,10,.5);position:relative}
+.tr-base:after{content:"";position:absolute;left:50%;top:0;width:120px;height:6px;margin-left:-60px;border-radius:0 0 8px 8px;background:#8d877c}
+.tr-scr{position:relative;overflow:hidden;background:#F5F0E8}
+.tr-scr-l{width:662px;height:406px;border-radius:6px}
+.tr-ph{position:absolute;right:0;top:0;width:300px;height:610px;padding:12px;border-radius:46px;background:#101311;box-shadow:0 40px 70px -24px rgba(20,16,10,.6),inset 0 0 0 1.5px #343a36}
+.tr-notch{position:absolute;left:50%;top:20px;width:84px;height:22px;margin-left:-42px;border-radius:14px;background:#0B0F0C;z-index:3;pointer-events:none}
+.tr-scr-p{width:276px;height:586px;border-radius:35px}
+.tr-fr{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#F5F0E8;color-scheme:light}
+.tr-scr-l .tr-fr{width:1280px;height:785px;transform:scale(.5172)}
+.tr-scr-p .tr-fr{width:390px;height:828px;transform:scale(.7077)}
+.tr-ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#F5F0E8;z-index:2;transition:opacity .35s}
+.tr-ld i{width:28px;height:28px;border-radius:50%;border:3px solid #CCE0D1;border-top-color:#4A6350;animation:tr-spin .8s linear infinite}
+@keyframes tr-spin{to{transform:rotate(360deg)}}
+.tr-scr.on .tr-ld{opacity:0;pointer-events:none}
+.try[data-m] .tr-lap{display:none}.try[data-m] .tr-in{width:300px;height:620px}
+@media(prefers-reduced-motion:reduce){.tr-in{transition:none;opacity:1}.tr-ld i{animation:none}}
 .what{padding:72px 0 40px}.what h2{font-size:clamp(28px,4.2vw,44px);letter-spacing:-.035em;margin:0 0 12px}.what .big{font-size:clamp(17px,2.1vw,21px);line-height:1.55;max-width:44em;color:var(--soft);margin:0 0 30px}.how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.how>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px}.how b.n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;margin-bottom:12px}.how h3{font-size:19px;margin:0 0 6px}.how p{margin:0;font-size:14.5px;line-height:1.55;color:var(--soft)}.facts{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:26px;font-size:14.5px;font-weight:600}.facts span:before{content:"\2713";margin-right:7px}
 @media(max-width:760px){.pat{grid-template-columns:1fr;padding:22px 20px;gap:12px}.pat .ring svg{max-width:150px}.how{grid-template-columns:1fr}}
 .lks{margin-top:16px}.lh2{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.lkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
@@ -2208,6 +2238,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
       + '<div class="beat b2" id="bt2"><h2>Made for your phone.</h2><p class="lede">Install it from a link. It opens in a blink, works with no signal, and keeps your streak.</p></div>'
       + '<div class="beat b3" id="bt3"><h2>All of it, in one place.</h2><p class="lede">Sign in and every logbook you have synced shows up on a single dashboard.</p><div class="row"><a class="btn" href="#signin">Sign in</a></div></div>'
       + '</div></div><div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i></div><div class="cue" id="cue" aria-hidden="true"><span>Scroll</span><i></i></div></div></section>'
+      + "<section class=\"try\" id=\"try\" aria-label=\"Try the real logbook\"><div class=\"wrap\"><div class=\"tr-head\"><p class=\"tr-kick\">Try it right here</p><h2 class=\"tr-h2\">Tap anything.</h2><p class=\"tr-sub\">This is the real <b id=\"trn\">logbook</b>, running on a phone and on a computer. Fill it in, start the timer. Reload the page for a different one.</p><div class=\"tr-act\"><a class=\"btn\" href=\"#choose\" id=\"trgo\">Get a logbook</a><button type=\"button\" class=\"tr-alt\" id=\"trsh\">Show another</button></div></div><div class=\"tr-stage\" id=\"trst\"><div class=\"tr-in\" id=\"trin\"><div class=\"tr-lap\"><div class=\"tr-lid\"><div class=\"tr-scr tr-scr-l\"><iframe class=\"tr-fr\" id=\"trf2\" title=\"The logbook on a computer, the real app\" tabindex=\"-1\"></iframe><div class=\"tr-ld\"><i></i></div></div></div><div class=\"tr-base\"></div></div><div class=\"tr-ph\"><div class=\"tr-notch\"></div><div class=\"tr-scr tr-scr-p\"><iframe class=\"tr-fr\" id=\"trf1\" title=\"The logbook on a phone, the real app\"></iframe><div class=\"tr-ld\"><i></i></div></div></div></div></div></div></section>"
       + '<section class="what" id="what" aria-label="What this is"><div class="wrap"><h2>What is this?</h2><p class="big">Clean Routine Co. makes small daily logbooks for your phone. Each one is built around a single habit: staying sober, reading, a morning routine, running a business. You tap what you did today, it takes under a minute, and the logbook builds your streaks and charts for you.</p><div class="how"><div><b class="n">1</b><h3>Pick a logbook</h3><p>Choose one that fits, or build your own with the boxes you want.</p></div><div><b class="n">2</b><h3>Put it on your phone</h3><p>Scan a code or open a link. No app store, and it works with no signal.</p></div><div><b class="n">3</b><h3>Log your day</h3><p>Sign in and turn on sync, and every logbook shows up here with real analysis.</p></div></div><div class="facts"><span>Free to use</span><span>Works offline</span><span>Your data stays yours: download it any time</span></div></div></section>'
       + '<section class="walk" id="walk" aria-label="What the app looks like"><div class="pin2"><div class="wrap wk"><div class="wk-copy"><p class="wk-kick"><i></i><span id="wkn">' + esc(PRESETS.filter(function(x){ return x.id === themeId; })[0].n) + '</span></p><ol id="wkl">' + WALK.map(function(w, i){ return '<li' + (i === 0 ? ' class="on"' : '') + '><b>' + w[1] + '</b><p>' + w[2] + '</p></li>'; }).join('') + '</ol></div><div class="wk-ph"><div class="phone" id="wkp"><div class="scr"><div class="wkstrip" id="wks">' + walkImgs() + '</div></div></div></div></div></div></section>'
       + '<section class="signin-sec"><div class="wrap"><div class="si"><div><h2>Welcome back.</h2><p class="lede2">Sign in to see everything your logbooks have synced. New here? Create an account in a few seconds.</p><p class="price"><b>Free to use.</b> Optional Steady sync: $29 a year, $4.99 a month, or $49 once.</p>'
@@ -2222,6 +2253,57 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   /* ---- scroll-driven intro: the video is scrubbed by scroll position ---- */
   var WALK = [['home', 'Today at a glance', 'Your day, your streak and your week on one screen.'], ['food', 'Log in a tap', 'Tap what you ate, did or read. Nothing to type.'], ['time', 'Plan your hours', 'Link hours to boxes, and Home shows what is open right now.'], ['stats', 'See the pattern', 'Heat maps and streaks build up the longer you keep going.']];
   function walkImgs(){ return WALK.map(function(w, i){ return '<img src="logbook/shots/' + themeId + '/' + w[0] + '.jpg" alt="' + esc(w[1]) + '" width="520" height="1126" ' + (i ? 'loading="lazy"' : '') + '>'; }).join(''); }
+  /* ---------- try it: the real logbook, random edition per load ---------- */
+  var TRY = null;
+  function tryInit(){
+    var sec = $('try'); if(!sec) return;
+    var ED = ['clean-boy', 'clean-girl', 'reading-boy', 'reading-girl', 'sober-boy', 'sober-girl', 'hustler'];
+    var NM = { 'clean-boy':'Clean Boy', 'clean-girl':'Clean Girl', 'reading-boy':'Reading Boy', 'reading-girl':'Reading Girl', 'sober-boy':'Sober Boy', 'sober-girl':'Sober Girl', 'hustler':"Hustler's" };
+    var T = TRY = { sec:sec, cur:ED[Math.floor(Math.random() * ED.length)], tap:{}, started:false, k:0 };
+    var st = $('trst'), inn = $('trin'), F = [$('trf1'), $('trf2')];
+    var CSS = 'html{scrollbar-width:none}::-webkit-scrollbar{display:none}';
+    function narrow(){ return window.innerWidth / (parseFloat(getComputedStyle(document.documentElement).zoom) || 1) < 820; }
+    function fit(){
+      var m = narrow(); if(m) sec.setAttribute('data-m', '1'); else sec.removeAttribute('data-m');
+      var W = m ? 300 : 1000, H = m ? 620 : 640, pw = st.parentNode, cs = getComputedStyle(pw), avail = pw.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      var k = Math.min(1, avail / W); if(Math.abs(k - T.k) > .001 || T.m !== m){ T.k = k; T.m = m; inn.style.transform = 'scale(' + k.toFixed(4) + ')'; st.style.height = (H * k) + 'px'; st.style.maxWidth = (W * k) + 'px'; }
+    }
+    function hook(i){
+      var w = F[i].contentWindow, d = w.document, who = i ? 'pc' : 'phone';
+      try{ var s = d.createElement('style'); s.textContent = CSS + (i ? '' : 'html{padding-top:30px!important}'); d.head.appendChild(s); }catch(e){}
+      d.addEventListener('pointerdown', function(){ if(!T.tap[who]){ T.tap[who] = 1; step('e:try_tap_' + who); } }, true);
+      d.addEventListener('wheel', function(e){
+        if(e.ctrlKey) return; var dy = e.deltaY, el = e.target;
+        function room(x){ return (dy < 0 && x.scrollTop > 0) || (dy > 0 && x.scrollTop + x.clientHeight < x.scrollHeight - 1); }
+        while(el && el.nodeType === 1){ var cs = w.getComputedStyle(el); if(/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1 && room(el)) return; el = el.parentElement; }
+        var se = d.scrollingElement; if(se && se.scrollHeight > se.clientHeight + 1 && room(se)) return;
+        e.preventDefault(); window.scrollBy(0, dy);
+      }, { passive:false });
+    }
+    function wait(i, tries, gen){
+      if(gen !== T.gen) return; var w = F[i].contentWindow, ok = false;
+      try{ ok = !!(w && typeof w.nav === 'function' && w.document.querySelector('#app *')); }catch(e){}
+      if(ok){ try{ hook(i); }catch(e){} F[i].parentNode.classList.add('on'); sec.classList.add('rdy'); return; }
+      if(tries < 120) setTimeout(function(){ wait(i, tries + 1, gen); }, 150);
+    }
+    function load(){
+      T.gen = (T.gen || 0) + 1; var gen = T.gen; T.tap = {}; sec.classList.remove('rdy');
+      $('trn').textContent = NM[T.cur];
+      step('e:try_ed_' + T.cur);
+      var n = narrow() ? 1 : 2;
+      for(var i = 0; i < n; i++){ (function(i){
+        F[i].parentNode.classList.remove('on');
+        F[i].onload = function(){ wait(i, 0, gen); };
+        F[i].setAttribute('src', 'logbook/?l=' + T.cur + '&pv=1&k=' + (i ? 'pc' : 'ph'));
+      })(i); }
+    }
+    $('trsh').addEventListener('click', function(){ var o = T.cur; do{ T.cur = ED[Math.floor(Math.random() * ED.length)]; }while(T.cur === o); step('a:try_shuffle'); load(); });
+    $('trgo').addEventListener('click', function(){ step('a:try_cta'); });
+    window.addEventListener('resize', fit); fit();
+    /* start once the page itself has loaded, so it never delays the first paint or the other previews */
+    var go = function(){ if(T.started) return; T.started = true; setTimeout(load, 250); };
+    if(document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  }
   function walkTick(){
     var w = $('walk'); if(!w) return; if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var r = w.getBoundingClientRect(), tot = Math.max(1, w.getBoundingClientRect().height - window.innerHeight), p = Math.max(0, Math.min(1, -r.top / tot)), s = p * WALK.length, pos = 0, i;
@@ -3004,6 +3086,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     rootEl.innerHTML = sess ? shell() : landing();
     document.documentElement.classList.add('appz');
     if($('pvf')) studioInit();
+    tryInit();
     if($('intro')){ introCur = 0; var iv = $('iv'); if(iv){ iv.addEventListener('loadedmetadata', function(){ introDur = iv.duration; introKick(); }); iv.load && 0; } introKick(); }
     var key = sess ? (location.hash || '#/') : 'out', anim = key !== lastKey; lastKey = key; $('root').dataset.anim = anim ? '1' : ''; if(anim) countUp();
     [].forEach.call(document.querySelectorAll('.hmw'), function(h){ h.scrollLeft = h.scrollWidth; });

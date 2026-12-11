@@ -341,7 +341,7 @@
     P.bt = (q.bt||'').split(',').map(function(x){ var i = x.indexOf('~'); return i < 0 ? '' : x.slice(0,i) + '~' + decodeURIComponent(x.slice(i+1)).replace(/[<>"&]/g,'').trim().slice(0,24); }).filter(function(x){ return /^[a-z]+~.+/.test(x); }).slice(0,10);
     if(q.pv){ P.key = 'pv-'+id+'-v1'; }
   }
-  if(P && slug !== 'custom' && q.pv) P.key = slug.replace(/-/g, '') + '-demo-v1'; /* keeps the edition prefix the book/perfume vault scripts look for. demo/preview copy of a ready-made logbook: separate storage, never the visitor's own */
+  if(P && slug !== 'custom' && q.pv) P.key = slug.replace(/-/g, '') + '-demo' + String(q.k || '').replace(/[^a-z0-9]/gi, '').slice(0, 8) + '-v1'; /* keeps the edition prefix the book/perfume vault scripts look for. demo/preview copy of a ready-made logbook: separate storage, never the visitor's own */
   if(P && !edFail){
     ed = { slug:slug, n:P.n, key:P.key, boxes:P.b||null, icon:P.icon||'flag', custom:slug==='custom', hide:P.h||[], ren:P.r||[], x:P.x||[], lk:P.lk||[], fx:P.fx||{r:[],t:[]}, ord:P.o||[], pv:!!(q.pv && slug==='custom'), demo:!!(q.pv && slug!=='custom'), font:P.f||'sans', corner:P.c||'soft', theme:P.th||'light', mk:P.m||'reticle', tag:P.g||'', bt:P.bt||[] };
     if(ed.pv){
@@ -368,7 +368,7 @@
     window.__EDKEY = P.key;
   }
   window.__ED = ed;
-  if(ed && !ed.pv){ try{ var ms = new URLSearchParams(location.search); ms.delete('i'); ms.delete('p'); ms.delete('u'); var mq = ms.toString(); if(mq) localStorage.setItem('lb-edition', '?' + mq); }catch(e){} }
+  if(ed && !ed.pv && !ed.demo){ try{ var ms = new URLSearchParams(location.search); ms.delete('i'); ms.delete('p'); ms.delete('u'); var mq = ms.toString(); if(mq) localStorage.setItem('lb-edition', '?' + mq); }catch(e){} }
   window.__EDAPPLY = function(cfg){
     if(!ed) return cfg;
     var b = cfg.brand; b.name = ed.n+' Logbook'; b.shortName = ed.n; b.nameLines = [ed.n,'Logbook']; b.wordmark = ed.n+' · Logbook'; b.markIcon = ed.icon;
