@@ -2259,7 +2259,10 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     var sec = $('try'); if(!sec) return;
     var ED = ['clean-boy', 'clean-girl', 'reading-boy', 'reading-girl', 'sober-boy', 'sober-girl', 'hustler'];
     var NM = { 'clean-boy':'Clean Boy', 'clean-girl':'Clean Girl', 'reading-boy':'Reading Boy', 'reading-girl':'Reading Girl', 'sober-boy':'Sober Boy', 'sober-girl':'Sober Girl', 'hustler':"Hustler's" };
-    var T = TRY = { sec:sec, cur:ED[Math.floor(Math.random() * ED.length)], tap:{}, started:false, k:0 };
+    /* which box starts open: food, move, read, mind, night, journal, shower, or the edition's own page (book vault, perfume vault, clear days, income) */
+    var BOXES = ['dashboard', 'workout', 'reading', 'mindfocus', 'night', 'journal', 'shower', 'income'];
+    function pickBox(){ return BOXES[Math.floor(Math.random() * BOXES.length)]; }
+    var T = TRY = { sec:sec, cur:ED[Math.floor(Math.random() * ED.length)], box:pickBox(), tap:{}, started:false, k:0 };
     var st = $('trst'), inn = $('trin'), F = [$('trf1'), $('trf2')];
     var CSS = 'html{scrollbar-width:none}::-webkit-scrollbar{display:none}';
     function narrow(){ return window.innerWidth / (parseFloat(getComputedStyle(document.documentElement).zoom) || 1) < 820; }
@@ -2272,7 +2275,12 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
       var w = F[i].contentWindow, d = w.document, who = i ? 'pc' : 'phone';
       try{ var s = d.createElement('style'); s.textContent = CSS + (i ? '' : 'html{padding-top:30px!important}'); d.head.appendChild(s); }catch(e){}
       /* one box already on the day (Movement exists in every logbook), and its log page is already open, so a tap logs straight away; its "Added" toast is hidden */
-      try{ if(typeof w.bxsSheetAdd === 'function'){ var q = d.createElement('style'); q.textContent = '.save-toast{display:none!important}'; d.head.appendChild(q); w.bxsSheetAdd('workout'); if(typeof w.f4TipOk === 'function') w.f4TipOk('home'); if(typeof w.openPage === 'function') w.openPage('workout'); setTimeout(function(){ try{ q.remove(); }catch(e){} }, 2200); } }catch(e){}
+      try{ if(typeof w.bxsSheetAdd === 'function'){ var q = d.createElement('style'); q.textContent = '.save-toast{display:none!important}'; d.head.appendChild(q); var bx = T.box;
+        if(bx === 'dashboard' && T.cur === 'hustler') bx = 'workout';
+        if(bx !== 'income') w.bxsSheetAdd(bx);
+        if(typeof w.f4TipOk === 'function') w.f4TipOk('home');
+        if(bx === 'income'){ if(typeof w.nav === 'function') w.nav('page', 'income'); } else if(typeof w.openPage === 'function') w.openPage(bx);
+        setTimeout(function(){ try{ q.remove(); }catch(e){} }, 2200); } }catch(e){}
       d.addEventListener('pointerdown', function(){ if(!T.tap[who]){ T.tap[who] = 1; step('e:try_tap_' + who); } }, true);
       d.addEventListener('wheel', function(e){
         if(e.ctrlKey) return; var dy = e.deltaY, el = e.target;
@@ -2299,7 +2307,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
         F[i].setAttribute('src', 'logbook/?l=' + T.cur + '&pv=1&k=' + (i ? 'pc' : 'ph'));
       })(i); }
     }
-    $('trsh').addEventListener('click', function(){ var o = T.cur; do{ T.cur = ED[Math.floor(Math.random() * ED.length)]; }while(T.cur === o); step('a:try_shuffle'); load(); });
+    $('trsh').addEventListener('click', function(){ var o = T.cur; do{ T.cur = ED[Math.floor(Math.random() * ED.length)]; }while(T.cur === o); T.box = pickBox(); step('a:try_shuffle'); load(); });
     $('trgo').addEventListener('click', function(){ step('a:try_cta'); });
     window.addEventListener('resize', fit); fit();
     /* start once the page itself has loaded, so it never delays the first paint or the other previews */
