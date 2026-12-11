@@ -1652,6 +1652,9 @@ html[data-look=glass][data-theme=dark] .gd-card{background:rgba(30,32,40,.55)}
 .fxw-top,.fxs .fxw-top{-webkit-backdrop-filter:none;backdrop-filter:none;filter:none;opacity:1}
 /* round buttons stay round: the global 44px minimum height made narrow ones into ovals */
 .splash-spinner,.theme-toggle,.week-day .dot,.clock-dot,.nextup-alldone .ok-badge,.page-tile .check-badge,.focus-tt-link,.tt-remove-btn,.onboard-back,.onb-preview-num,.onb-radio,.onb-obj-num,.locked-icon,.month-nav button,.sheet-close,.cal-nav-btn,.cal-day .cdot,.ttp-chip .dot,.ttp-chip .pl,.ttp-how li i,.rot-x,.bxs-chip .pl,.bxs-tile .ck,.onb-how-n,.onb-tt-x,.vb-x,.ui-cbox,.vt-chev,.ln-ep b,.mv-tick,.fx-lrow .dot,.sb-d i,.rt-rail i,.hr-wash button,.lk-tick svg,.lk-x,.sp-feat i,.sp-radio,.au2-spin,.ig-n,.lb-saved i,.cr-bnr .cr-bnrx,.fxw-dot,.fxw-conf i,.f4-ic,.topbar-right .f4-tb,.f7-dl i,.f7-hrow i,.tm-lk,.tm-dot,.tm-conf i.c2,.tm-conf i.c3,.tmt-grip i,.tmt-x,button,.tmt-cb,.tmt-colors button,.tmt-sizes button,.tmt-ib,.tml-close,.amb-x,.biz-step button,.rp-x,.rp-stp button,.rp-del{min-height:0;min-width:0}
+/* no blur anywhere at the top: the bars are solid, nothing shows through them, and sheets do not blur the page behind */
+html body .topbar,html body .app-bar,html[data-look=glass] body .topbar,html[data-look=glass] body .app-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
+html body .sheet-backdrop,html body .hero-toggle,html body .home-hero.ph .brand{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 <script id="lb-glue">
 (function(){
