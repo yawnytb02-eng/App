@@ -1653,6 +1653,42 @@ html body .tm-top,html body .tm-top *,html body .tm-side,html body .tm-tab,html 
 html body .tm-orb{will-change:auto!important}
 html body .tm-o1{display:none!important}
 
+
+.f6-qtap{cursor:pointer;min-width:0}
+.sq-screen{position:fixed;inset:0;z-index:2100;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+.sq-top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg);flex:none}
+.sq-top h2{margin:0;font-size:22px;font-weight:700}
+.sq-back{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-grid;place-items:center;flex:none;padding:0}
+.sq-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.sq-card{display:flex;gap:14px;align-items:center;padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.sq-medal{flex:none;width:96px;height:96px;border:0;background:none;padding:0;border-radius:16px}
+.sq-th{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .3s}.sq-th.on{opacity:1}.sq-th.off{display:none}
+.sq-ainfo{min-width:0;flex:1}.sq-k{font-size:12px;font-weight:700;color:var(--muted)}.sq-t{font-size:18px;font-weight:700;margin:2px 0;overflow-wrap:anywhere}.sq-s{font-size:13px;color:var(--muted)}
+.sq-bar{height:8px;border-radius:5px;background:var(--surface-2,var(--line));margin-top:10px;overflow:hidden}.sq-bar i{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width .4s}
+.sq-acts{display:flex;gap:10px;margin:12px 0 0;flex-wrap:wrap}
+.sq-b{min-height:46px;padding:0 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:15px;flex:1 1 auto}
+.sq-b.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}.sq-b.pri.on{opacity:.75}.sq-b.warn{background:#c0392b;border-color:#c0392b;color:#fff}.sq-b.full{width:100%}.sq-b:disabled{opacity:.45}
+.sq-confirm[hidden]{display:none}.sq-confirm{margin-top:10px;padding:12px 14px;border-radius:16px;background:var(--accent-soft);display:flex;flex-direction:column;gap:10px;font-size:14px}.sq-confirm>div{display:flex;gap:10px}
+.sq-h{margin:26px 2px 10px;font-size:15px;font-weight:700}.sq-h em{font-style:normal;color:var(--muted);font-weight:600;margin-left:4px}
+.sq-empty,.sq-note{margin:0 2px 8px;color:var(--muted);font-size:14px;line-height:1.5}
+.sq-shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sq-badge{border:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.sq-badge .sq-th{width:88px;height:88px}.sq-badge b{font-size:12px;line-height:1.25;text-align:center;overflow-wrap:anywhere;max-width:100%}.sq-badge span{font-size:11px;color:var(--muted)}
+.sq-cat{margin:16px 2px 6px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.sq-list{display:flex;flex-direction:column;border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.sq-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-size:15px;text-align:left}.sq-row:last-child{border-bottom:0}.sq-row:disabled{opacity:.5}
+.sq-rd{color:var(--muted);font-size:13px;flex:none}
+.sq-own{margin-top:6px}
+.sq-view{position:fixed;inset:0;z-index:2200;background:#14161b;color:#f2f3f5;display:flex;flex-direction:column}
+.sq-vtop{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0;flex:none}.sq-vtop .sq-back{background:#23262d;border-color:#343842;color:#f2f3f5}
+.sq-stage{flex:1;min-height:0;position:relative;touch-action:none}.sq-stage.grab,.sq-stage .sq3-canvas{cursor:grab}.sq-stage.grab .sq3-canvas{cursor:grabbing}
+.sq3-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.sq-load{position:absolute;inset:0;margin:auto;height:fit-content;text-align:center;color:#a9afba;font-size:14px;padding:0 24px}
+.sq-flat{position:absolute;inset:0;margin:auto;width:70%;max-width:340px}
+.sq-info{flex:none;padding:8px 20px calc(22px + env(safe-area-inset-bottom,0px));text-align:center}
+.sq-vk{font-size:13px;font-weight:700;color:#e8c24d}.sq-vt{font-size:24px;font-weight:700;margin:4px 0;overflow-wrap:anywhere}.sq-vs{font-size:14px;color:#a9afba;margin-bottom:14px}
+.sq-hint{margin-top:12px;font-size:12px;color:#7d8491}
+.sq-view .sq-b{background:#23262d;border-color:#343842;color:#f2f3f5}.sq-view .sq-b.pri{background:#e8c24d;border-color:#e8c24d;color:#2b2105}.sq-view .sq-b.warn{background:#c0392b;border-color:#c0392b;color:#fff}.sq-view .sq-confirm{background:#23262d;text-align:left}
 /* ===== app-only polish (not in previews or the Create your own studio: those carry data-pv) ===== */
 html:not([data-pv]) .tm-orb{display:none!important}
 html:not([data-pv]) .tm-btn,html:not([data-pv]) .tm-mplay,html:not([data-pv]) .tm-start.tm-igo{border-radius:14px}
@@ -4084,11 +4120,111 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     if(q){
       var t = tdy(), checked = (q.done || []).indexOf(t) >= 0, over = between(q.start, t) + 1 > q.days;
       if(over && !q.finished){ q.finished = true; saveDB(); }
-      el.innerHTML = '<div><div class="f6-qk">Side quest</div><div class="f6-qt">' + esc3(q.title) + '</div><div class="f6-qs">' + (over ? 'Time is up. See how it went.' : 'Day ' + qDay(q) + ' of ' + q.days + ' · ' + qDone(q) + ' checked') + '</div></div>'
+      el.innerHTML = '<div class="f6-qtap" onclick="f6QuestsOpen()" role="button" tabindex="0"><div class="f6-qk">Side quest</div><div class="f6-qt">' + esc3(q.title) + '</div><div class="f6-qs">' + (over ? 'Time is up. See how it went.' : 'Day ' + qDay(q) + ' of ' + q.days + ' · ' + qDone(q) + ' checked') + '</div></div>'
         + (over ? '<button type="button" class="f6-qb on" onclick="f6QuestFinish()">Finish</button>' : '<button type="button" class="f6-qb' + (checked ? ' on' : '') + '" onclick="f6QuestToday()" aria-pressed="' + checked + '">' + (checked ? 'Done today' : 'Check today') + '</button>');
     } else { return; }
     host.insertAdjacentElement('beforebegin', el);
   }
+
+  /* ---------- side quests 2: library, medals (3D) and one place to manage the quest ---------- */
+  var QLIB = [
+    ['Body', 'body', [['No sugar', 14], ['A 20 minute walk', 14], ['Drink 2 litres of water', 14], ['Stretch every morning', 14], ['Take the stairs', 14], ['Move for 20 minutes', 21], ['In bed before 11', 14], ['Wake up early', 21]]],
+    ['Mind', 'mind', [['20 minutes of reading', 21], ['Meditate for 10 minutes', 14], ['Write 3 lines a day', 21], ['One thing I am grateful for', 14], ['Phone away at night', 7], ['No social media before noon', 14], ['Learn something new', 21]]],
+    ['Home', 'home', [['Make the bed', 14], ['A 10 minute tidy', 14], ['Cook at home', 14], ['Declutter one item a day', 30], ['Plan tomorrow tonight', 14]]],
+    ['Money', 'money', [['Track every spend', 14], ['No impulse buys', 14], ['Save a little each day', 30], ['No eating out', 14]]],
+    ['People', 'social', [['Message a friend', 14], ['Call family', 7], ['One kind thing a day', 21], ['Give a compliment', 7]]]
+  ];
+  function qCat(title){ for(var i = 0; i < QLIB.length; i++) for(var j = 0; j < QLIB[i][2].length; j++) if(QLIB[i][2][j][0] === title) return QLIB[i][1]; return 'own'; }
+  function badges(){ if(!Array.isArray(DB.badges)) DB.badges = []; return DB.badges; }
+  function badgeAdd(q){
+    var b = badges(), ex = b.filter(function(x){ return x.qid === q.id; })[0]; if(ex) return ex;
+    ex = { id: 'b' + Date.now().toString(36), qid: q.id, title: q.title, days: q.days, done: qDone(q), cat: qCat(q.title), at: Date.now(), date: tdy() };
+    b.push(ex); if(b.length > 200) b.splice(0, b.length - 200); saveDB(); return ex;
+  }
+  function dateText(d){ try{ return new Date(d + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }catch(e){ return d; } }
+  function medalOpts(o){ return { title: o.title, days: o.days, cat: o.cat || qCat(o.title), progress: o.progress == null ? 1 : o.progress, date: o.date ? dateText(o.date) : '' }; }
+  var sq3 = null, sq3p = null;
+  function load3(){ return sq3p || (sq3p = import('./badge3d.js').then(function(m){ sq3 = m; return m; }).catch(function(e){ sq3p = null; throw e; })); }
+  function fillThumbs(root){
+    var imgs = [].slice.call(root.querySelectorAll('img[data-sqt]')); if(!imgs.length) return;
+    load3().then(function(m){
+      imgs.forEach(function(im){ try{ im.src = m.thumb(JSON.parse(im.getAttribute('data-sqt')), 220); im.classList.add('on'); }catch(e){ try{ im.src = m.flat(JSON.parse(im.getAttribute('data-sqt')), 220); im.classList.add('on'); }catch(x){} } });
+      try{ m.endThumbs(); }catch(e){}
+    }).catch(function(){ imgs.forEach(function(im){ im.classList.add('off'); }); });
+  }
+  function thumbImg(o, big){ return '<img class="sq-th' + (big ? ' big' : '') + '" alt="" data-sqt=\'' + esc3(JSON.stringify(medalOpts(o))).replace(/'/g, '&#39;') + '\'>'; }
+  function lockScroll(on){ try{ document.documentElement.style.overflow = on ? 'hidden' : ''; }catch(e){} }
+  function sqClose(){ var s = document.getElementById('sq-screen'); if(s) s.remove(); if(!document.getElementById('sq-view')) lockScroll(false); }
+  function sqDraw(){
+    var s = document.getElementById('sq-screen'); if(!s) return; var q = quest(), b = badges().slice().reverse(), h = '';
+    h += '<div class="sq-top"><button type="button" class="sq-back" data-sq="back" aria-label="Back">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Side quests</h2></div><div class="sq-body">';
+    if(q){
+      var n = qDone(q), pr = Math.min(1, n / Math.max(1, q.days)), today = (q.done || []).indexOf(tdy()) >= 0, over = between(q.start, tdy()) + 1 > q.days;
+      h += '<section class="sq-card sq-active"><button type="button" class="sq-medal" data-sq="viewq" aria-label="Open the medal for this quest in 3D">' + thumbImg({ title: q.title, days: q.days, progress: pr }, false) + '</button><div class="sq-ainfo"><div class="sq-k">Running now</div><div class="sq-t">' + esc3(q.title) + '</div><div class="sq-s">' + (over ? 'Time is up' : 'Day ' + qDay(q) + ' of ' + q.days) + ' · ' + n + ' checked</div><div class="sq-bar" aria-hidden="true"><i style="width:' + Math.round(pr * 100) + '%"></i></div></div></section>';
+      h += '<div class="sq-acts">' + (over ? '<button type="button" class="sq-b pri" data-sq="finish">Finish quest</button>' : '<button type="button" class="sq-b pri' + (today ? ' on' : '') + '" data-sq="today" aria-pressed="' + today + '">' + (today ? 'Done today' : 'Check today') + '</button>') + '<button type="button" class="sq-b" data-sq="cancel1" id="sq-cancel">Cancel quest</button></div>';
+      h += '<div class="sq-confirm" id="sq-confirm" hidden><span>Cancel this quest? Your checks are not kept.</span><div><button type="button" class="sq-b" data-sq="keep">Keep it</button><button type="button" class="sq-b warn" data-sq="cancel2">Cancel quest</button></div></div>';
+    }
+    h += '<div class="sq-h">Medals' + (b.length ? ' <em>' + b.length + '</em>' : '') + '</div>';
+    if(b.length) h += '<div class="sq-shelf">' + b.map(function(x, i){ return '<button type="button" class="sq-badge" data-sq="view" data-i="' + (badges().length - 1 - i) + '">' + thumbImg(x, false) + '<b>' + esc3(x.title) + '</b><span>' + x.days + ' days</span></button>'; }).join('') + '</div>';
+    else h += '<p class="sq-empty">Check in on at least 80% of the days of a quest and you earn a gold medal. Tap a medal to hold it and spin it around.</p>';
+    h += '<div class="sq-h">' + (q ? 'Other quests' : 'Start a quest') + '</div>' + (q ? '<p class="sq-note">One quest at a time. Finish or cancel this one to start another.</p>' : '');
+    QLIB.forEach(function(g, gi){
+      h += '<div class="sq-cat">' + g[0] + '</div><div class="sq-list">' + g[2].map(function(p, pi){ return '<button type="button" class="sq-row" data-sq="start" data-g="' + gi + '" data-p="' + pi + '"' + (q ? ' disabled' : '') + '><span class="sq-rt">' + esc3(p[0]) + '</span><span class="sq-rd">' + p[1] + ' days</span></button>'; }).join('') + '</div>';
+    });
+    h += '<div class="sq-cat">Your own</div><div class="sq-own"><input id="sq-own" class="f6-in" maxlength="40" placeholder="What is the quest?"' + (q ? ' disabled' : '') + '><div class="f6-chips" id="sq-lens">' + [7, 14, 21, 30].map(function(n2){ return '<button type="button" class="f6-chip' + (n2 === 14 ? ' on' : '') + '" data-sq="len" data-n="' + n2 + '"' + (q ? ' disabled' : '') + '>' + n2 + ' days</button>'; }).join('') + '</div><button type="button" class="sq-b pri full" data-sq="startown"' + (q ? ' disabled' : '') + '>Start</button></div></div>';
+    var keep = s.querySelector('.sq-body') ? s.querySelector('.sq-body').scrollTop : 0;
+    s.innerHTML = h; var bd = s.querySelector('.sq-body'); if(bd) bd.scrollTop = keep; window.__sqlen = window.__sqlen || 14;
+    fillThumbs(s);
+  }
+  window.f6QuestsOpen = function(){
+    if(document.getElementById('sq-screen')) return; var s = document.createElement('div'); s.id = 'sq-screen'; s.className = 'sq-screen'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', 'Side quests');
+    document.body.appendChild(s); lockScroll(true); window.__sqlen = 14; sqDraw();
+  };
+  window.f6QuestShelf = window.f6QuestsOpen; window.f6QuestJump = window.f6QuestsOpen;
+  var sqv = null;
+  function viewClose(){ var v = document.getElementById('sq-view'); if(sqv){ try{ sqv.close(); }catch(e){} sqv = null; } if(v){ var cb = v.__after; v.remove(); if(cb) cb(); } if(!document.getElementById('sq-screen')) lockScroll(false); }
+  function viewOpen(o, kind, after){
+    if(document.getElementById('sq-view')) viewClose();
+    var q = quest(), v = document.createElement('div'); v.id = 'sq-view'; v.className = 'sq-view'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Medal'); v.__after = after;
+    var info = '';
+    if(kind === 'reveal') info = '<div class="sq-vk">You earned a medal</div><div class="sq-vt">' + esc3(o.title) + '</div><div class="sq-vs">' + o.done + ' of ' + o.days + ' days checked</div><button type="button" class="sq-b pri full" data-sq="vclose">Done</button>';
+    else if(kind === 'earned') info = '<div class="sq-vk">Medal</div><div class="sq-vt">' + esc3(o.title) + '</div><div class="sq-vs">' + o.days + ' days · ' + o.done + ' checked · ' + esc3(dateText(o.date)) + '</div>';
+    else if(q){
+      var n = qDone(q), over = between(q.start, tdy()) + 1 > q.days, today = (q.done || []).indexOf(tdy()) >= 0;
+      info = '<div class="sq-vk">Your medal grows to gold as you check in</div><div class="sq-vt">' + esc3(q.title) + '</div><div class="sq-vs">' + (over ? 'Time is up' : 'Day ' + qDay(q) + ' of ' + q.days) + ' · ' + n + ' checked · needs ' + Math.ceil(q.days * .8) + '</div>'
+        + '<div class="sq-acts">' + (over ? '<button type="button" class="sq-b pri" data-sq="finish">Finish quest</button>' : '<button type="button" class="sq-b pri' + (today ? ' on' : '') + '" data-sq="today">' + (today ? 'Done today' : 'Check today') + '</button>') + '<button type="button" class="sq-b" data-sq="cancel1v">Cancel quest</button></div>'
+        + '<div class="sq-confirm" id="sq-confirm" hidden><span>Cancel this quest? Your checks are not kept.</span><div><button type="button" class="sq-b" data-sq="keep">Keep it</button><button type="button" class="sq-b warn" data-sq="cancel2">Cancel quest</button></div></div>';
+    }
+    v.innerHTML = '<div class="sq-vtop"><button type="button" class="sq-back" data-sq="vclose" aria-label="Close">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sq-stage" id="sq-stage"><p class="sq-load">Loading the medal…</p></div><div class="sq-info">' + info + '<div class="sq-hint">Drag to spin it · double tap to straighten</div></div>';
+    document.body.appendChild(v); lockScroll(true);
+    var mo = medalOpts(kind === 'active' ? { title: q.title, days: q.days, progress: Math.min(1, qDone(q) / Math.max(1, q.days)) } : o); mo.reveal = kind === 'reveal';
+    load3().then(function(m){ var st = document.getElementById('sq-stage'); if(!st || !document.getElementById('sq-view')) return; st.innerHTML = ''; try{ sqv = m.view(st, mo); }catch(e){ throw e; } })
+      .catch(function(){ var st = document.getElementById('sq-stage'); if(!st) return; var im = ''; try{ im = sq3 ? sq3.flat(mo, 400) : ''; }catch(e){} st.innerHTML = (im ? '<img class="sq-flat" alt="Medal" src="' + im + '">' : '') + '<p class="sq-load">3D is not available on this device, so the medal is shown flat.</p>'; });
+  }
+  function questEndAndClose(){ qStop(); viewClose(); sqClose(); render(); }
+  document.addEventListener('click', function(ev){
+    var el = ev.target.closest && ev.target.closest('[data-sq]'); if(!el) return; var a = el.getAttribute('data-sq');
+    ev.preventDefault();
+    if(a === 'back'){ sqClose(); return; }
+    if(a === 'vclose'){ viewClose(); if(document.getElementById('sq-screen')) sqDraw(); return; }
+    if(a === 'view'){ var x = badges()[+el.getAttribute('data-i')]; if(x) viewOpen(x, 'earned'); return; }
+    if(a === 'viewq'){ if(quest()) viewOpen(null, 'active'); return; }
+    if(a === 'start'){ if(quest()) return; var g = QLIB[+el.getAttribute('data-g')], p = g && g[2][+el.getAttribute('data-p')]; if(!p) return; DB.quest = qNew(p[0], p[1]); saveDB(); try{ flashSaved('Side quest started'); }catch(e){} render(); sqDraw(); return; }
+    if(a === 'len'){ window.__sqlen = +el.getAttribute('data-n'); [].forEach.call(el.parentNode.querySelectorAll('.f6-chip'), function(c){ c.classList.remove('on'); }); el.classList.add('on'); return; }
+    if(a === 'startown'){ if(quest()) return; var inp = document.getElementById('sq-own'), t = inp ? inp.value.trim() : ''; if(!t){ if(inp) inp.focus(); return; } DB.quest = qNew(t, window.__sqlen || 14); saveDB(); try{ flashSaved('Side quest started'); }catch(e){} render(); sqDraw(); return; }
+    if(a === 'today'){ window.f6QuestToday(); if(document.getElementById('sq-view') && document.getElementById('sq-view').parentNode && quest()){ var vv = document.getElementById('sq-view'); if(vv){ var keepAfter = vv.__after; vv.__after = null; viewClose(); viewOpen(null, 'active', keepAfter); } } if(document.getElementById('sq-screen')) sqDraw(); return; }
+    if(a === 'cancel1' || a === 'cancel1v'){ var c = document.getElementById('sq-confirm'); if(c){ c.hidden = false; try{ c.scrollIntoView({ block: 'nearest' }); }catch(e){} } return; }
+    if(a === 'keep'){ var c2 = document.getElementById('sq-confirm'); if(c2) c2.hidden = true; return; }
+    if(a === 'cancel2'){ qStop(); try{ flashSaved('Quest cancelled'); }catch(e){} viewClose(); render(); if(document.getElementById('sq-screen')) sqDraw(); return; }
+    if(a === 'finish'){ viewClose(); window.f6QuestFinish(); return; }
+  }, true);
+  document.addEventListener('keydown', function(ev){ if(ev.key !== 'Escape') return; if(document.getElementById('sq-view')){ viewClose(); if(document.getElementById('sq-screen')) sqDraw(); } else if(document.getElementById('sq-screen')) sqClose(); });
+  /* finishing: 80% or more of the days earns a gold medal */
+  window.f6QuestFinish = function(){
+    var q = quest(); if(!q) return; var n = qDone(q), ok = n >= Math.ceil(q.days * .8);
+    if(ok){ var b = badgeAdd(q); qStop(); sqClose(); render(); viewOpen(b, 'reveal', function(){ render(); }); return; }
+    openSh('<div class="sheet-title"><span>Side quest finished</span><button class="sheet-close" onclick="closeSheet()" aria-label="Close">&times;</button></div><div class="f6-sheet"><p class="f6-big">' + esc3(q.title) + '</p><p class="f6-p">You checked in on <b>' + n + ' of ' + q.days + ' days</b>. A medal needs ' + Math.ceil(q.days * .8) + '. ' + (n >= q.days * .5 ? 'More than half is a solid start. Run it again for the medal.' : 'Starting counts. Pick a smaller one next time.') + '</p><button type="button" class="f6-go" onclick="f6QuestEnd()">Done</button></div>');
+  };
 
   /* ---------- side quest entry points (Setup and more, Settings) ---------- */
   function qRowHtml(){
