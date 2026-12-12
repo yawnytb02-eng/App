@@ -1976,7 +1976,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
       + '<article class="card"><div class="art make" style="aspect-ratio:4/5;height:auto"><b aria-hidden="true">+</b></div><div class="body"><div class="nm">Your own</div><p>Build it box by box.</p><div class="acts"><a class="btn sm" href="' + (inShell ? '#/create' : '#create') + '">Create</a></div></div></article>';
     return '<div class="grid" id="presets">' + g + '</div>';
   }
-  var FTYPES = [['short','Short text','Words'],['long','Long text','Words'],['number','Number (with a unit)','Numbers'],['duration','Minutes','Numbers'],['money','Money','Numbers'],['percent','Percent','Numbers'],['scale5','Rating 1 to 5','Ratings'],['scale10','Rating 1 to 10','Ratings'],['mood','Mood faces','Ratings'],['toggle','Yes or no','Choices'],['choice','Pick one','Choices'],['multi','Pick several','Choices'],['time','Time of day','Time'],['todo','To-do list','Lists'],['list','Free list','Lists'],['photo','Photo','Media']];
+  var FTYPES = [['short','Short text','Words'],['long','Long text','Words'],['number','Number (with a unit)','Numbers'],['duration','Minutes','Numbers'],['money','Money','Numbers'],['percent','Percent','Numbers'],['scale5','Rating 1 to 5','Ratings'],['scale10','Rating 1 to 10','Ratings'],['mood','Mood faces','Ratings'],['toggle','Yes or no','Choices'],['choice','Pick one','Choices'],['multi','Pick several','Choices'],['time','Time of day','Time'],['stamp','Log with time (saved with the time)','Time'],['todo','To-do list','Lists'],['list','Free list','Lists'],['photo','Photo','Media']];
   var OPT = { choice:1, multi:1 };
   function ftypeOpts(sel){ var g = '', cur = ''; FTYPES.forEach(function(o){ if(o[2] !== cur){ if(cur) g += '</optgroup>'; cur = o[2]; g += '<optgroup label="' + cur + '">'; } g += '<option value="' + o[0] + '"' + (o[0] === sel ? ' selected' : '') + '>' + o[1] + '</option>'; }); return g + '</optgroup>'; }
   /* Typeface, corners, mode, home-screen mark, a line under the date: carried in the link */
@@ -2000,9 +2000,9 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     return u;
   }
   var XICONS = [['star','Star'],['heart','Heart'],['leaf','Leaf'],['drop','Drop'],['flame','Flame'],['dumbbell','Dumbbell'],['book','Book'],['pen','Pen'],['smile','Smile'],['sparkle','Sparkle'],['moon','Moon'],['sun','Sun'],['coffee','Coffee'],['music','Music'],['shirt','Shirt'],['bed','Bed'],['pill','Pill'],['camera','Camera'],['bag','Bag'],['phone','Phone'],['bolt','Bolt'],['target','Target'],['clock','Clock'],['flag','Flag']];
-  function xFields(b){ return b.f.map(function(f){ var o = { l:f.l, t:f.t === 'scale5' || f.t === 'scale10' ? 'scale' : f.t }; if(o.t === 'scale') o.m = f.t === 'scale10' ? 10 : 5; if(f.t === 'number' && f.e) o.u = f.e; if(OPT[f.t]) o.o = String(f.e || '').split(',').map(function(v){ return v.trim(); }).filter(Boolean); return o; }); }
+  function xFields(b){ return b.f.map(function(f){ var o = { l:f.l, t:f.t === 'scale5' || f.t === 'scale10' ? 'scale' : f.t }; if(o.t === 'scale') o.m = f.t === 'scale10' ? 10 : 5; if(f.t === 'number' && f.e) o.u = f.e; if(OPT[f.t] || f.t === 'stamp'){ o.o = String(f.e || '').split(',').map(function(v){ return v.trim(); }).filter(Boolean); if(f.t === 'stamp'){ o.o = o.o.slice(0, 8); if(!o.o.length) delete o.o; } } return o; }); }
   /* Repeats and links between boxes. fx = { r:[{b:box, k:field key, v:value, d:[weekdays], e:last day}], t:[[{b,k}, {b,k}, ...]] }, only between boxes and fields the logbook really has */
-  var FXOK = /^[A-Za-z0-9_]{1,24}$/, XT_OK = ['short','long','number','scale','toggle','choice','photo','duration','money','percent','time','mood','multi','todo','list'], FXBH = [16, 38, 84, 146, 176, 206, 262, 312, 340, 56, 120, 230];
+  var FXOK = /^[A-Za-z0-9_]{1,24}$/, XT_OK = ['short','long','number','scale','toggle','choice','photo','duration','money','percent','time','mood','multi','todo','list','stamp'], FXBH = [16, 38, 84, 146, 176, 206, 262, 312, 340, 56, 120, 230];
   function fxBoxFields(id, X){
     if(id.indexOf('cx_') === 0){
       var bx = (X || []).filter(function(q){ return 'cx_' + q.k === id; })[0], out = [], j = 0; if(!bx) return out;
@@ -2089,6 +2089,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     { id:'t-gym', n:'Gym session', b:[], x:[{ n:'Gym session', i:'dumbbell', f:[['Workout', 'choice', 'Push, Pull, Legs, Cardio, Mobility, Sport'], ['Minutes', 'duration'], ['Started at', 'time'], ['Effort', 'scale10'], ['Personal best', 'toggle']] }] },
     { id:'t-sleep', n:'Sleep log', b:[], x:[{ n:'Sleep log', i:'bed', f:[['Bedtime', 'time'], ['Woke up at', 'time'], ['Hours slept', 'number', 'hours'], ['Sleep quality', 'scale5'], ['Notes', 'short']] }] },
     { id:'t-walk', n:'Walk', b:[], x:[{ n:'Walk', i:'leaf', f:[['Minutes walked', 'duration'], ['Started at', 'time'], ['Distance', 'number', 'km'], ['Felt', 'mood']] }] },
+    { id:'t-intake', n:'Intake log', b:[], x:[{ n:'Intake', i:'drop', f:[['What I had', 'stamp', 'Water, Coffee, Snack, Meal'], ['Felt after', 'mood']] }] },
     { id:'t-med', n:'Meditation', b:[], x:[{ n:'Meditation', i:'sparkle', f:[['Type', 'choice', 'Breath, Body scan, Guided, Walking'], ['Minutes', 'duration'], ['Started at', 'time'], ['Mood after', 'mood']] }] },
     { id:'t-clean', n:'Cleaning', b:[], x:[{ n:'Cleaning', i:'sparkle', f:[['Area', 'multi', 'Kitchen, Bathroom, Bedroom, Living room, Laundry, Whole home'], ['Minutes', 'duration'], ['Finished', 'toggle']] }] },
     { id:'t-cook', n:'Cooking', b:[], x:[{ n:'Cooking', i:'coffee', f:[['Meal', 'choice', 'Breakfast, Lunch, Dinner, Snack, Prep'], ['What I made', 'short'], ['Cooking time', 'duration'], ['Cost', 'money'], ['Photo', 'photo']] }] },
@@ -2155,7 +2156,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   }
   function xEditor(b){
     var last = b.f.length - 1, rows = b.f.map(function(f, j){
-      var needs = f.t === 'number' || !!OPT[f.t], ph = f.t === 'number' ? 'Unit, such as kg' : 'Options, separated by commas', id = b.k + '.' + j;
+      var needs = f.t === 'number' || f.t === 'stamp' || !!OPT[f.t], ph = f.t === 'number' ? 'Unit, such as kg' : f.t === 'stamp' ? 'Quick buttons (optional), separated by commas' : 'Options, separated by commas', id = b.k + '.' + j;
       return '<div class="xf"><input type="text" class="xl" data-xl="' + id + '" maxlength="60" placeholder="Field name" value="' + esc(f.l) + '" aria-label="Field name">'
         + '<select data-xt="' + id + '" aria-label="Field type">' + ftypeOpts(f.t) + '</select>'
         + '<span class="mvs"><button type="button" data-fmv="' + id + ':-1" aria-label="Move field up"' + (j === 0 ? ' disabled' : '') + '>' + ARR.up + '</button><button type="button" data-fmv="' + id + ':1" aria-label="Move field down"' + (j === last ? ' disabled' : '') + '>' + ARR.dn + '</button><button type="button" class="xrm" data-fdel="' + id + '" aria-label="Remove field">&times;</button></span>'
@@ -3451,7 +3452,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   });
   document.addEventListener('change', function(e){
     var t0 = e.target; if(t0 && t0.dataset && (t0.dataset.xt !== undefined || t0.dataset.xi !== undefined)){
-      if(t0.dataset.xt !== undefined){ var pr = t0.dataset.xt.split('.'), b = xFind(pr[0]); if(b && b.f[+pr[1]]){ b.f[+pr[1]].t = t0.value; if(t0.value !== 'number' && !OPT[t0.value]) b.f[+pr[1]].e = ''; cs.pg = 'cx_' + b.k; xSync(); pvRefresh(250); } }
+      if(t0.dataset.xt !== undefined){ var pr = t0.dataset.xt.split('.'), b = xFind(pr[0]); if(b && b.f[+pr[1]]){ b.f[+pr[1]].t = t0.value; if(t0.value !== 'number' && t0.value !== 'stamp' && !OPT[t0.value]) b.f[+pr[1]].e = ''; cs.pg = 'cx_' + b.k; xSync(); pvRefresh(250); } }
       else { var b2 = xFind(t0.dataset.xi); if(b2){ b2.i = t0.value; cs.pg = 'cx_' + b2.k; pvRefresh(250); } }
       return;
     }
