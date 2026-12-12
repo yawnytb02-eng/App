@@ -4817,6 +4817,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     if(S) return;
     if(modeOf(id) === 'off'){ var o2 = document.getElementById('tm-dw') || document.getElementById('tm-mini'); if(o2) o2.remove(); return; }
     if(BIND[id]){ buildMerged(host, id, date); applyLock(host, id, date, false); return; }
+    return; /* no Timer bar on boxes that are not live (timer) boxes */
     var st = stats(), b = document.createElement('div'); b.id = 'tm-bar'; b.className = 'tm-bar';
     b.innerHTML = '<button class="tm-start" data-tm="open">' + WATCH + ' Timer</button><span class="tm-bsum">Today ' + st.min + ' min · ' + st.pts + ' pts</span>';
     host.insertBefore(b, host.firstChild);
