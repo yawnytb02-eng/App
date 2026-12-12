@@ -2270,16 +2270,41 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
       $('trpt').innerHTML = promptText(); b.setAttribute('data-i', T.cur); b.textContent = 'Get ' + NM[T.cur];
       if(pr.hidden){ pr.hidden = false; pr.classList.add('on'); step('e:try_prompt'); }
     }
+    /* Phone and computer are one logbook: whatever is saved on one is loaded and redrawn on the other */
+    var mute = [0, 0], pend = [0, 0];
+    /* the page's own CSP forbids eval, so reload its data with a small inline script */
+    function reload(w){ try{ var d = w.document, sc = d.createElement('script'); sc.textContent = 'try{DB=loadDB();DB.days||(DB.days={});}catch(e){}'; d.head.appendChild(sc); sc.remove(); }catch(e){} }
+    function pushTo(j){
+      if(!F[j] || !F[j].contentWindow) return;
+      try{
+        var o = F[j].contentWindow; if(typeof o.loadDB !== 'function' || typeof o.render !== 'function') return;
+        mute[j] = Date.now() + 700;
+        reload(o); o.render();
+      }catch(e){}
+    }
+    function link(i, w){
+      ['saveDB', 'bxTrySave'].forEach(function(nm){
+        var f = w[nm]; if(typeof f !== 'function' || f.__try) return;
+        var g = function(){
+          var r = f.apply(this, arguments);
+          if(Date.now() > mute[i]){ var j = 1 - i; clearTimeout(pend[j]); pend[j] = setTimeout(function(){ pushTo(j); }, 80); }
+          return r;
+        };
+        g.__try = 1; try{ w[nm] = g; }catch(e){}
+      });
+    }
     function hook(i){
       var w = F[i].contentWindow, d = w.document, who = i ? 'pc' : 'phone';
       try{ var s = d.createElement('style'); s.textContent = CSS + (i ? '' : 'html{padding-top:30px!important}'); d.head.appendChild(s); }catch(e){}
       /* one box already on the day (Movement exists in every logbook), and its log page is already open, so a tap logs straight away; its "Added" toast is hidden */
       try{ if(typeof w.bxsSheetAdd === 'function'){ var q = d.createElement('style'); q.textContent = '.save-toast{display:none!important}'; d.head.appendChild(q); var bx = T.box;
         if(bx === 'dashboard' && T.cur === 'hustler') bx = 'workout';
-        if(bx !== 'income') w.bxsSheetAdd(bx);
+        if(i === 1){ reload(w); } else if(bx !== 'income') w.bxsSheetAdd(bx);
         if(typeof w.f4TipOk === 'function') w.f4TipOk('home');
         if(bx === 'income'){ if(typeof w.nav === 'function') w.nav('page', 'income'); } else if(typeof w.openPage === 'function') w.openPage(bx);
         setTimeout(function(){ try{ q.remove(); }catch(e){} }, 2200); } }catch(e){}
+      if(i === 0) T.pre = 1;
+      link(i, w);
       d.addEventListener('pointerdown', function(){ if(!T.tap[who]){ T.tap[who] = 1; step('e:try_tap_' + who); showPr(); } }, true);
       d.addEventListener('wheel', function(e){
         if(e.ctrlKey) return; var dy = e.deltaY, el = e.target;
@@ -2292,18 +2317,21 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     function wait(i, tries, gen){
       if(gen !== T.gen) return; var w = F[i].contentWindow, ok = false;
       try{ ok = !!(w && typeof w.nav === 'function' && w.document.querySelector('#app *')); }catch(e){}
+      if(ok && i === 1 && !T.pre && tries < 200){ setTimeout(function(){ wait(i, tries + 1, gen); }, 100); return; }
       if(ok){ try{ hook(i); }catch(e){} F[i].parentNode.classList.add('on'); sec.classList.add('rdy'); return; }
       if(tries < 120) setTimeout(function(){ wait(i, tries + 1, gen); }, 150);
     }
     function load(){
-      T.gen = (T.gen || 0) + 1; var gen = T.gen; T.tap = {}; sec.classList.remove('rdy');
+      T.gen = (T.gen || 0) + 1; var gen = T.gen; T.tap = {}; T.pre = 0; sec.classList.remove('rdy');
+      /* phone and computer share one throwaway logbook, so start it empty every time */
+      try{ for(var ki = localStorage.length - 1; ki >= 0; ki--){ var kn = localStorage.key(ki); if(kn && kn.indexOf('demotr') > -1) localStorage.removeItem(kn); } }catch(e){}
       $('trn').textContent = NM[T.cur];
       step('e:try_ed_' + T.cur);
       var n = narrow() ? 1 : 2;
       for(var i = 0; i < n; i++){ (function(i){
         F[i].parentNode.classList.remove('on');
         F[i].onload = function(){ wait(i, 0, gen); };
-        F[i].setAttribute('src', 'logbook/?l=' + T.cur + '&pv=1&k=' + (i ? 'pc' : 'ph'));
+        F[i].setAttribute('src', 'logbook/?l=' + T.cur + '&pv=1&k=tr');
       })(i); }
     }
     $('trsh').addEventListener('click', function(){ var o = T.cur; do{ T.cur = ED[Math.floor(Math.random() * ED.length)]; }while(T.cur === o); T.box = pickBox(); step('a:try_shuffle'); if(!$('trpr').hidden) showPr(); load(); });
