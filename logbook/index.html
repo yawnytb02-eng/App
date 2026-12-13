@@ -1692,6 +1692,7 @@ html body .tm-o1{display:none!important}
 /* ===== app-only polish (not in previews or the Create your own studio: those carry data-pv) ===== */
 html:not([data-pv]) .tm-orb{display:none!important}
 html:not([data-pv]) .tm-btn,html:not([data-pv]) .tm-mplay,html:not([data-pv]) .tm-start.tm-igo{border-radius:14px}
+html:not([data-pv]) .tm-bar .tm-start{border-radius:14px}
 html:not([data-pv]) .tm-ringw{margin-bottom:clamp(20px,3.6vmin,30px)}
 html:not([data-pv]) .tm-sealing .tm-main{animation:tmSeal .42s cubic-bezier(.5,0,.8,.4) both}
 html:not([data-pv]) .tm-sealing .tm-side,html:not([data-pv]) .tm-sealing .tm-foot,html:not([data-pv]) .tm-sealing .tm-tab{opacity:0;transition:opacity .22s}
@@ -4973,7 +4974,10 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     applyLock(host, id, date, true);
     if(S) return;
     if(modeOf(id) === 'off'){ var o2 = document.getElementById('tm-dw') || document.getElementById('tm-mini'); if(o2) o2.remove(); return; }
-    if(BIND[id]){ buildMerged(host, id, date); applyLock(host, id, date, false); return; }
+    if(BIND[id]){ buildMerged(host, id, date); applyLock(host, id, date, false);
+      /* live boxes: a Time it button right at the top, so it is not buried under the fields */
+      if(!document.getElementById('tm-top')){ var tp = document.createElement('div'); tp.id = 'tm-top'; tp.className = 'tm-bar'; tp.innerHTML = '<button type="button" class="tm-start" data-tm="top">' + WATCH + ' Time it</button><span class="tm-bsum">Time this session</span>'; host.insertBefore(tp, host.firstChild); }
+      return; }
     return; /* no Timer bar on boxes that are not live (timer) boxes */
     var st = stats(), b = document.createElement('div'); b.id = 'tm-bar'; b.className = 'tm-bar';
     b.innerHTML = '<button class="tm-start" data-tm="open">' + WATCH + ' Timer</button><span class="tm-bsum">Today ' + st.min + ' min · ' + st.pts + ' pts</span>';
@@ -5006,6 +5010,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var a = b.getAttribute('data-tm'), v = b.getAttribute('data-v'), id = ROUTE && ROUTE.pageId;
     switch(a){
       case 'blk': ui.row = +b.getAttribute('data-k'); [].forEach.call(document.querySelectorAll('#tm-dw .tm-blk'), function(c){ c.classList.toggle('on', +c.getAttribute('data-k') === ui.row); }); return;
+      case 'top': var tm0 = document.getElementById('tm-mini'), tw0 = tm0 || document.getElementById('tm-dw'); if(tm0){ ui.mini = true; tm0.classList.add('on'); var mp0 = tm0.querySelector('.tm-mplay'); if(mp0) mp0.setAttribute('aria-expanded', 'true'); } if(tw0) tw0.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
       case 'mini': ui.mini = !ui.mini; var m = document.getElementById('tm-mini'); if(m){ m.classList.toggle('on', ui.mini); b.setAttribute('aria-expanded', ui.mini); } return;
       case 'imin': ui.tg = +v; syncPanels(); return;
       case 'pm': ui.pm.on = v === '1'; ls(PM, JSON.stringify(ui.pm)); [].forEach.call(document.querySelectorAll('.tm-pn,.tm-setgrp'), function(n){ n.classList.toggle('pm', ui.pm.on); }); [].forEach.call(document.querySelectorAll('.tm-seg button[data-tm=pm]'), function(n){ n.classList.toggle('on', (n.getAttribute('data-v') === '1') === ui.pm.on); }); return;
