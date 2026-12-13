@@ -3244,6 +3244,18 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   }
   function norm(t){ return String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
   window.render = function(){ var r = prev.apply(this, arguments); try{ inject(); }catch(e){} return r; };
+  /* the timer's Fields panel is built apart from the page, so it needs the cover put on it too */
+  var coverTick = 0;
+  function timerCover(){
+    coverTick = 0;
+    try{
+      if(!isRead) return; var ico = document.querySelector('#tm-ov .rd-choose:not(.empty) .ico:not(.f4-cvslot)'); if(!ico) return;
+      var bk = typeof libCurrentBook === 'function' ? libCurrentBook() : null; if(!bk || !bk.title) return;
+      var f = F(); if(!f.covers) f.covers = {}; var cv = f.covers[norm(bk.title)]; if(!cv) return;
+      ico.classList.add('f4-cvslot'); ico.innerHTML = '<img alt="" src="' + String(cv).replace(/"/g, '&quot;') + '">';
+    }catch(e){}
+  }
+  try{ new MutationObserver(function(){ if(!coverTick) coverTick = setTimeout(timerCover, 60); }).observe(document.documentElement, { childList: true, subtree: true }); }catch(e){}
   window.f4Why = function(v){ var s = SOBER.S(); s.why = String(v || '').slice(0, 2000); saveDB(); };
   window.f4TrgAdd = function(){ var i = document.getElementById('f4-trg'), v = i && i.value.trim(); if(!v) return; var s = SOBER.S(); if(!Array.isArray(s.trg)) s.trg = []; s.trg.push({ t: v, d: dstr(new Date()) }); if(s.trg.length > 300) s.trg = s.trg.slice(-300); saveDB(); render(); };
   window.f4TrgDel = function(i){ var s = SOBER.S(); if(Array.isArray(s.trg)){ s.trg.splice(i, 1); saveDB(); render(); } };
@@ -4235,7 +4247,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var row = typeof window.f4Row === 'function' ? window.f4Row : null;
     return row ? row(q ? 'Your side quest' : 'Start a side quest', d, on, 'star') : '';
   }
-  window.f6QuestJump = function(){ var e = document.getElementById('f6-quest'); if(!e){ nav('home'); return; } e.scrollIntoView({behavior:'smooth', block:'center'}); };
+  window.f6QuestJump = window.f6QuestsOpen;
   function questRows(){
     try{
       var inn = document.querySelector('.f5-fold[data-fold="setup"] .f5-fold-in');
