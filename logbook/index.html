@@ -4243,7 +4243,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       var secs = document.querySelectorAll('.settings-section');
       if(secs.length && !document.getElementById('f6-qset')){
         var g = document.createElement('div'); g.className = 'settings-section c4-group'; g.id = 'f6-qset'; g.innerHTML = '<div class="settings-heading">Side quests</div>' + qRowHtml();
-        secs[secs.length - 1].insertAdjacentElement('beforebegin', g);
+        secs[0].insertAdjacentElement('beforebegin', g);
       }
     }catch(e){}
   }
