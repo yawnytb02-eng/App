@@ -578,7 +578,7 @@ details.raw{margin:2px 0 8px}details.raw summary{cursor:pointer;font-size:12.5px
 .mbp svg{width:26px;height:26px;margin-top:1px}.mbp .mbr{fill:none;stroke:var(--ink);stroke-width:1.8}.mbp .mbt{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;animation:mbdraw .5s ease both;animation-delay:calc(1.5s + var(--i)*.2s + var(--el));--len:22}
 .mbp b{display:block;font-size:15.5px;letter-spacing:-.01em}.mbp span{display:block;font-size:14px;color:var(--soft);margin-top:2px;line-height:1.4}
 .mbdl{display:grid;grid-template-columns:150px 1fr;gap:10px 16px;margin-top:12px;font-size:14.5px}.mbdl dt{color:var(--mute);font-weight:600}.mbdl dd{margin:0;font-weight:600}
-.adt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line);padding-bottom:10px}.adt button{font:700 14px/1 inherit;min-height:38px;padding:0 16px;border-radius:12px;border:1.5px solid transparent;background:none;color:var(--soft);cursor:pointer}.adt button[aria-selected=true]{background:var(--ink);color:var(--bg)}.adt .adref{margin-left:auto;border-color:var(--line2)}
+.adt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line);padding-bottom:10px}.adt button{font:700 14px/1 inherit;min-height:38px;padding:0 16px;border-radius:12px;border:1.5px solid transparent;background:none;color:var(--soft);cursor:pointer}.adt button[aria-selected=true]{background:var(--ink);color:var(--bg)}.adt .adref{margin-left:0;border-color:var(--line2)}
 .adg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:18px}.adtile{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px 16px}.adtile b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em}.adtile span{display:block;color:var(--soft);font-size:13.5px;font-weight:600;margin-top:4px}.adtile i{display:block;color:var(--mute);font-size:12.5px;font-style:normal;margin-top:3px}
 .adgh{font-size:13px;color:var(--mute);font-weight:700;margin:18px 0 8px}.adfn span i{display:block;font-style:normal;color:var(--mute);font-size:12px}.adh4{font-size:12.5px;color:var(--mute);margin:12px 0 2px;font-weight:700}.askq{margin-bottom:16px}.askq h3{margin:0 0 4px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.chip:hover,.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.askq .lnk{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 0}.adrng{display:flex;align-items:center;gap:8px;margin:2px 0 4px}.adrng button{border:1px solid var(--line);background:transparent;color:var(--soft);border-radius:12px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.adrng button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .adlist{max-height:280px;overflow-y:auto;overscroll-behavior:contain}.adcols{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px}@media(min-width:960px){.adcols{grid-template-columns:1fr 1fr}.adc.wide{grid-column:1/-1}}.adcols .adbox{margin:0;min-width:0}.adscr{overflow-x:auto}
@@ -587,6 +587,13 @@ details.raw{margin:2px 0 8px}details.raw summary{cursor:pointer;font-size:12.5px
 .admt{padding:8px 0}.admt>div:first-child{display:flex;justify-content:space-between;font-size:14px}.admt b{font-size:18px}.admt .bar{height:10px;border-radius:6px;background:var(--tint);overflow:hidden;margin-top:6px}.admt .bar u{display:block;height:100%;background:var(--ink);border-radius:6px}.admt i{display:block;color:var(--mute);font-size:12.5px;font-style:normal;margin-top:4px}
 .adhd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}@media(min-width:900px){.adhd{grid-template-columns:repeat(4,minmax(0,1fr))}}.adhd .adtile b{font-size:30px}
 .adsec{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 6px;overflow-x:auto}.adsec button{border:0;background:transparent;color:var(--soft);font:inherit;font-weight:600;padding:10px 14px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}.adsec button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.adc{position:relative}.adc.hasg>h3{padding-right:78px}.adgbtn{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:transparent;color:var(--soft);border-radius:10px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.adgbtn:hover,.adgbtn:focus-visible{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.adrng{flex-wrap:wrap}.adrng button:focus-visible,.adsec button:focus-visible,.adgbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.adgov{position:fixed;inset:0;z-index:3000;background:rgba(10,10,12,.55);display:flex;align-items:flex-end;justify-content:center}@media(min-width:700px){.adgov{align-items:center;padding:24px}}
+.adgpn{background:var(--panel);color:var(--ink);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35);outline:0}@media(min-width:700px){.adgpn{border-radius:20px}}
+.adgh2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.adgh2 h3{margin:0;min-width:0;overflow-wrap:anywhere}.adgcv{margin:12px 0 4px;min-width:0}.adgsvg{display:block;width:100%;height:auto;overflow:visible}.adgsvg.donut{max-width:260px;margin:0 auto}.adgact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.adgleg u{width:10px;height:10px;border-radius:3px}.adgbld details{margin:4px 0;border-top:1px solid var(--line)}.adgbld summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--soft);padding:9px 0}.adgbld summary i{color:var(--mute);font-style:normal;font-weight:500}.adgsel{margin:10px 0 4px}.adgsel .btn{margin-left:8px}
+.adverdict{padding:13px 15px;border-radius:14px;background:var(--tint);margin:0 0 14px;font-size:14.5px;line-height:1.5}.adverdict span{display:block;color:var(--soft);margin-top:4px}.adloss{margin:-4px 0 8px;color:var(--mute)}.adloss b{color:var(--ink)}.adgopen,.adgopen body{overflow:hidden}
 .adbox{margin-bottom:16px}.adbars{display:block;width:100%;height:84px;margin-top:10px}.adbars rect{fill:var(--acc)}
 .adfn{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr auto;align-items:center;gap:12px;padding:7px 0;font-size:14px}.adfn span i{color:var(--mute);font-size:12px;font-style:normal;margin-left:4px}.adfn>div{height:10px;border-radius:6px;background:var(--tint);overflow:hidden}.adfn u{display:block;height:100%;background:var(--ink);border-radius:6px}.adfn b{min-width:44px;text-align:right}
 .adtbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.adtbl th{text-align:left;color:var(--mute);font-weight:700;font-size:12px;padding:6px 8px 6px 0}.adtbl td{padding:8px 8px 8px 0;border-top:1px solid var(--line);vertical-align:top;word-break:break-word}.adtbl td i{color:var(--mute);font-style:normal;font-size:12px}
@@ -2776,7 +2783,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   /* ================= control panel (owners and developers only; every real check happens on the server) ================= */
   var myRole = null;
   function isOwner(){ return isAdmin && myRole !== 'developer'; }
-  var adm = { who:null, tab:'overview', d:{}, sel:'', q:'', off:0, busy:false, err:'', mf:{ st:'' }, sec:'journey' };
+  var adm = { who:null, tab:'overview', d:{}, sel:'', q:'', off:0, busy:false, err:'', mf:{ st:'' }, sec:(function(){ try{ return localStorage.getItem('cr-adm-sec') || 'leaks'; }catch(e){ return 'leaks'; } })() };
   var ADM_ERR = { not_admin:'This account is not on the staff list.', owner_only:'Only owners can do that.', mfa_required:'Two-step sign-in is needed first.', last_owner:'You cannot remove or demote the last owner.', has_paid_plan:'This person pays through Polar.', no_such_user:'No account with that email. They need to sign up first.', already_staff:'Already on the staff list.', is_self:'You cannot do that to your own account.', is_staff:'Remove them from the staff list first.', bad_value:'That value is not allowed.', days_required:'Enter how many days.', not_a_grant:'Only free grants can be revoked here. Paid plans are managed in Polar.', not_pending:'Nothing to undo.', failed:'That did not work. Try again.', bad_request:'That request was not understood.' };
   function admCall(body){ return fresh().then(function(tk){ return fetch(SB + '/functions/v1/admin', { method:'POST', headers:hdr(tk), body:JSON.stringify(body) }); }).then(j); }
   function admMsg(r){ var e = r.j && r.j.error; return ADM_ERR[e] || (r.status === 404 ? 'The admin function is not deployed yet.' : 'Could not reach the panel (code ' + (e || r.status || 'net') + ').'); }
@@ -2818,7 +2825,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     adm.busy = true; render();
     admCall(body).then(function(r){
       adm.busy = false;
-      if(r.ok && r.j){ adm.d[t] = r.j; adm.err = ''; if(t === 'log'){ admCall({ a:'errors' }).then(function(e){ adm.d.errors = e.j; render(); }); } }
+      if(r.ok && r.j){ adm.d[t] = r.j; adm.at = Date.now(); adm.err = ''; if(t === 'log'){ admCall({ a:'errors' }).then(function(e){ adm.d.errors = e.j; render(); }); } }
       else { adm.err = admMsg(r); if(r.j && r.j.error === 'mfa_required') adm.who = null; }
       render();
     }).catch(function(){ adm.busy = false; adm.err = 'Could not reach the panel (code net).'; render(); });
@@ -2850,7 +2857,8 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   function aLine(a, b, la, lb){
     var w = 600, h = 120, n = Math.max(a.length, 1), mx = Math.max.apply(null, a.map(function(x){ return x.n; }).concat(b.map(function(x){ return x.n; })).concat([1]));
     function pts(l){ return l.map(function(x, i){ return (n > 1 ? i / (n - 1) * w : 0).toFixed(1) + ',' + (h - 6 - x.n / mx * (h - 14)).toFixed(1); }).join(' '); }
-    return '<svg viewBox="0 0 ' + w + ' ' + (h + 2) + '" preserveAspectRatio="none" role="img" aria-label="' + esc(la + ' and ' + lb) + '" class="adline"><line x1="0" x2="' + w + '" y1="' + (h - 6) + '" y2="' + (h - 6) + '" class="g"/><polyline points="' + pts(a) + '" class="a"/><polyline points="' + pts(b) + '" class="b"/></svg>'
+    var gd = esc(JSON.stringify({ l:a.map(function(x, i){ return x.day ? String(x.day).slice(0, 10) : String(i + 1); }), s:[{ n:la, v:a.map(function(x){ return x.n; }) }, { n:lb, v:b.map(function(x){ return x.n; }) }] }));
+    return '<svg viewBox="0 0 ' + w + ' ' + (h + 2) + '" preserveAspectRatio="none" role="img" aria-label="' + esc(la + ' and ' + lb) + '" data-g="' + gd + '" class="adline"><line x1="0" x2="' + w + '" y1="' + (h - 6) + '" y2="' + (h - 6) + '" class="g"/><polyline points="' + pts(a) + '" class="a"/><polyline points="' + pts(b) + '" class="b"/></svg>'
       + '<div class="adleg"><span><u class="a"></u>' + esc(la) + ' (' + aN(a.reduce(function(t, x){ return t + x.n; }, 0)) + ')</span><span><u class="b"></u>' + esc(lb) + ' (' + aN(b.reduce(function(t, x){ return t + x.n; }, 0)) + ')</span><span class="r">peak ' + mx + '/day</span></div>';
   }
   function aMeter(label, num, den, note){ var p = den ? Math.round(num / den * 100) : 0; return '<div class="admt"><div><span>' + esc(label) + '</span><b>' + (den ? p + '%' : '-') + '</b></div><div class="bar"><u style="width:' + p + '%"></u></div><i>' + esc(note) + '</i></div>'; }
@@ -2925,7 +2933,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     var hs = d.history || [], lm = d.limits || {}, fb = d.feedback || {}, cnt = fb.counts || [];
     function pick(kind){ var m = FBL[kind], got = {}; cnt.forEach(function(x){ if(x.kind === kind) got[x.answer] = Number(x.n); }); return Object.keys(m).map(function(k){ return { k:m[k], n:got[k] || 0 }; }); }
     function votes(kind){ var l = pick(kind), t = l.reduce(function(n, x){ return n + x.n; }, 0); return t ? aRows(l, 'k', 'n') + '<p class="hint">' + t + ' answers.</p>' : '<p class="hint">No answers yet. A short question shows on each person\'s dashboard.</p>'; }
-    var hist = hs.length < 2 ? '<p class="hint">History starts today and adds one point a day. Come back in a few days for curves.</p>' : aLine(hs.map(function(h){ return { n:Number(h.people) || 0 }; }), hs.map(function(h){ return { n:Number(h.wau) || 0 }; }), 'People', 'Active in 7 days') + '<div class="adscr"><table class="adtbl"><tr><th>Day</th><th>People</th><th>Active 7d</th><th>Steady</th><th>Synced</th><th>Stored</th><th>Errors</th></tr>' + hs.slice(-10).reverse().map(function(h){ return '<tr><td>' + esc(aD(h.day)) + '</td><td>' + aN(h.people) + '</td><td>' + aN(h.wau) + '</td><td>' + aN(h.steady) + '</td><td>' + aN(h.sync_users) + '</td><td>' + aKb(h.sync_kb) + '</td><td>' + aN(h.errors) + '</td></tr>'; }).join('') + '</table></div>';
+    var hist = hs.length < 2 ? '<p class="hint">History starts today and adds one point a day. Come back in a few days for curves.</p>' : aLine(hs.map(function(h){ return { day:h.day, n:Number(h.people) || 0 }; }), hs.map(function(h){ return { day:h.day, n:Number(h.wau) || 0 }; }), 'People', 'Active in 7 days') + '<div class="adscr"><table class="adtbl"><tr><th>Day</th><th>People</th><th>Active 7d</th><th>Steady</th><th>Synced</th><th>Stored</th><th>Errors</th></tr>' + hs.slice(-10).reverse().map(function(h){ return '<tr><td>' + esc(aD(h.day)) + '</td><td>' + aN(h.people) + '</td><td>' + aN(h.wau) + '</td><td>' + aN(h.steady) + '</td><td>' + aN(h.sync_users) + '</td><td>' + aKb(h.sync_kb) + '</td><td>' + aN(h.errors) + '</td></tr>'; }).join('') + '</table></div>';
     var lim = lm.users ? '<div class="adg">' + aTile(aKb(lm.p50), 'Typical person stores') + aTile(aKb(lm.p90), 'Top 10% store more than') + aTile(aKb(lm.max), 'Biggest') + '</div><h4 class="adh4">Logbooks per person</h4>' + aRows([{ k:'One', n:(lm.books || {}).one }, { k:'2 to 3', n:(lm.books || {}).two_three }, { k:'4 or more', n:(lm.books || {}).four_plus }], 'k', 'n') + '<h4 class="adh4">Devices per person</h4>' + aRows([{ k:'One', n:(lm.devices || {}).one }, { k:'Two', n:(lm.devices || {}).two }, { k:'Three or more', n:(lm.devices || {}).three_plus }], 'k', 'n') + '<p class="hint">Use these to decide where a free limit would feel fair.</p>' : '<p class="hint">Nobody syncs yet.</p>';
     var msgs = (fb.recent || []).length ? fb.recent.map(function(m){ return '<div class="bl"><div>' + esc(m.answer) + '<span>' + esc(({ missing:'Missing', problem:'Broken', exit_note:'Leaving' })[m.kind] || m.kind) + ' &middot; ' + esc(aT(m.at)) + (m.contact ? ' &middot; ' + esc(m.contact) : '') + '</span></div></div>'; }).join('') : '<p class="hint">No messages yet. People can write from the Account page.</p>';
     return '<div class="adcols">' + aCard('Growth history', 'One saved row per day, kept for good.', hist, true)
@@ -2936,9 +2944,328 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
       + aCard('Download your data', 'Everything above as one spreadsheet file (CSV).', '<button class="btn" type="button" data-act="acsv">Download CSV</button>') + '</div>';
   }
   function aSplit(tr, rows){ var tot = rows.reduce(function(n, r){ return n + (Number(tr[r[0]]) || 0); }, 0); return tot ? rows.map(function(r){ var v = Number(tr[r[0]]) || 0; return '<div class="adfn"><span>' + esc(r[1]) + '</span><div><u style="width:' + Math.max(v / tot * 100, v ? 2 : 0) + '%"></u></div><b>' + aPct(v, tot) + '</b></div>'; }).join('') : '<p class="hint">No data yet. It fills in as people visit.</p>'; }
+  /* ================= control panel: graph anything, and where people leave ================= */
+  var GPAL = ['var(--acc)', 'var(--ink)', '#2f8f83', '#c0623a', '#5b6fb0', '#8f7a3a'];
+  function gIso(s){ return /^\d{4}-\d{2}-\d{2}/.test(String(s)); }
+  function gNum(s){ var m = /^\s*(-?\d[\d,]*(?:\.\d+)?)\s*(%|k)?\s*$/.exec(String(s == null ? '' : s)); if(!m) return null; var v = parseFloat(m[1].replace(/,/g, '')); return m[2] === 'k' ? v * 1000 : v; }
+  function gShort(x){ x = String(x); if(gIso(x)){ var p = x.slice(0, 10).split('-'); try{ return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(undefined, { month:'short', day:'numeric', timeZone:'UTC' }); }catch(e){} } return x; }
+  function gFmt(v){ v = Number(v) || 0; return Math.abs(v) >= 1000 ? (v / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1) + 'k' : String(Math.round(v * 10) / 10); }
+  function gDays(list){
+    var seen = {}, s = []; list.forEach(function(x){ x = String(x).slice(0, 10); if(gIso(x) && !seen[x]){ seen[x] = 1; s.push(x); } }); s.sort();
+    if(!s.length) return [];
+    var a = Date.parse(s[0] + 'T00:00:00Z'), z = Date.parse(s[s.length - 1] + 'T00:00:00Z'), out = [];
+    for(var t = a; t <= z && out.length < 800; t += 864e5) out.push(new Date(t).toISOString().slice(0, 10));
+    return out;
+  }
+  function gTx(x, y, anchor, t, extra){ return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" style="fill:var(--mute);font:11px system-ui,sans-serif' + (extra || '') + '">' + esc(t) + '</text>'; }
+  /* one chart, from labels and series, as inline SVG plus a legend */
+  function gChart(g){
+    var L = g.labels || [], S = (g.series || []).filter(function(s){ return s.on !== false; }), type = g.type || 'bar';
+    if(!L.length || !S.length) return '<p class="hint">Nothing to draw yet.</p>';
+    var W = Math.max(300, Math.min(660, (window.innerWidth || 660) - ((window.innerWidth || 700) < 700 ? 64 : 120))), svg = '', leg = '';
+    var vals = S.map(function(s){ return s.vals.map(function(v){ return Number(v) || 0; }); });
+    var pctOn = !!g.pct && S.length === 1;
+    if(pctOn){ var tot = vals[0].reduce(function(a, b){ return a + b; }, 0) || 1; vals = [vals[0].map(function(v){ return v / tot * 100; })]; }
+    var unit = pctOn ? '%' : '', mx = Math.max.apply(null, [].concat.apply([], vals).concat([1]));
+    function col(i){ return GPAL[i % GPAL.length]; }
+    var label = esc(g.title || 'Chart');
+    if(type === 'donut'){
+      var v0 = vals[0].map(function(v, i){ return { l:L[i], v:v }; }).filter(function(x){ return x.v > 0; }).sort(function(a, b){ return b.v - a.v; }), sl = v0.slice(0, 7), rest = v0.slice(7).reduce(function(a, x){ return a + x.v; }, 0);
+      if(rest) sl.push({ l:'Other', v:rest });
+      if(!sl.length) return '<p class="hint">Nothing to draw yet.</p>';
+      var sum = sl.reduce(function(a, x){ return a + x.v; }, 0) || 1, ang = -Math.PI / 2, cx = 130, cy = 130, R = 112, r = 66;
+      svg = '<svg viewBox="0 0 260 260" class="adgsvg donut" role="img" aria-label="' + label + '">' + sl.map(function(x, i){
+        var span = sl.length === 1 ? Math.PI * 2 - .0001 : x.v / sum * Math.PI * 2, a2 = ang + span, big = span > Math.PI ? 1 : 0;
+        var p = 'M' + (cx + R * Math.cos(ang)).toFixed(2) + ' ' + (cy + R * Math.sin(ang)).toFixed(2) + ' A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + (cx + R * Math.cos(a2)).toFixed(2) + ' ' + (cy + R * Math.sin(a2)).toFixed(2) + ' L' + (cx + r * Math.cos(a2)).toFixed(2) + ' ' + (cy + r * Math.sin(a2)).toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + (cx + r * Math.cos(ang)).toFixed(2) + ' ' + (cy + r * Math.sin(ang)).toFixed(2) + ' Z';
+        ang = a2;
+        return '<path d="' + p + '" style="fill:' + col(i) + ';stroke:var(--panel);stroke-width:2"><title>' + esc(x.l) + ': ' + gFmt(x.v) + unit + ' (' + Math.round(x.v / sum * 100) + '%)</title></path>'; }).join('')
+        + gTx(130, 132, 'middle', gFmt(sum) + unit, ';font-size:22px;font-weight:700;fill:var(--ink)') + gTx(130, 150, 'middle', 'total') + '</svg>';
+      leg = '<div class="adleg adgleg">' + sl.map(function(x, i){ return '<span><u style="background:' + col(i) + '"></u>' + esc(x.l) + ' ' + Math.round(x.v / sum * 100) + '%</span>'; }).join('') + '</div>';
+      return svg + leg;
+    }
+    if(type === 'hbar'){
+      var rows = L.length, rh = S.length > 1 ? 14 * S.length + 10 : 26, lw = Math.min(150, W * .36), pw = W - lw - 52, Hh = rows * rh + 8;
+      svg = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" class="adgsvg" role="img" aria-label="' + label + '">' + L.map(function(lb, i){
+        var y = 4 + i * rh, bh = Math.max(5, (rh - 8) / S.length);
+        return gTx(lw - 8, y + rh / 2 + 4, 'end', String(lb).slice(0, 24), ';fill:var(--soft)') + S.map(function(s, k){ var v = vals[k][i], w = v / mx * pw;
+          return '<rect x="' + lw + '" y="' + (y + 3 + k * bh).toFixed(1) + '" width="' + Math.max(w, v ? 2 : 0).toFixed(1) + '" height="' + (bh - 1).toFixed(1) + '" rx="3" style="fill:' + col(k) + '"><title>' + esc(lb) + ' - ' + esc(s.name) + ': ' + gFmt(v) + unit + '</title></rect>'; }).join('')
+          + gTx((lw + Math.max(vals[0][i] / mx * pw, 2) + 6).toFixed(1), y + rh / 2 + 4, 'start', gFmt(vals[0][i]) + unit, ';fill:var(--ink);font-weight:600'); }).join('') + '</svg>';
+    } else {
+      var H = 250, pl = 40, pr = 10, pt = 12, pb = 32, iw = W - pl - pr, ih = H - pt - pb, n = L.length, ticks = 4;
+      var raw = mx / ticks, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), nm = raw / mag, stp = (nm <= 1 ? 1 : nm <= 2 ? 2 : nm <= 5 ? 5 : 10) * mag; if(stp < 1 && vals.every(function(a){ return a.every(function(v){ return v === Math.round(v); }); })) stp = 1; mx = stp * ticks;
+      svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="adgsvg" role="img" aria-label="' + label + '">';
+      for(var t = 0; t <= ticks; t++){ var yy = pt + ih - ih * t / ticks; svg += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '" style="stroke:var(--line);stroke-width:1"/>' + gTx(pl - 6, yy + 4, 'end', gFmt(mx * t / ticks) + unit); }
+      var xAt = function(i){ return type === 'bar' ? pl + iw * (i + .5) / n : pl + (n > 1 ? iw * i / (n - 1) : iw / 2); };
+      var yAt = function(v){ return pt + ih - ih * v / mx; };
+      if(type === 'bar'){
+        var grp = iw / n, bw = Math.max(2, Math.min(34, (grp - 4) / S.length));
+        S.forEach(function(s, k){ vals[k].forEach(function(v, i){ var x = pl + grp * i + (grp - bw * S.length) / 2 + k * bw, h = ih * v / mx; svg += '<rect x="' + x.toFixed(1) + '" y="' + (pt + ih - h).toFixed(1) + '" width="' + Math.max(bw - 1, 1).toFixed(1) + '" height="' + Math.max(h, v ? 1.5 : 0).toFixed(1) + '" rx="2" style="fill:' + col(k) + '"><title>' + esc(gShort(L[i])) + ' - ' + esc(s.name) + ': ' + gFmt(v) + unit + '</title></rect>'; }); });
+      } else {
+        S.forEach(function(s, k){
+          var pts = vals[k].map(function(v, i){ return xAt(i).toFixed(1) + ',' + yAt(v).toFixed(1); }).join(' ');
+          if(type === 'area') svg += '<polygon points="' + xAt(0).toFixed(1) + ',' + (pt + ih) + ' ' + pts + ' ' + xAt(n - 1).toFixed(1) + ',' + (pt + ih) + '" style="fill:' + col(k) + ';opacity:.16"/>';
+          svg += '<polyline points="' + pts + '" style="fill:none;stroke:' + col(k) + ';stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round"/>';
+          if(n <= 45) vals[k].forEach(function(v, i){ svg += '<circle cx="' + xAt(i).toFixed(1) + '" cy="' + yAt(v).toFixed(1) + '" r="3.2" style="fill:' + col(k) + '"><title>' + esc(gShort(L[i])) + ' - ' + esc(s.name) + ': ' + gFmt(v) + unit + '</title></circle>'; });
+        });
+      }
+      var slot = (type === 'bar' ? iw / n : iw / Math.max(n - 1, 1)), every = Math.max(1, Math.ceil(66 / Math.max(slot, 1))), chars = Math.max(4, Math.floor(slot * every / 7.2) - 1);
+      L.forEach(function(lb, i){ if((i % every === 0 && (i === n - 1 || n - 1 - i >= every * .6)) || i === n - 1){ var tl = gShort(lb); if(tl.length > chars) tl = tl.slice(0, Math.max(chars - 1, 3)) + '\u2026'; svg += gTx(xAt(i).toFixed(1), H - 12, type === 'bar' ? 'middle' : i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle', tl); } });
+      svg += '</svg>';
+    }
+    if(S.length > 1) leg = '<div class="adleg adgleg">' + S.map(function(s, i){ return '<span><u style="background:' + col(i) + '"></u>' + esc(s.name) + ' (' + gFmt(vals[i].reduce(function(a, b){ return a + b; }, 0)) + unit + ')</span>'; }).join('') + '</div>';
+    return svg + leg;
+  }
+  /* read the numbers out of any card on the panel so it can be drawn */
+  function gScrape(card){
+    var out = [], tb = card.querySelectorAll('table.adtbl');
+    [].forEach.call(tb, function(t, ti){
+      var th = [].map.call(t.querySelectorAll('tr:first-child th'), function(x){ return x.textContent.trim(); }), rows = [];
+      [].forEach.call(t.querySelectorAll('tr'), function(tr, i){ if(!i) return; var td = tr.querySelectorAll('td'); if(td.length < 2) return; rows.push({ l:(td[0].childNodes[0] ? td[0].childNodes[0].textContent : td[0].textContent).trim(), v:[].slice.call(td, 1).map(function(x){ return gNum(x.childNodes[0] ? x.childNodes[0].textContent : x.textContent); }) }); });
+      var ser = th.slice(1).map(function(nm, ci){ return { name:nm || 'Value', vals:rows.map(function(r){ return r.v[ci]; }) }; }).filter(function(s){ return s.vals.some(function(v){ return v != null; }); });
+      if(rows.length && ser.length) out.push({ name:'Table' + (tb.length > 1 ? ' ' + (ti + 1) : ''), labels:rows.map(function(r){ return r.l; }), series:ser.map(function(s, i){ return { name:s.name, vals:s.vals.map(function(v){ return v == null ? 0 : v; }), on:i < 3 }; }) });
+    });
+    var grp = [], cur = null;
+    [].forEach.call(card.querySelectorAll('h4.adh4, .adfn'), function(el){
+      if(el.tagName === 'H4'){ cur = { name:el.textContent.trim(), labels:[], vals:[] }; grp.push(cur); return; }
+      if(!cur){ cur = { name:'', labels:[], vals:[] }; grp.push(cur); }
+      var sp = el.querySelector('span'), b = el.querySelector('b'); if(!sp || !b) return;
+      var v = gNum(b.textContent); if(v == null) return;
+      cur.labels.push((sp.childNodes[0] ? sp.childNodes[0].textContent : sp.textContent).trim()); cur.vals.push(v);
+    });
+    grp.forEach(function(g, i){ if(g.labels.length) out.push({ name:g.name || 'Bars' + (grp.length > 1 ? ' ' + (i + 1) : ''), labels:g.labels, series:[{ name:'Value', vals:g.vals }], order:true }); });
+    [].forEach.call(card.querySelectorAll('svg.adbars'), function(sv){
+      var L = [], V = []; [].forEach.call(sv.querySelectorAll('rect > title'), function(t){ var m = /^(.*): (-?[\d.]+)$/.exec(t.textContent); if(m){ L.push(m[1]); V.push(parseFloat(m[2])); } });
+      if(!L.length) return; var time = /^[A-Z][a-z]{2} \d{1,2}/.test(L[0]);
+      out.push({ name:(sv.getAttribute('aria-label') || 'Chart'), labels:time ? L.map(function(x){ return x.replace(/,\s*\d{4}$/, ''); }) : L, series:[{ name:'Count', vals:V }], time:time, order:!time });
+    });
+    [].forEach.call(card.querySelectorAll('svg.adline[data-g]'), function(sv){
+      try{ var o = JSON.parse(sv.getAttribute('data-g')); if(o && o.l && o.l.length) out.push({ name:sv.getAttribute('aria-label') || 'Chart', labels:o.l, series:o.s.map(function(s){ return { name:s.n, vals:s.v }; }), time:true }); }catch(e){}
+    });
+    return out;
+  }
+  var GEV = { visit:'Visits', signup:'Sign-ups counted', signup_open:'Opened the sign-up form', login_ok:'Sign-ins', auth_fail:'Failed sign-ins', install_offer:'Saw the install offer', installed:'Installed', open_app:'Opened from the home screen', steady_view:'Looked at Steady', steady_join:'Joined the waitlist', checkout_start:'Pressed Subscribe', install_click:'Tapped install' };
+  var GPRE = { dev:'Device', os:'System', ref:'Came from', pg:'Reached page', act:'Pressed', open:'Opened', time:'Stayed', pv:'Pages seen', vp:'Window', net:'Connection', load:'Speed', plan:'Looked at plan', lang:'Language', th:'Look' };
+  /* every number the panel holds, as series you can pick in the Graph tab */
+  function gCatalog(d){
+    var C = [], tr = d.traffic || {}, ev = {}, all = [], dk = function(x){ return String(x).slice(0, 10); };
+    (d.daily || []).forEach(function(x){ var k = dk(x.day); all.push(k); (ev[x.event] = ev[x.event] || {})[k] = Number(x.n) || 0; });
+    [d.signups, d.seen, (d.errors || {}).by_day, (d.waitlist || {}).by_day].forEach(function(l){ (l || []).forEach(function(x){ all.push(dk(x.day)); }); });
+    var days = gDays(all);
+    function tser(id, name, grp, map){ C.push({ id:id, name:name, grp:grp, time:true, labels:days, vals:days.map(function(k){ return map[k] || 0; }) }); }
+    function byday(list){ var m = {}; (list || []).forEach(function(x){ m[dk(x.day)] = Number(x.n) || 0; }); return m; }
+    var keys = Object.keys(ev).filter(function(k){ return !/^(hr_|wd_)/.test(k); }).sort(function(a, b){ return (GEV[b] ? 1 : 0) - (GEV[a] ? 1 : 0) || a.localeCompare(b); });
+    keys.forEach(function(k){ var m = /^([a-z]+)_(.+)$/.exec(k), pre = m && GPRE[m[1]]; tser('ev:' + k, GEV[k] || (pre ? pre + ': ' + m[2].replace(/_/g, ' ') : k.replace(/_/g, ' ')), GEV[k] ? 'Visitors, by day' : pre ? 'Visitor kinds and clicks, by day' : 'Other events, by day', ev[k]); });
+    tser('acc', 'New accounts', 'People, by day', byday(d.signups)); tser('seen', 'People last seen', 'People, by day', byday(d.seen));
+    tser('err', 'App errors', 'Health, by day', byday((d.errors || {}).by_day)); if((d.waitlist || {}).by_day) tser('wait', 'Waitlist sign-ups', 'People, by day', byday(d.waitlist.by_day));
+    var hs = d.history || []; if(hs.length){ var hk = {}; hs.forEach(function(h){ Object.keys(h).forEach(function(k){ if(k !== 'day' && typeof h[k] === 'number') hk[k] = 1; }); }); Object.keys(hk).forEach(function(k){ C.push({ id:'hi:' + k, name:k.replace(/_/g, ' '), grp:'Daily history', time:true, labels:hs.map(function(h){ return dk(h.day); }), vals:hs.map(function(h){ return Number(h[k]) || 0; }) }); }); }
+    function cat(id, name, grp, pre, map, lim){ var l = aPref(tr, pre, map, lim || 30); if(l.length) C.push({ id:id, name:name, grp:grp, time:false, labels:l.map(function(x){ return x.k; }), vals:l.map(function(x){ return x.n; }) }); }
+    var hrs = aHours(tr), wk = aWeek(tr);
+    C.push({ id:'c:hr', name:'Visits by hour of day', grp:'When and how', time:false, order:true, labels:hrs.map(function(x){ return x.lbl; }), vals:hrs.map(function(x){ return x.n; }) });
+    C.push({ id:'c:wd', name:'Visits by weekday', grp:'When and how', time:false, order:true, labels:wk.map(function(x){ return x.lbl; }), vals:wk.map(function(x){ return x.n; }) });
+    function fixed(id, name, rows){ var l = rows.map(function(r){ return { k:r[1], n:Number(tr[r[0]]) || 0 }; }); if(l.some(function(x){ return x.n; })) C.push({ id:id, name:name, grp:'Who and how', time:false, order:true, labels:l.map(function(x){ return x.k; }), vals:l.map(function(x){ return x.n; }) }); }
+    fixed('c:dev', 'Device', [['dev_phone', 'Phone'], ['dev_tablet', 'Tablet'], ['dev_desktop', 'Computer']]);
+    fixed('c:os', 'System', [['os_ios', 'iPhone / iPad'], ['os_android', 'Android'], ['os_windows', 'Windows'], ['os_mac', 'Mac'], ['os_other', 'Other']]);
+    fixed('c:ref', 'Where visitors come from', [['ref_direct', 'Typed or bookmarked'], ['ref_search', 'Search'], ['ref_social', 'Social apps'], ['ref_email', 'Email'], ['ref_other', 'Other sites']]);
+    fixed('c:time', 'Time on the site', [['time_lt30s', 'Under 30 s'], ['time_30s_3m', '30 s to 3 min'], ['time_gt3m', 'Over 3 min']]);
+    fixed('c:pv', 'Pages seen per visit', [['pv_1', 'One'], ['pv_2_3', '2 to 3'], ['pv_4p', '4 or more']]);
+    fixed('c:lang', 'Language', [['lang_en', 'English'], ['lang_vi', 'Vietnamese'], ['lang_other', 'Other']]);
+    fixed('c:vp', 'Window width', [['vp_xs', 'Under 400'], ['vp_s', '400-600'], ['vp_m', '600-900'], ['vp_l', '900-1280'], ['vp_xl', 'Over 1280']]);
+    fixed('c:net', 'Connection', [['net_4g', '4g or better'], ['net_3g', '3g'], ['net_2g', '2g'], ['net_slow2g', 'Very slow']]);
+    fixed('c:load', 'Page speed', [['load_fast', 'Under 1 s'], ['load_ok', '1 to 3 s'], ['load_slow', 'Over 3 s']]);
+    fixed('c:plan', 'Plans looked at', [['plan_monthly', 'Monthly'], ['plan_yearly', 'Yearly'], ['plan_lifetime', 'Lifetime']]);
+    cat('c:pg', 'Pages people reach', 'What people do', 'pg_', { dash:'Dashboard', lb:'A logbook page', library:'Library', create:'Create your own', account:'Account', steady:'Steady' });
+    cat('c:act', 'What people press', 'What people do', 'act_', ACTN, 30); cat('c:open', 'Logbooks opened', 'What people do', 'open_', null, 30);
+    var j = d.journey || {};
+    if((j.stages || []).length) C.push({ id:'j:st', name:'Steps to the home screen', grp:'Journey', time:false, order:true, labels:j.stages.map(function(s){ return LKSL[s.k] || s.k; }), vals:j.stages.map(function(s){ return Number(s.n) || 0; }) });
+    if((j.exits || []).length) C.push({ id:'j:ex', name:'Last step before leaving', grp:'Journey', time:false, labels:j.exits.map(function(x){ return jStep(x.step); }), vals:j.exits.map(function(x){ return Number(x.n) || 0; }) });
+    [['by_dev', 'device'], ['by_os', 'system'], ['by_src', 'link tag']].forEach(function(p){ var l = j[p[0]] || []; if(l.length) [['arrived', 'Arrived'], ['picked', 'Chose a logbook'], ['account', 'Made an account'], ['installed', 'Installed']].forEach(function(c){ C.push({ id:'j:' + p[0] + ':' + c[0], name:c[1] + ', by ' + p[1], grp:'Journey, split up', time:false, labels:l.map(function(x){ return x.k; }), vals:l.map(function(x){ return Number(x[c[0]]) || 0; }) }); }); });
+    var cs = d.cohorts || []; if(cs.length) [['joined', 'Joined'], ['confirmed', 'Confirmed'], ['returned', 'Came back'], ['synced', 'Synced'], ['steady', 'Steady']].forEach(function(k){ C.push({ id:'co:' + k[0], name:k[1] + ', by week', grp:'Weekly cohorts', time:true, labels:cs.map(function(c){ return dk(c.wk); }), vals:cs.map(function(c){ return Number(c[k[0]]) || 0; }) }); });
+    if((d.domains || []).length) C.push({ id:'c:dom', name:'Email providers', grp:'People', time:false, labels:d.domains.map(function(x){ return x.domain || '(none)'; }), vals:d.domains.map(function(x){ return Number(x.n) || 0; }) });
+    return C;
+  }
+  function gStore(v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem('cr-adm-charts') || '[]'); localStorage.setItem('cr-adm-charts', JSON.stringify(v.slice(0, 12))); }catch(e){} return []; }
+  function gKind(c, time){ return time ? ['line', 'area', 'bar'] : (c && c.order ? ['bar', 'hbar', 'donut', 'line'] : ['hbar', 'bar', 'donut', 'line']); }
+  var GTN = { line:'Line', area:'Area', bar:'Columns', hbar:'Bars', donut:'Donut' };
+  function gBuild(d, ids, o){
+    var cat = gCatalog(d), picked = ids.map(function(id){ return cat.filter(function(c){ return c.id === id; })[0]; }).filter(Boolean);
+    if(!picked.length) return null;
+    var first = picked[0], time = first.time, labels, series;
+    if(time){
+      var u = []; picked.forEach(function(p){ if(p.time) u = u.concat(p.labels); }); labels = gDays(u); if(!labels.length) labels = Array.from(new Set(u.map(String))).sort();
+      var rn = Number(o.rng); if(rn > 0) labels = labels.slice(-rn);
+      series = picked.filter(function(p){ return p.time; }).map(function(p){ var m = {}; p.labels.forEach(function(l, i){ m[String(l).slice(0, 10)] = p.vals[i]; }); return { name:p.name, vals:labels.map(function(l){ return m[String(l).slice(0, 10)] || 0; }) }; });
+    } else {
+      var idx = first.labels.map(function(_, i){ return i; }); if(!first.order) idx.sort(function(a, b){ return first.vals[b] - first.vals[a]; });
+      var top = Number(o.top) || 12; idx = idx.slice(0, top); labels = idx.map(function(i){ return first.labels[i]; });
+      series = picked.filter(function(p){ return !p.time && p.labels.length === first.labels.length; }).slice(0, 4).map(function(p){ return { name:p.name, vals:idx.map(function(i){ return p.vals[i]; }) }; });
+    }
+    var ok = gKind(first, time), type = ok.indexOf(o.type) >= 0 ? o.type : ok[0];
+    return { title:picked.map(function(p){ return p.name; }).join(' and '), labels:labels, series:series, time:time, type:type, pct:!!o.pct && series.length === 1, kinds:ok, first:first };
+  }
+  function gTypes(cur, kinds){ return '<div class="adrng" role="group" aria-label="Chart type">' + kinds.map(function(t){ return '<button type="button" data-act="agtype" data-v="' + t + '" aria-pressed="' + (cur === t) + '">' + GTN[t] + '</button>'; }).join('') + '</div>'; }
+  function gCsvText(g){ var rows = [['label'].concat(g.series.map(function(s){ return s.name; }))]; g.labels.forEach(function(l, i){ rows.push([l].concat(g.series.map(function(s){ return s.vals[i]; }))); }); return rows.map(function(r){ return r.map(function(c){ c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n'); }
+  function gSave(name, blob){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function gPng(title){
+    var sv = document.querySelector('#adgm .adgsvg') || document.querySelector('#adgb .adgsvg'); if(!sv) return;
+    var cs = getComputedStyle(document.documentElement), pick = function(k, f){ return cs.getPropertyValue('--' + k).trim() || f; };
+    var x = new XMLSerializer().serializeToString(sv).replace(/var\(--([a-z]+)\)/g, function(m, k){ return pick(k, '#444'); });
+    if(x.indexOf('xmlns=') < 0) x = x.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    var vb = sv.viewBox.baseVal, im = new Image(), sc = 2, top = 44;
+    var items = [].map.call((sv.parentElement || document).querySelectorAll('.adgleg span'), function(sp){ var u = sp.querySelector('u'); return { t:sp.textContent.trim(), c:((u && u.style.background) || '#444').replace(/var\(--([a-z]+)\)/g, function(m, k){ return pick(k, '#444'); }) }; });
+    im.onload = function(){
+      var m = document.createElement('canvas').getContext('2d'); m.font = 12 * sc + 'px system-ui,sans-serif';
+      var pos = [], lx = 12, ly = 0; items.forEach(function(it){ var w = m.measureText(it.t).width / sc + 24; if(lx + w > vb.width - 8 && lx > 12){ lx = 12; ly += 20; } pos.push({ x:lx, y:ly }); lx += w + 8; });
+      var legH = items.length ? ly + 28 : 0;
+      var c = document.createElement('canvas'); c.width = vb.width * sc; c.height = (vb.height + top + 8 + legH) * sc; var g = c.getContext('2d');
+      g.fillStyle = pick('panel', '#fff'); g.fillRect(0, 0, c.width, c.height); g.fillStyle = pick('ink', '#111'); g.font = '700 ' + 16 * sc + 'px system-ui,sans-serif'; g.fillText(String(title || 'Chart').slice(0, 70), 12 * sc, 26 * sc);
+      g.fillStyle = pick('mute', '#777'); g.font = 12 * sc + 'px system-ui,sans-serif'; g.fillText('Clean Routine Co. ' + new Date().toISOString().slice(0, 10), 12 * sc, 42 * sc);
+      g.drawImage(im, 0, top * sc, vb.width * sc, vb.height * sc);
+      g.font = 12 * sc + 'px system-ui,sans-serif'; items.forEach(function(it, i){ var y = top + vb.height + 14 + pos[i].y; g.fillStyle = it.c; g.fillRect(pos[i].x * sc, (y - 9) * sc, 10 * sc, 10 * sc); g.fillStyle = pick('soft', '#555'); g.fillText(it.t, (pos[i].x + 15) * sc, y * sc); });
+      c.toBlob(function(b){ if(b) gSave('chart-' + new Date().toISOString().slice(0, 10) + '.png', b); });
+    };
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x);
+  }
+  /* the pop-up for "Graph" on a card */
+  function gModalSpec(){
+    var g = adm.g; if(!g) return null;
+    var ds = g.sets[g.i] || g.sets[0], ser = ds.series.map(function(s, i){ return { name:s.name, vals:s.vals, on:g.on ? g.on[i] !== false : s.on !== false }; }), kinds = gKind(ds, ds.time);
+    return { ds:ds, kinds:kinds, spec:{ title:g.title + (g.sets.length > 1 ? ' - ' + ds.name : ''), labels:ds.labels, series:ser, type:kinds.indexOf(g.type) >= 0 ? g.type : kinds[0], pct:!!g.pct && ds.series.length === 1 } };
+  }
+  function gModal(){
+    var m = gModalSpec(); if(!m) return ''; var g = adm.g, ds = m.ds, spec = m.spec;
+    var pills = g.sets.length > 1 ? '<div class="adrng" role="group" aria-label="Which table">' + g.sets.map(function(s, i){ return '<button type="button" data-act="agset" data-v="' + i + '" aria-pressed="' + (i === g.i) + '">' + esc(s.name || 'Chart') + '</button>'; }).join('') + '</div>' : '';
+    var chips = ds.series.length > 1 ? '<div class="adrng" role="group" aria-label="Which columns"><span class="hint">Show</span>' + ds.series.map(function(s, i){ return '<button type="button" data-act="agser" data-v="' + i + '" aria-pressed="' + (spec.series[i].on !== false) + '">' + esc(s.name) + '</button>'; }).join('') + '</div>' : '';
+    var pct = ds.series.length === 1 ? '<div class="adrng"><button type="button" data-act="agpct" aria-pressed="' + !!g.pct + '">Show as % of total</button></div>' : '';
+    return '<div class="adgov" id="adgm" role="dialog" aria-modal="true" aria-label="Chart"><div class="adgpn" tabindex="-1"><div class="adgh2"><h3>' + esc(spec.title) + '</h3><button type="button" class="btn ghost sm" data-act="agclose">Close</button></div>' + pills + gTypes(spec.type, m.kinds) + chips + pct
+      + '<div class="adgcv">' + gChart(spec) + '</div><div class="adgact"><button type="button" class="btn sm" data-act="agpng">Save picture</button><button type="button" class="btn ghost sm" data-act="agcsv">Download numbers</button></div></div></div>';
+  }
+  /* the Graph tab */
+  function admGraph(d){
+    var cat = gCatalog(d);
+    if(!cat.length) return '<div class="box adbox"><p class="hint">Nothing to graph yet. Numbers appear here as people visit.</p></div>';
+    var gb = adm.gb; if(!gb || !gb.ids.length) gb = adm.gb = { ids:[(cat.filter(function(c){ return c.id === 'ev:visit'; })[0] || cat[0]).id], rng:30, top:12, type:null, pct:false };
+    var built = gBuild(d, gb.ids, gb); if(!built){ gb.ids = [cat[0].id]; built = gBuild(d, gb.ids, gb); }
+    var time = built.time, grp = {}, order = [];
+    cat.forEach(function(c){ if(!grp[c.grp]){ grp[c.grp] = []; order.push(c.grp); } grp[c.grp].push(c); });
+    var pick = order.map(function(gn){ return '<details' + (grp[gn].some(function(c){ return gb.ids.indexOf(c.id) >= 0; }) ? ' open' : '') + '><summary>' + esc(gn) + ' <i>' + grp[gn].length + '</i></summary><div class="adrng">' + grp[gn].map(function(c){ return '<button type="button" data-act="agpick" data-v="' + esc(c.id) + '" aria-pressed="' + (gb.ids.indexOf(c.id) >= 0) + '">' + esc(c.name) + '</button>'; }).join('') + '</div></details>'; }).join('');
+    var ctr = time ? '<div class="adrng" role="group" aria-label="Range"><span class="hint">Last</span>' + [[7, '7 days'], [14, '14 days'], [30, '30 days'], [90, '90 days'], [0, 'All']].map(function(r){ return '<button type="button" data-act="agrange" data-v="' + r[0] + '" aria-pressed="' + (Number(gb.rng) === r[0]) + '">' + r[1] + '</button>'; }).join('') + '</div>'
+      : '<div class="adrng" role="group" aria-label="How many"><span class="hint">Show</span>' + [[6, 'Top 6'], [12, 'Top 12'], [40, 'All']].map(function(r){ return '<button type="button" data-act="agtop" data-v="' + r[0] + '" aria-pressed="' + (Number(gb.top) === r[0]) + '">' + r[1] + '</button>'; }).join('') + (built.series.length === 1 ? '<button type="button" data-act="agpct" aria-pressed="' + !!gb.pct + '">% of total</button>' : '') + '</div>';
+    var saved = gStore(), savedHtml = '';
+    if(saved.length) savedHtml = '<h2 class="adgh">Your saved charts</h2><div class="adcols">' + saved.map(function(s, i){ var b = gBuild(d, s.ids || [], s); return b ? '<section class="box adbox adc adnog"><div class="adgh2"><h3>' + esc(b.title) + '</h3><button type="button" class="btn ghost sm" data-act="agdel" data-v="' + i + '" aria-label="Remove saved chart ' + esc(b.title) + '">Remove</button></div>' + gChart(b) + '</section>' : ''; }).join('') + '</div>';
+    var builder = '<section class="box adbox adc adnog adgbld" id="adgb"><h3>Graph anything</h3><p class="hint">Pick a number below. Pick two of the same kind to put them on one chart (for example Visits and Sign-ups, or Arrived and Installed by device). Every other tab has a Graph button on each card too.</p>'
+      + pick + '<p class="hint adgsel">Showing: <b>' + esc(built.title) + '</b> <button type="button" class="btn ghost sm" data-act="agclear">Reset</button></p>' + gTypes(built.type, built.kinds) + ctr
+      + '<div class="adgcv">' + gChart(built) + '</div><div class="adgact"><button type="button" class="btn sm" data-act="agsave">Save this chart</button><button type="button" class="btn ghost sm" data-act="agpng">Save picture</button><button type="button" class="btn ghost sm" data-act="agcsv">Download numbers</button></div></section>';
+    return builder + savedHtml;
+  }
+  /* where people leave */
+  var LKSL = { arrived:'Arrived on the site', clicked:'Pressed something', picked:'Chose a logbook', signup_form:'Opened sign-up or sign-in', account:'Has an account', install_step:'Reached an install step', installed:'Added to home screen' };
+  var LKTIP = { clicked:'They looked at the first screen and left without pressing anything. The first screen (headline, demo phone, Get a logbook button) is not giving them a reason to start.', picked:'They pressed around but never chose a logbook. Make the choice clearer: fewer options, or one obvious "start here".', signup_form:'They chose a logbook and then stopped before sign-up. The step after choosing needs one clear next button.', account:'They opened sign-up and did not finish. Look at the form: email, password rules, the confirm-your-email step.', install_step:'They have an account but never started installing. Offer "Add to home screen" right after sign-up, not later.', installed:'They started installing and did not finish. The install steps are too long or unclear, most of all on iPhone.' };
+  function gLeak(d){
+    var j = d.journey || {}, tr = d.traffic || {}, st = j.stages || [], n = function(v){ return Number(v) || 0; }, pc = function(a, b){ return b ? Math.round(a / b * 100) : 0; };
+    var stages = st.map(function(s, i){ var prev = i ? n(st[i - 1].n) : n(s.n), now = n(s.n), lost = i ? Math.max(0, prev - now) : 0; return { k:s.k, name:LKSL[s.k] || s.k, n:now, prev:prev, lost:lost, rate:i ? pc(lost, prev) : 0 }; });
+    var cand = stages.filter(function(s, i){ return i > 0 && s.prev >= 5 && s.lost > 0; }), worst = cand.slice().sort(function(a, b){ return b.lost - a.lost || b.rate - a.rate; })[0] || null, rate = cand.slice().sort(function(a, b){ return b.rate - a.rate || b.lost - a.lost; })[0] || null;
+    if(rate === worst) rate = null;
+    var pvT = n(tr.pv_1) + n(tr.pv_2_3) + n(tr.pv_4p), tT = n(tr.time_lt30s) + n(tr.time_30s_3m) + n(tr.time_gt3m);
+    var dly = {}; (d.daily || []).forEach(function(x){ var k = String(x.day).slice(0, 10); (dly[k] = dly[k] || {})[x.event] = n(x.n); });
+    var dayList = Object.keys(dly).sort(), sum7 = function(ev, from, to){ return dayList.slice(from, to).reduce(function(a, k){ return a + (dly[k][ev] || 0); }, 0); }, L7 = dayList.length;
+    return { j:j, tr:tr, stages:stages, worst:worst, rate:rate, arrived:stages[0] ? stages[0].n : 0, installed:stages[6] ? stages[6].n : 0, vis:n(tr.visit), one:n(tr.pv_1), pvT:pvT, lt30:n(tr.time_lt30s), tT:tT, open:n(tr.signup_open), su:n(tr.signup), dly:dly, dayList:dayList,
+      v7:sum7('visit', Math.max(0, L7 - 7), L7), vp7:sum7('visit', Math.max(0, L7 - 14), Math.max(0, L7 - 7)), s7:sum7('signup', Math.max(0, L7 - 7), L7), sp7:sum7('signup', Math.max(0, L7 - 14), Math.max(0, L7 - 7)), pc:pc };
+  }
+  function admLeaks(d){
+    var q = gLeak(d), j = q.j, tr = q.tr, pc = q.pc, n = function(v){ return Number(v) || 0; };
+    var tiles = '<div class="adg">' + aTile(aN(q.arrived || q.vis), 'Arrived', 'journey, last ' + (j.days || 30) + ' days') + aTile(q.pvT ? pc(q.one, q.pvT) + '%' : '-', 'Left after one page', aN(q.one) + ' of ' + aN(q.pvT) + ' visits')
+      + aTile(q.tT ? pc(q.lt30, q.tT) + '%' : '-', 'Gone in under 30 seconds', aN(q.lt30) + ' of ' + aN(q.tT)) + aTile(q.vis ? pc(q.open, q.vis) + '%' : '-', 'Opened the sign-up form', aN(q.open) + ' of ' + aN(q.vis) + ' visits') + aTile(q.vis ? pc(q.su, q.vis) + '%' : '-', 'Signed up', aN(q.su) + ' of ' + aN(q.vis) + ' visits')
+      + aTile(aN(q.v7), 'Visits, last 7 days', esc(aDelta(q.v7, q.vp7))) + aTile(aN(q.s7), 'Sign-ups, last 7 days', esc(aDelta(q.s7, q.sp7))) + '</div>';
+    var verdict;
+    if(q.worst) verdict = '<div class="adverdict"><b>Biggest leak:</b> ' + aN(q.worst.lost) + ' of ' + aN(q.worst.prev) + ' people (' + q.worst.rate + '%) left between "' + esc(LKSL[q.stages[q.stages.indexOf(q.worst) - 1].k] || '') + '" and "' + esc(q.worst.name) + '".<span>' + esc(LKTIP[q.worst.k] || '') + '</span>'
+      + (q.rate ? '<span><b>Worst rate:</b> ' + q.rate.rate + '% of the people who got to "' + esc(LKSL[q.stages[q.stages.indexOf(q.rate) - 1].k] || '') + '" (' + aN(q.rate.lost) + ' of ' + aN(q.rate.prev) + ') did not go on to "' + esc(q.rate.name) + '". ' + esc(LKTIP[q.rate.k] || '') + '</span>' : '') + '</div>';
+    else verdict = '<div class="adverdict">Not enough visits yet to name the biggest leak. It needs at least 5 people at one step.</div>';
+    var fn = q.stages.length ? q.stages.map(function(s, i){ var w = q.arrived ? Math.max(Math.round(s.n / q.arrived * 100), s.n ? 2 : 0) : 0; return '<div class="adfn"><span>' + esc(s.name) + '</span><div><u style="width:' + w + '%"></u></div><b>' + aN(s.n) + '</b></div>' + (i ? '<p class="hint adloss">' + (s.lost ? '<b>' + aN(s.lost) + ' left here</b> (' + s.rate + '% of the step before)' : 'nobody lost here') + '</p>' : ''); }).join('') : '<p class="hint">No journey data yet.</p>';
+    var exits = j.exits || [], exT = exits.reduce(function(a, x){ return a + n(x.n); }, 0), reach = {}; (j.drivers || []).forEach(function(x){ reach[x.step] = n(x.visits); });
+    var exRows = exits.length ? '<div class="adscr"><table class="adtbl"><tr><th>The last thing they did</th><th>People who stopped</th><th>Share of leavers</th><th>Of all who reached it</th></tr>' + exits.map(function(x){ return '<tr><td>' + esc(jStep(x.step)) + '</td><td>' + aN(x.n) + '</td><td>' + pc(n(x.n), exT) + '%</td><td>' + (reach[x.step] ? pc(n(x.n), reach[x.step]) + '%' : '-') + '</td></tr>'; }).join('') + '</table></div><p class="hint">Visits that never reached the home screen, by the last step they took. A high last column means that screen loses people.</p>' : '<p class="hint">No exits recorded yet.</p>';
+    var fsite = [['Came to the site', q.vis], ['Opened the sign-up form', q.open], ['Signed up', q.su]], mxv = Math.max(q.vis, 1);
+    var site = fsite.map(function(s, i){ var prev = i ? fsite[i - 1][1] : s[1], lost = i ? Math.max(0, prev - s[1]) : 0; return '<div class="adfn"><span>' + esc(s[0]) + '</span><div><u style="width:' + Math.max(Math.round(s[1] / mxv * 100), s[1] ? 2 : 0) + '%"></u></div><b>' + aN(s[1]) + '</b></div>' + (i ? '<p class="hint adloss">' + (lost ? '<b>' + aN(lost) + ' left here</b> (' + pc(lost, prev) + '%)' : 'nobody lost here') + '</p>' : ''); }).join('') + '<p class="hint">Last 30 days, anonymous counts.</p>';
+    var busy = q.dayList.map(function(k){ return { k:k, v:q.dly[k].visit || 0, o:q.dly[k].signup_open || 0, s:q.dly[k].signup || 0, i:q.dly[k].installed || 0 }; }).sort(function(a, b){ return b.v - a.v; }).slice(0, 6);
+    var days = busy.length && busy[0].v ? '<div class="adscr"><table class="adtbl"><tr><th>Day</th><th>Visits</th><th>Opened sign-up</th><th>Signed up</th><th>Installed</th></tr>' + busy.map(function(r){ return '<tr><td>' + esc(gShort(r.k)) + '</td><td>' + aN(r.v) + '</td><td>' + aN(r.o) + '</td><td>' + aN(r.s) + '</td><td>' + aN(r.i) + '</td></tr>'; }).join('') + '</table></div><p class="hint">Your busiest days. A busy day with no sign-ups means the people who came were not the right people, or the page lost them fast. Check "Came from" below for that day.</p>' : '<p class="hint">No visits recorded yet.</p>';
+    function chan(list, nm){
+      if(!list || !list.length) return '<p class="hint">Nothing yet.</p>';
+      var rows = list.map(function(x){ var a = n(x.arrived); return { k:x.k, a:a, pk:pc(n(x.picked), a), ac:pc(n(x.account), a), ins:pc(n(x.installed), a) }; }), weak = rows.filter(function(r){ return r.a >= 5; }).sort(function(p, q2){ return p.ins - q2.ins || q2.a - p.a; })[0];
+      return '<div class="adscr"><table class="adtbl"><tr><th>' + nm + '</th><th>Arrived</th><th>Chose a logbook</th><th>Made an account</th><th>Installed</th></tr>' + rows.map(function(r){ return '<tr><td>' + esc(r.k) + (weak && weak.k === r.k ? ' <em class="w">weakest</em>' : '') + '</td><td>' + aN(r.a) + '</td><td>' + r.pk + '%</td><td>' + r.ac + '%</td><td>' + r.ins + '%</td></tr>'; }).join('') + '</table></div>';
+    }
+    var sizes = '<h4 class="adh4">How long they stayed</h4>' + aSplit(tr, [['time_lt30s', 'Under 30 seconds'], ['time_30s_3m', '30 seconds to 3 minutes'], ['time_gt3m', 'Over 3 minutes']]) + '<h4 class="adh4">How many pages they saw</h4>' + aSplit(tr, [['pv_1', 'One page only'], ['pv_2_3', '2 to 3 pages'], ['pv_4p', '4 or more']]) + '<h4 class="adh4">Where they came from</h4>' + aSplit(tr, [['ref_direct', 'Typed or bookmarked'], ['ref_search', 'Search engines'], ['ref_social', 'Social apps'], ['ref_email', 'Email'], ['ref_other', 'Other websites']]);
+    var hv = 0; try{ hv = Number(localStorage.getItem('cr-adm-host')) || 0; }catch(e){}
+    var cover = hv ? '<p class="adverdict">This panel counted <b>' + aN(q.vis) + '</b> of <b>' + aN(hv) + '</b> visits (<b>' + pc(q.vis, hv) + '%</b>). The rest are people it cannot see.</p>' : '';
+    var blind = '<p class="hint">These counters stay silent for: browsers with Do Not Track or Global Privacy Control turned on, any web address that is not cleanroutineco.app (previews, test links), people who block requests to our database, bots (your web host counts them, this panel does not), and visits that close before the first request. Social-app browsers often do several of these. If your host reports far more arrivals than "Visits" here, that gap is why.</p>';
+    var gap = '<div class="adf"><label class="hint" for="adhost" style="flex:1 1 100%">Visitors your web host reports for the last 30 days</label><input id="adhost" type="number" inputmode="numeric" min="0" placeholder="e.g. 4200" style="flex:1 1 160px;min-width:140px" value="' + (hv || '') + '"></div>';
+    return tiles + verdict + '<div class="adcols">' + aCard('From arriving to the home screen', 'Each bar is how many got that far. Under it, how many left.', fn, true)
+      + aCard('Where they stopped', 'The last step of visits that never installed.', exRows, true) + aCard('Sign-up funnel', '', site) + aCard('Your busiest days', 'Visits against sign-ups, day by day.', days)
+      + aCard('Leaks by device', 'Share of arrivals that got to each step.', chan(j.by_dev, 'Device')) + aCard('Leaks by system', '', chan(j.by_os, 'System')) + aCard('Leaks by link tag', 'Links tagged like cleanroutineco.app/?src=tiktok.', chan(j.by_src, 'Link tag'), true)
+      + aCard('Time, pages and source', 'Counted when the person leaves.', sizes) + aCard('What this panel cannot see', 'Compare with your web host\'s own number.', gap + cover + blind) + '<section class="box adbox adc adnog"><h3>Copy a summary</h3><p class="hint">A short plain-text note of today\'s numbers and the biggest leak, ready to paste.</p><button class="btn sm" type="button" data-act="adigest">Copy summary</button></section></div>';
+  }
+  function admDigest(d){
+    var q = gLeak(d), u = d.users || {}, er = d.errors || {}, L = [], day = new Date().toISOString().slice(0, 10);
+    L.push('Clean Routine Co. - ' + day);
+    L.push('Visits last 7 days: ' + q.v7 + ' (before that: ' + q.vp7 + '). Sign-ups last 7 days: ' + q.s7 + ' (before that: ' + q.sp7 + ').');
+    if(q.pvT) L.push('Of ' + q.pvT + ' visits, ' + q.pc(q.one, q.pvT) + '% left after one page' + (q.tT ? ' and ' + q.pc(q.lt30, q.tT) + '% were gone within 30 seconds' : '') + '.');
+    L.push('Opened the sign-up form: ' + q.open + '. Signed up: ' + q.su + '. Added to home screen: ' + q.installed + ' of ' + q.arrived + ' arrivals.');
+    L.push(q.worst ? 'Biggest leak: ' + q.worst.lost + ' of ' + q.worst.prev + ' (' + q.worst.rate + '%) left before "' + q.worst.name + '".' + (q.rate ? ' Worst rate: ' + q.rate.rate + '% before "' + q.rate.name + '".' : '') : 'Biggest leak: not enough visits yet to say.');
+    L.push('People: ' + (u.total || 0) + ' total, ' + (u.new7 || 0) + ' joined this week, ' + (u.wau || 0) + ' active in 7 days. App errors this week: ' + (er.d7 || 0) + '.');
+    return L.join('\n');
+  }
+  function admCopy(text){
+    function fb(){ var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); var ok = false; try{ ok = document.execCommand('copy'); }catch(e){} t.remove(); toast(ok ? 'Copied' : 'Could not copy. Select and copy by hand.'); }
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ toast('Copied'); }, fb); return; } }catch(e){}
+    fb();
+  }
+  function admGraphClick(a, b){
+    var v = b.dataset.v, inModal = !!b.closest('#adgm'), gb = adm.gb;
+    if(a === 'agopen'){
+      var card = b.closest('.adc'), sets = card ? gScrape(card) : []; if(!sets.length){ toast('Nothing to draw in this card'); return; }
+      var h = card.querySelector('h3'); adm.g = { title:h ? h.textContent.trim() : 'Chart', sets:sets, i:0, type:null, pct:false, on:null }; render(); return;
+    }
+    if(a === 'agclose'){ adm.g = null; render(); return; }
+    if(a === 'agset' && adm.g){ adm.g.i = Number(v) || 0; adm.g.type = null; adm.g.pct = false; adm.g.on = null; render(); return; }
+    if(a === 'agser' && adm.g){ var ds = adm.g.sets[adm.g.i]; if(!adm.g.on) adm.g.on = ds.series.map(function(s){ return s.on !== false; }); adm.g.on[Number(v)] = !adm.g.on[Number(v)]; render(); return; }
+    if(a === 'agtype'){ if(inModal && adm.g) adm.g.type = v; else if(gb) gb.type = v; render(); return; }
+    if(a === 'agpct'){ if(inModal && adm.g) adm.g.pct = !adm.g.pct; else if(gb) gb.pct = !gb.pct; render(); return; }
+    if(a === 'agpng'){ var mm = inModal ? gModalSpec() : null; gPng(mm ? mm.spec.title : (gb && gBuild(adm.d.overview || {}, gb.ids, gb) || {}).title); return; }
+    if(a === 'agcsv'){ var sp = inModal ? (gModalSpec() || {}).spec : gBuild(adm.d.overview || {}, (gb || {}).ids || [], gb || {}); if(!sp) return; gSave('chart-' + new Date().toISOString().slice(0, 10) + '.csv', new Blob([gCsvText({ labels:sp.labels, series:sp.series.filter(function(s){ return s.on !== false; }) })], { type:'text/csv' })); return; }
+    if(a === 'adigest'){ admCopy(admDigest(adm.d.overview || {})); return; }
+    if(!gb) gb = adm.gb = { ids:[], rng:30, top:12, type:null, pct:false };
+    if(a === 'agrange'){ gb.rng = Number(v); render(); return; }
+    if(a === 'agtop'){ gb.top = Number(v); render(); return; }
+    if(a === 'agclear'){ adm.gb = null; render(); return; }
+    if(a === 'agpick'){
+      var cat = gCatalog(adm.d.overview || {}), c = cat.filter(function(x){ return x.id === v; })[0]; if(!c) return;
+      var cur = gb.ids.map(function(id){ return cat.filter(function(x){ return x.id === id; })[0]; }).filter(Boolean), at = gb.ids.indexOf(v);
+      if(at >= 0){ if(gb.ids.length > 1) gb.ids.splice(at, 1); }
+      else if(cur.length && cur[0].time === c.time && (c.time || cur[0].labels.join('|') === c.labels.join('|')) && gb.ids.length < 4) gb.ids.push(v);
+      else { if(!cur.length || cur[0].time !== c.time) gb.type = null; gb.ids = [v]; gb.pct = false; }
+      render(); return;
+    }
+    if(a === 'agsave'){ var bt = gBuild(adm.d.overview || {}, gb.ids, gb); if(!bt) return; var sv = gStore(); sv.unshift({ ids:gb.ids.slice(), rng:gb.rng, top:gb.top, type:bt.type, pct:bt.pct }); gStore(sv); toast('Chart saved below'); render(); return; }
+    if(a === 'agdel'){ var s2 = gStore(); s2.splice(Number(v), 1); gStore(s2); render(); return; }
+  }
+  /* after every draw: put a Graph button on each card that has numbers, and manage the pop-up */
+  function admDecor(){
+    var on = !!(adm.g && sess && route().v === 'admin' && adm.tab === 'overview');
+    document.documentElement.classList.toggle('adgopen', on);
+    if(!(sess && route().v === 'admin')) return;
+    [].forEach.call(document.querySelectorAll('#root .adc:not(.adnog)'), function(c){
+      if(c.querySelector('.adgbtn')) return; var h = c.querySelector('h3'); if(!h || !gScrape(c).length) return;
+      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'adgbtn'; bt.setAttribute('data-act', 'agopen'); bt.setAttribute('aria-label', 'Graph: ' + h.textContent.trim());
+      bt.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 13V3M2 13h12M5 10l3-3 2 2 4-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Graph';
+      c.classList.add('hasg'); c.insertBefore(bt, c.firstChild);
+    });
+    var p = document.querySelector('#adgm .adgpn'); if(p && !p.contains(document.activeElement)) try{ p.focus({ preventScroll:true }); }catch(e){}
+    var ago = document.querySelector('.adago'); if(ago && adm.at) ago.textContent = 'Updated ' + jAgo(adm.at);
+  }
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && adm.g){ adm.g = null; render(); } });
+  document.addEventListener('click', function(e){ if(e.target && e.target.id === 'adgm'){ adm.g = null; render(); } });
+  setInterval(function(){ var ago = document.querySelector('.adago'); if(ago && adm.at) ago.textContent = 'Updated ' + jAgo(adm.at); }, 30000);
   function admOverview(d){
     if(!d) return '<p class="hint">Loading...</p>';
-    var u = d.users || {}, rv = d.revenue, pl = d.plans || {}, steady = Object.keys(pl).reduce(function(n, k){ return n + pl[k]; }, 0), tr = d.traffic || {}, bl = d.billing || {}, sy = d.sync || {}, sh = d.sharing || {}, er = d.errors || {}, wl = d.waitlist || {}, rt = d.retention || {}, rg = adm.rng === 90 ? 90 : 30;
+    var u = d.users || {}, rv = d.revenue, pl = d.plans || {}, steady = Object.keys(pl).reduce(function(n, k){ return n + pl[k]; }, 0), tr = d.traffic || {}, bl = d.billing || {}, sy = d.sync || {}, sh = d.sharing || {}, er = d.errors || {}, wl = d.waitlist || {}, rt = d.retention || {}, rg = adm.rng === 90 ? 90 : adm.rng === 7 ? 7 : 30;
     var signAll = d.signups || [], days = signAll.slice(-rg), vis = {}, sg = {}; (d.daily || []).forEach(function(x){ if(x.event === 'visit') vis[x.day] = Number(x.n); if(x.event === 'signup') sg[x.day] = Number(x.n); });
     var visList = days.map(function(x){ return { day:x.day, n:vis[x.day] || 0 }; }), sgList = days.map(function(x){ return { day:x.day, n:sg[x.day] || 0 }; });
     var rev = rv && !rv.error;
@@ -2975,13 +3302,15 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     P.shape = aCard('How a visit goes', 'Counted when the person leaves.', '<h4 class="adh4">Time on the site</h4>' + aSplit(tr, [['time_lt30s', 'Under 30 seconds'], ['time_30s_3m', '30 seconds to 3 minutes'], ['time_gt3m', 'Over 3 minutes']]) + '<h4 class="adh4">Pages seen</h4>' + aSplit(tr, [['pv_1', 'One page only'], ['pv_2_3', '2 to 3 pages'], ['pv_4p', '4 or more']]) + '<h4 class="adh4">Sign-in attempts</h4>' + aSplit(tr, [['login_ok', 'Signed in'], ['auth_fail', 'Failed or refused']]));
     P.tech = aCard('Screens and connection', 'Last 30 days.', '<h4 class="adh4">Window width</h4>' + aSplit(tr, [['vp_xs', 'Under 400 px'], ['vp_s', '400 to 600 px'], ['vp_m', '600 to 900 px'], ['vp_l', '900 to 1280 px'], ['vp_xl', 'Over 1280 px']]) + '<h4 class="adh4">Connection</h4>' + aSplit(tr, [['net_4g', 'Fast (4g or better)'], ['net_3g', '3g'], ['net_2g', '2g'], ['net_slow2g', 'Very slow']]) + '<h4 class="adh4">Look</h4>' + aSplit(tr, [['th_light', 'Light mode'], ['th_dark', 'Dark mode']]));
     P.plan = aCard('Plans people look at', 'Which plan was picked on the Steady page.', aSplit(tr, [['plan_monthly', 'Monthly'], ['plan_yearly', 'Yearly'], ['plan_lifetime', 'Lifetime']]));
-    var rg30 = '<div class="adrng" role="group" aria-label="Date range"><span class="hint">Charts show the last</span><button type="button" data-act="arng" data-d="30" aria-pressed="' + (rg === 30) + '">30 days</button><button type="button" data-act="arng" data-d="90" aria-pressed="' + (rg === 90) + '">90 days</button></div>';
-    var sec = ['journey', 'growth', 'money', 'usage', 'aud', 'ins', 'health'].indexOf(adm.sec) >= 0 ? adm.sec : 'journey', pend = (d.pending || []).length;
+    var rg30 = '<div class="adrng" role="group" aria-label="Date range"><span class="hint">Charts show the last</span><button type="button" data-act="arng" data-d="7" aria-pressed="' + (rg === 7) + '">7 days</button><button type="button" data-act="arng" data-d="30" aria-pressed="' + (rg === 30) + '">30 days</button><button type="button" data-act="arng" data-d="90" aria-pressed="' + (rg === 90) + '">90 days</button></div>';
+    var sec = ['leaks', 'graph', 'journey', 'growth', 'money', 'usage', 'aud', 'ins', 'health'].indexOf(adm.sec) >= 0 ? adm.sec : 'leaks', pend = (d.pending || []).length;
     var heads = '<div class="adhd">' + aTile(aN(u.total), 'People', aN(u.new7) + ' joined this week') + aTile(aN(u.wau), 'Active in 7 days', aPct(u.wau, u.total) + ' of everyone') + aTile(aN(steady), 'Steady members', rev ? aMoney(rv.mrr) + ' a month' : 'free for everyone') + aTile(aN(er.d7), 'App errors this week', aN(er.d1) + ' today') + '</div>';
-    var tabs = [['journey', 'Journey'], ['growth', 'Growth'], ['money', 'Money'], ['usage', 'Logbooks'], ['aud', 'Audience'], ['ins', 'Insights'], ['health', 'Health' + (pend ? ' (' + pend + ')' : '')]];
+    var tabs = [['leaks', 'Drop-offs'], ['graph', 'Graph'], ['journey', 'Journey'], ['growth', 'Growth'], ['money', 'Money'], ['usage', 'Logbooks'], ['aud', 'Audience'], ['ins', 'Insights'], ['health', 'Health' + (pend ? ' (' + pend + ')' : '')]];
     var nav = '<div class="adsec" role="tablist">' + tabs.map(function(t){ return '<button type="button" role="tab" data-act="asec" data-s="' + t[0] + '" aria-selected="' + (sec === t[0]) + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>' + (sec === 'growth' ? rg30 : '');
     var body = '';
-    if(sec === 'journey') body = admJourney(d.journey) + admTour(d.tour) + '<div class="adcols">' + aCard('People, one by one', 'Who is using it right now, and what each person did.', admPeopleAct(d.people_activity), true) + '</div>';
+    if(sec === 'leaks') body = admLeaks(d);
+    else if(sec === 'graph') body = admGraph(d);
+    else if(sec === 'journey') body = admJourney(d.journey) + admTour(d.tour) + '<div class="adcols">' + aCard('People, one by one', 'Who is using it right now, and what each person did.', admPeopleAct(d.people_activity), true) + '</div>';
     else if(sec === 'growth') body = G.people + '<div class="adcols">' + P.vis + P.newacc + P.seen + P.funnel + P.retn + P.cohort + P.sources + P.domains + P.speed + '</div>';
     else if(sec === 'money') body = G.money + '<div class="adcols">' + P.upgrade + P.plans + P.wait + '</div>';
     else if(sec === 'ins') body = INS(d, tr, rv);
@@ -3059,9 +3388,9 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     if(adm.who.none) return head + '<div class="box"><p class="err">' + esc(adm.err || 'No access.') + '</p></div>';
     if(adm.who.mfa_required && adm.who.aal !== 'aal2') return head + admMfaView();
     var T = [['overview', 'Overview'], ['people', 'People'], ['switches', 'Switches'], ['staff', 'Staff'], ['log', 'Log']];
-    var tabs = '<div class="adt" role="tablist">' + T.map(function(t){ return '<button type="button" role="tab" data-act="atab" data-t="' + t[0] + '" aria-selected="' + (adm.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '<button type="button" class="adref" data-act="aref"' + (adm.busy ? ' disabled' : '') + '>' + (adm.busy ? 'Loading...' : 'Refresh') + '</button></div>';
+    var tabs = '<div class="adt" role="tablist">' + T.map(function(t){ return '<button type="button" role="tab" data-act="atab" data-t="' + t[0] + '" aria-selected="' + (adm.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '<span class="hint adago" style="margin-left:auto;align-self:center">' + (adm.at ? 'Updated ' + jAgo(adm.at) : '') + '</span><button type="button" class="adref" data-act="aref"' + (adm.busy ? ' disabled' : '') + '>' + (adm.busy ? 'Loading...' : 'Refresh') + '</button></div>';
     var d = adm.d[adm.tab], body = adm.tab === 'overview' ? admOverview(d) : adm.tab === 'people' ? admPeople(d) : adm.tab === 'switches' ? admSwitches(d) : adm.tab === 'staff' ? admStaff(d) : admLog(d);
-    return head + tabs + (adm.err ? '<p class="err">' + esc(adm.err) + '</p>' : '') + body;
+    return head + tabs + (adm.err ? '<p class="err">' + esc(adm.err) + '</p>' : '') + body + (adm.g ? gModal() : '');
   }
   function admClick(a, b){
     var u = b.dataset.u;
@@ -3074,9 +3403,10 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     else if(a === 'aresend'){ admDo({ a:'resend', user:u, kind:b.dataset.k }, b.dataset.k === 'confirm' ? 'Confirmation email sent' : 'Password reset email sent'); }
     else if(a === 'asus'){ if(b.dataset.k === 'unsuspend' || window.confirm('Suspend this account? They cannot sign in until you unsuspend.')) admDo({ a:b.dataset.k, user:u }, b.dataset.k === 'suspend' ? 'Suspended' : 'Unsuspended'); }
     else if(a === 'adel'){ admDo({ a:'delete_schedule', user:u }, 'Deletion scheduled. You have 7 days to undo it.'); }
-    else if(a === 'asec'){ adm.sec = b.dataset.s; render(); }
+    else if(a === 'asec'){ adm.sec = b.dataset.s; try{ localStorage.setItem('cr-adm-sec', adm.sec); }catch(e){} render(); }
     else if(a === 'acsv'){ admCsv(); }
-    else if(a === 'arng'){ adm.rng = Number(b.dataset.d) === 90 ? 90 : 30; render(); }
+    else if(a === 'arng'){ var rd = Number(b.dataset.d); adm.rng = rd === 90 ? 90 : rd === 7 ? 7 : 30; render(); }
+    else if(/^(agopen|agclose|agset|agser|agtype|agpct|agpng|agcsv|agpick|agrange|agtop|agclear|agsave|agdel|adigest)$/.test(a)){ admGraphClick(a, b); }
     else if(a === 'adundo'){ admDo({ a:'delete_cancel', user:u }, 'Deletion cancelled'); }
     else if(a === 'aflag'){ var k = b.dataset.k, v = b.dataset.v === 'true'; if(k === 'enforce_steady' && v && !window.confirm('Turn subscriptions ON? Free limits start applying to everyone.')) return; admDo({ a:'flag_set', key:k, value:v }, 'Saved'); }
     else if(a === 'aban'){ admDo({ a:'flag_set', key:'banner', value:$('adban').value.trim().slice(0, 200) }, 'Saved'); }
@@ -3089,7 +3419,8 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     if(t.id === 'addel'){ var g = $('adelgo'); if(g) g.disabled = !(t.value.trim().toLowerCase() === t.dataset.want && t.dataset.want); }
   });
   document.addEventListener('change', function(e){
-    var t = e.target; if(t && t.dataset && t.dataset.act === 'astr'){ admDo({ a:'staff_set', user:t.dataset.u, role:t.value }, 'Role changed'); }
+    var t = e.target; if(t && t.id === 'adhost'){ try{ var hv = Math.max(0, Math.floor(Number(t.value) || 0)); if(hv) localStorage.setItem('cr-adm-host', String(hv)); else localStorage.removeItem('cr-adm-host'); }catch(er){} render(); return; }
+    if(t && t.dataset && t.dataset.act === 'astr'){ admDo({ a:'staff_set', user:t.dataset.u, role:t.value }, 'Role changed'); }
   });
   document.addEventListener('submit', function(e){
     var f = e.target; if(!f) return;
@@ -3157,7 +3488,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
 
   /* ================= render + events ================= */
   function render(){
-    var rootEl = $('root'), y = window.scrollY, h0 = rootEl.offsetHeight, el = document.activeElement, keep = el && el.id && /^(fq|cn|adq|adem|adban|adcap|amc|addel|fbt|fbc)$/.test(el.id) ? { id:el.id, s:el.selectionStart } : null;
+    var rootEl = $('root'), y = window.scrollY, h0 = rootEl.offsetHeight, el = document.activeElement, keep = el && el.id && /^(fq|cn|adq|adem|adban|adcap|amc|addel|fbt|fbc|adhost)$/.test(el.id) ? { id:el.id, s:el.selectionStart } : null;
     if(sess){ var rt0 = route(); if(rt0.v === 'lb'){ var nm0 = nameOf(rt0.app); if(nm0.preset && nm0.preset !== themeId){ themeId = nm0.preset; applyTheme(); } } }
     /* Hold the page height steady while it redraws, signed in or out. A viewer that sizes itself to the page (and always reports scroll 0) would otherwise see it shrink and jump to the top. */
     if(h0 > 0) rootEl.style.minHeight = h0 + 'px';
@@ -3171,6 +3502,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     if(keep && $(keep.id)){ $(keep.id).focus({ preventScroll:true }); try{ $(keep.id).setSelectionRange(keep.s, keep.s); }catch(e){} }
     if(sess && $('bill')) billInit();
     if(sess && route().v === 'admin') admInit();
+    admDecor();
     if(y > 0){ window.scrollTo({ top:y, left:0, behavior:'instant' }); if(Math.abs(window.scrollY - y) > 1) requestAnimationFrame(function(){ window.scrollTo({ top:y, left:0, behavior:'instant' }); }); }
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ rootEl.style.minHeight = ''; }); });
   }
@@ -3368,7 +3700,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
         fresh().then(function(tk){ return fetch(SB + '/functions/v1/start-checkout', { method:'POST', headers:hdr(tk), body:JSON.stringify({ plan:stPlan }) }); }).then(j).then(function(r){
           if(r.ok && r.j && r.j.url){ location.href = r.j.url; return; } var ce = new Error('x'); ce.code = r.j && r.j.error; throw ce; }).catch(function(er){ b.disabled = false; if(ee) ee.textContent = er && er.code === 'paused' ? 'Checkout is paused for a moment. Please try again soon.' : er && er.code === 'sold_out' ? 'The Lifetime memberships are sold out. Yearly and Monthly are still open.' : 'Could not open checkout. Try again in a moment.'; });
       }
-      else if(a.charAt(0) === 'a' && /^(atab|aref|apick|apg|agrant|arevoke|aresend|asus|adel|adundo|arng|asec|acsv|aflag|aban|acap|astadd|astx)$/.test(a)){ admClick(a, b); }
+      else if(a.charAt(0) === 'a' && /^(atab|aref|apick|apg|agrant|arevoke|aresend|asus|adel|adundo|arng|asec|acsv|aflag|aban|acap|astadd|astx|agopen|agclose|agset|agser|agtype|agpct|agpng|agcsv|agpick|agrange|agtop|agclear|agsave|agdel|adigest)$/.test(a)){ admClick(a, b); }
       else if(a === 'recon' || a === 'recfix'){
         b.disabled = true; var ro = $('rcout'); ro.textContent = 'Checking...';
         fresh().then(function(tk){ return fetch(SB + '/functions/v1/reconcile', { method:'POST', headers:hdr(tk), body:JSON.stringify({ fix:a === 'recfix' }) }); }).then(j).then(function(r){
