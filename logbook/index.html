@@ -6585,6 +6585,8 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
    Never sent: your name, account, IP, or anything you type or save. Off when the browser says Do Not Track / Global Privacy Control, or with localStorage cr-notrack = 1. */
 !function(){try{
   var SB = 'https://itkuknjylgqhrjysarre.supabase.co', SK = 'sb_publishable_EtleRuUUnLTHw6xmymBDUA_FByfgd0A', off = false;
+  /* ?me=1 turns the counters off in this browser (your own taps); ?me=0 turns them back on. */
+  try{ var mm = /[?&]me=([01])(&|$)/.exec(location.search); if(mm){ if(mm[1] === '1') localStorage.setItem('cr-notrack', '1'); else localStorage.removeItem('cr-notrack'); } }catch(e){}
   try{ off = navigator.doNotTrack === '1' || !!navigator.globalPrivacyControl || localStorage.getItem('cr-notrack') === '1'; }catch(e){ off = true; }
   if(/[?&]pv=1(&|$)/.test(location.search)) return;
   if(off || !/(^|\.)cleanroutineco\.app$/.test(location.hostname) && localStorage.getItem('cr-track-test') !== '1') return;
@@ -6599,18 +6601,25 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   var H = { apikey:SK, Authorization:'Bearer ' + SK, 'Content-Type':'application/json' };
   var ua = navigator.userAgent || '', OS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : 'other';
   var w = Math.min(screen.width || 0, screen.height || 0) || innerWidth, DEV = w < 600 ? 'phone' : w < 1000 ? 'tablet' : 'desktop';
-  function send(fn, body){ try{ fetch(SB + '/rest/v1/rpc/' + fn, { method:'POST', headers:H, body:JSON.stringify(body), keepalive:true }).catch(function(){}); }catch(e){} }
+  var muted = false;
+  function send(fn, body){ if(muted) return; try{ fetch(SB + '/rest/v1/rpc/' + fn, { method:'POST', headers:H, body:JSON.stringify(body), keepalive:true }).catch(function(){}); }catch(e){} }
   var seen = {};
-  function who(s){ try{ if(window.CLOUD && CLOUD.signedIn() && CLOUD.api) CLOUD.api('POST', 'rpc/track_user', { p_step:s, p_ed:ED, p_dev:DEV, p_os:OS }).catch(function(){}); }catch(e){} }
+  function who(s){ try{ if(!muted && window.CLOUD && CLOUD.signedIn() && CLOUD.api) CLOUD.api('POST', 'rpc/track_user', { p_step:s, p_ed:ED, p_dev:DEV, p_os:OS }).catch(function(){}); }catch(e){} }
   function step(s){ if(seen[s]) return; seen[s] = 1; send('track_step', { p_vid:VID, p_step:s, p_ed:ED, p_dev:DEV, p_os:OS }); setTimeout(function(){ who(s); }, 2500); }
   window.__crTrack = { step:step, who:who };
+  /* The owner's own signed-in opens are not visitors: once the account says it is the admin, stop counting on this device (cr-notrack). */
+  (function(){ var n = 0; (function chk(){ try{ if(window.CLOUD && CLOUD.signedIn && CLOUD.signedIn() && CLOUD.api){ CLOUD.api('POST', 'rpc/am_i_admin', {}).then(function(r){ if(r && r.ok && r.json === true){ muted = true; try{ localStorage.setItem('cr-notrack', '1'); }catch(e){} } }).catch(function(){}); return; } }catch(e){} if(++n < 24) setTimeout(chk, 2500); })(); })();
   var standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
   var last = 0, orig = window.saveDB;
   if(typeof orig === 'function'){
     window.saveDB = function(){ var r = orig.apply(this, arguments); try{ var n = Date.now(); if(n - last > 180000 && document.visibilityState === 'visible'){ last = n; if(standalone) send('log_use', { p_ed:ED }); who('e:log'); } }catch(e){} return r; };
   }
+  /* iOS never says "installed". The first time this app opens from the Home Screen on this device is the install (the Home Screen app has its own storage, so it counts once). */
+  function fo(){ try{ if(!localStorage.getItem('lb-fo')){ localStorage.setItem('lb-fo', '1'); step('e:first_home'); } }catch(e){} }
+  var IG = window.INSTALLGUIDE;
+  if(IG) ['open', 'install', 'done', 'later'].forEach(function(k){ var f0 = IG[k]; if(typeof f0 === 'function') IG[k] = function(){ try{ step('e:guide_' + k); }catch(e){} return f0.apply(this, arguments); }; });
   if(standalone){
-    step('e:open_app');
+    step('e:open_app'); fo();
   } else {
     step('e:lb_open');
     window.addEventListener('beforeinstallprompt', function(){ step('e:install_offer'); });
@@ -6621,8 +6630,58 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
 }catch(e){}}();
 </script>
 <script>
-/* First-run tour: five short cards that show how a logbook works, ending with a real tap on Log, then the Add to Home Screen step.
-   Shows once per device, only when nothing has been logged yet. ?tour=1 replays it. */
+!function(){try{
+  function T(x){ try{ (window.__crTrack || {}).step && window.__crTrack.step(x); }catch(e){} }
+
+  /* In-app browsers (TikTok, Instagram, Facebook, Zalo...) cannot add a site to the Home Screen and keep their own storage.
+     Say so once, with a way out: copy the link and open it in Safari or Chrome. Nothing here touches a page's own content. */
+  function iabInit(T){
+    try{
+      var ua = navigator.userAgent || '';
+      if(/[?&]pv=1(&|$)/.test(location.search)) return null;
+      if((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) return null;
+      var ios = /iPhone|iPad|iPod/.test(ua);
+      var app = /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? 'Facebook' : /Instagram/i.test(ua) ? 'Instagram' : /musical_ly|Bytedance|TikTok|trill_/i.test(ua) ? 'TikTok' : /Zalo/i.test(ua) ? 'Zalo' : /Snapchat/i.test(ua) ? 'Snapchat' : /\bLine\//i.test(ua) ? 'Line' : /MicroMessenger/i.test(ua) ? 'WeChat' : /Twitter/i.test(ua) ? 'X' : /LinkedInApp/i.test(ua) ? 'LinkedIn' : /Pinterest/i.test(ua) ? 'Pinterest' : '';
+      if(!app && ios && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) app = 'this app';
+      if(!app && !ios && /; wv\)/.test(ua)) app = 'this app';
+      if(!app) return null;
+      var br = ios ? 'Safari' : 'Chrome', key = app.toLowerCase().replace(/[^a-z0-9]/g, '');
+      var url = (function(){ try{ var u = new URL(location.href); ['tv', 'i', 'pv', 'me', 'cn', 'tour'].forEach(function(k){ u.searchParams.delete(k); }); return u.toString(); }catch(e){ return location.href; } })();
+      var info = { app:app, browser:br, key:key, url:url, ios:ios };
+      info.copy = function(ok, fail){
+        function fb(){ var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); try{ t.setSelectionRange(0, 9999); }catch(e){} var good = false; try{ good = document.execCommand('copy'); }catch(e){} t.remove(); if(good){ T('e:inapp_copy'); ok && ok(); } else fail && fail(); }
+        try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ T('e:inapp_copy'); ok && ok(); }, fb); return; } }catch(e){}
+        fb();
+      };
+      T('e:inapp'); T('e:inapp_' + key);
+      return info;
+    }catch(e){ return null; }
+  }
+  function iabBar(info, T){
+    try{
+      if(!info) return;
+      var gone = false; try{ gone = sessionStorage.getItem('cr-iab-x') === '1' || (+localStorage.getItem('cr-iab-t') || 0) > Date.now() - 864e5; }catch(e){}
+      if(gone) return;
+      var st = document.createElement('style');
+      st.textContent = '.cr-iab{position:fixed;left:0;right:0;bottom:0;z-index:2500;display:flex;align-items:center;gap:10px;padding:11px max(12px,env(safe-area-inset-right,0px)) calc(11px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));background:#1b1b1d;color:#fff;font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;box-shadow:0 -8px 28px rgba(0,0,0,.28);transform:translateY(110%);transition:transform .35s ease}'
+        + '.cr-iab.on{transform:none}.cr-iab *{box-sizing:border-box}.cr-iab .t{flex:1;min-width:0}.cr-iab b{display:block;font-size:15px;font-weight:700}.cr-iab span{display:block;color:rgba(255,255,255,.72);font-size:12.5px;margin-top:1px}'
+        + '.cr-iab button{font:inherit;cursor:pointer;border:0;min-height:0;min-width:0}.cr-iab .c{flex:none;background:#fff;color:#111;border-radius:12px;padding:10px 14px;font-weight:700}.cr-iab .x{flex:none;background:transparent;color:rgba(255,255,255,.7);font-size:22px;line-height:1;padding:6px 8px}'
+        + '@media (prefers-reduced-motion:reduce){.cr-iab{transition:none}}';
+      document.head.appendChild(st);
+      var bar = document.createElement('div'); bar.className = 'cr-iab'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Open in ' + info.browser);
+      bar.innerHTML = '<div class="t"><b>Open it in ' + info.browser + '</b><span>' + (info.app === 'this app' ? 'This app' : info.app) + ' cannot add this to your Home Screen. Copy the link and paste it in ' + info.browser + '.</span></div><button type="button" class="c">Copy link</button><button type="button" class="x" aria-label="Dismiss">&times;</button>';
+      var cb = bar.querySelector('.c'), sp = bar.querySelector('span');
+      cb.addEventListener('click', function(){ info.copy(function(){ cb.textContent = 'Copied'; sp.textContent = 'Now open ' + info.browser + ' and paste it in the address bar.'; }, function(){ sp.textContent = info.url; sp.style.userSelect = 'all'; sp.style.webkitUserSelect = 'all'; sp.style.wordBreak = 'break-all'; }); });
+      bar.querySelector('.x').addEventListener('click', function(){ T('e:inapp_x'); try{ sessionStorage.setItem('cr-iab-x', '1'); localStorage.setItem('cr-iab-t', String(Date.now())); }catch(e){} bar.classList.remove('on'); setTimeout(function(){ bar.remove(); }, 400); });
+      setTimeout(function(){ if(!document.body || /^#\/admin/.test(location.hash)) return; document.body.appendChild(bar); requestAnimationFrame(function(){ requestAnimationFrame(function(){ bar.classList.add('on'); }); }); }, 3000);
+    }catch(e){}
+  }
+  var info = iabInit(T); window.__crIab = info; if(info) iabBar(info, T);
+}catch(e){}}();
+</script>
+<script>
+/* First-run install card: after the first log, one card that says how to add the logbook to the Home Screen (or how to leave an in-app browser first).
+   Shows once per device, only for a new person on a device that can install. ?tour=1 replays it. */
 !function(){try{
   var KEY = 'lb-tour-' + (typeof STORAGE_KEY === 'string' ? STORAGE_KEY : 'x'), force = /[?&]tour=1(&|$)/.test(location.search);
   function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){} return null; }
@@ -6667,16 +6726,20 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     { h:'Keep it one tap away', p:'Add ' + e(NAME) + ' to your home screen. It opens full screen like an app, already signed in. Takes ten seconds.', inst:true,
       a:'<div class="lbt-log"><div class="lbt-tap" style="animation:none;display:flex;align-items:center;justify-content:center;border-radius:22px;font-size:34px">✓</div><div class="lbt-lt">' + e(NAME) + '</div></div>' }
   ];
-  var root = null, i = 0, logged = false;
+  var root = null, i = 0, logged = false, after = false;
   function showInstall(){ return !standalone && (touch || canInstall); }
   function last(){ return 0; }
   function end(how){ ls(KEY, '1'); T('e:tour_' + how); if(root){ root.remove(); root = null; } document.documentElement.style.overflow = ''; }
   function draw(){
-    var s = S[i], n = last() + 1, dots = '';
+    var s = S[i], n = last() + 1, dots = '', iab = window.__crIab;
+    /* Opened from TikTok, Instagram, Facebook, Zalo...: the Home Screen steps cannot work there, so the card says how to leave. After the first log it says so. */
+    if(s.inst && iab) s = { h:'Open it in ' + iab.browser, p:'You are inside ' + (iab.app === 'this app' ? 'an app' : e(iab.app)) + ', which cannot add ' + e(NAME) + ' to your Home Screen. Copy the link, paste it in ' + iab.browser + ', and add it from there.', inst:true, iab:true, a:s.a };
+    else if(s.inst && after) s = { h:'First one logged', p:'Add ' + e(NAME) + ' to your home screen and tomorrow it is one tap. It opens full screen, already signed in. Takes ten seconds.', inst:true, a:s.a };
 
     var art = s.log ? '<div class="lbt-log' + (logged ? ' lbt-done' : '') + '"><div class="lbt-lt">Glasses of water</div><div class="lbt-n" id="lbt-n">' + (logged ? 1 : 0) + '</div><button type="button" class="lbt-tap" data-t="log" aria-label="Log a glass of water">' + (logged ? '✓' : 'Log') + '</button><div class="lbt-msg" id="lbt-m" aria-live="polite">' + (logged ? 'Logged. That is the whole habit.' : 'Tap the button to log one.') + '</div></div>' : s.a;
     var act;
     if(s.log) act = '<button type="button" class="lbt-go" data-t="next"' + (logged ? '' : ' disabled') + '>' + (i === last() ? 'Start my day' : 'Continue') + '</button>';
+    else if(s.iab) act = '<button type="button" class="lbt-go" data-t="copy">Copy link</button><button type="button" class="lbt-alt" data-t="done">Maybe later</button>';
     else if(s.inst) act = '<button type="button" class="lbt-go" data-t="inst">Add a shortcut</button><button type="button" class="lbt-alt" data-t="done">Maybe later</button>';
     else act = '<button type="button" class="lbt-go" data-t="next">' + (i === last() ? 'Start my day' : 'Next') + '</button>';
     var head = s.h;
@@ -6694,14 +6757,30 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       if(a === 'log' && !logged){ logged = true; T('e:tour_log'); try{ navigator.vibrate && navigator.vibrate(12); }catch(x){} draw(); return; }
       if(a === 'next'){ if(i >= last()){ end('done'); return; } i++; draw(); return; }
       if(a === 'inst'){ T('e:tour_install'); end('done'); try{ window.INSTALLGUIDE && INSTALLGUIDE.open(); }catch(x){} return; }
+      if(a === 'copy'){ var ib = window.__crIab; if(ib && ib.copy) ib.copy(function(){ b.textContent = 'Copied. Now open ' + ib.browser; }, function(){ b.textContent = 'Press and hold the address to copy'; }); return; }
       if(a === 'done'){ end('done'); return; }
     });
     document.addEventListener('keydown', function kd(ev){ if(!root){ document.removeEventListener('keydown', kd); return; } if(ev.key === 'Escape') end('skip_' + (S[i].inst ? 'install' : i + 1)); });
     document.body.appendChild(root); draw();
   }
-  var tries = 0;
+  /* The card no longer lands before the first log. It waits for it: one day logged today, by a tap or a key press just before, on a device that can install. */
+  var tries = 0, armed = false, fired = false, gest = 0;
+  ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function(t){ document.addEventListener(t, function(){ gest = Date.now(); }, true); });
+  function afterLog(){
+    try{
+      if(!armed || fired || root || force) return;
+      var ks = Object.keys((typeof DB !== 'undefined' && DB && DB.days) || {});
+      if(ks.length !== 1 || Date.now() - gest > 3500) return;
+      var dd = new Date(), tk = dd.getFullYear() + '-' + ('0' + (dd.getMonth() + 1)).slice(-2) + '-' + ('0' + dd.getDate()).slice(-2);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(ks[0]) && ks[0] !== tk) return;
+      fired = true; T('e:tour_after_log');
+      setTimeout(function(){ if(root || ls(KEY) || document.querySelector('.lb-inst') || !showInstall()) return; after = true; open(); }, 1800);
+    }catch(x){}
+  }
+  var sd0 = window.saveDB;
+  if(typeof sd0 === 'function' && !force) window.saveDB = function(){ var r = sd0.apply(this, arguments); afterLog(); return r; };
   (function wait(){
-    if(root) return;
+    if(root || armed) return;
     if(++tries > 60) return;
     try{
       var ok = typeof DB !== 'undefined' && DB && typeof ROUTE !== 'undefined' && ROUTE;
@@ -6710,9 +6789,9 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       if(ok && ph !== 'init' && ph !== 'verifying' && !gate){
         var needs = c && c.configured && c.configured() && (window.CLOUD_CONFIG || {}).required && ph !== 'in';
         if(!needs){
-          if(!force && Object.keys(DB.days || {}).length){ ls(KEY, '1'); return; }
-          if(!wait.t0) wait.t0 = Date.now();
-          if(force || (showInstall() && Date.now() - wait.t0 > 2600)){ open(); return; }   /* give a returning person's synced days time to arrive first */
+          if(force){ open(); return; }
+          if(Object.keys(DB.days || {}).length){ ls(KEY, '1'); return; }   /* a returning person: days already there */
+          if(showInstall()){ armed = true; return; }
         }
       }
     }catch(x){}

@@ -2430,6 +2430,8 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   var isAdmin = false;
   /* Anonymous counters: one +1 per event per day, with an optional source tag from ?src=. No ids, no IP, nothing from inside a logbook.
      Skipped when the browser says Do Not Track or Global Privacy Control, on local test hosts, and for the owner's own browser. */
+  /* ?me=1 on any page of this site turns the counters off in this browser (your own taps); ?me=0 turns them back on. */
+  try{ var mm = /[?&]me=([01])(&|$)/.exec(location.search); if(mm){ if(mm[1] === '1') localStorage.setItem('cr-notrack', '1'); else localStorage.removeItem('cr-notrack'); } }catch(e){}
   var SRC = (function(){ try{ var m = /[?&](?:src|ref)=([A-Za-z0-9_-]{1,24})/.exec(location.search); if(m){ sessionStorage.setItem('cr-src', m[1].toLowerCase()); } return sessionStorage.getItem('cr-src') || ''; }catch(e){ return ''; } })();
   function allowed(){
     try{
@@ -2459,6 +2461,51 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
       if(sess) fresh().then(function(tk){ return fetch(SB + '/rest/v1/rpc/track_user', { method:'POST', headers:hdr(tk), body:JSON.stringify({ p_step:s, p_ed:'', p_dev:DEV, p_os:OSN }), keepalive:true }); }).catch(function(){});
     }catch(e){}
   }
+
+  /* In-app browsers (TikTok, Instagram, Facebook, Zalo...) cannot add a site to the Home Screen and keep their own storage.
+     Say so once, with a way out: copy the link and open it in Safari or Chrome. Nothing here touches a page's own content. */
+  function iabInit(T){
+    try{
+      var ua = navigator.userAgent || '';
+      if(/[?&]pv=1(&|$)/.test(location.search)) return null;
+      if((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) return null;
+      var ios = /iPhone|iPad|iPod/.test(ua);
+      var app = /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? 'Facebook' : /Instagram/i.test(ua) ? 'Instagram' : /musical_ly|Bytedance|TikTok|trill_/i.test(ua) ? 'TikTok' : /Zalo/i.test(ua) ? 'Zalo' : /Snapchat/i.test(ua) ? 'Snapchat' : /\bLine\//i.test(ua) ? 'Line' : /MicroMessenger/i.test(ua) ? 'WeChat' : /Twitter/i.test(ua) ? 'X' : /LinkedInApp/i.test(ua) ? 'LinkedIn' : /Pinterest/i.test(ua) ? 'Pinterest' : '';
+      if(!app && ios && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) app = 'this app';
+      if(!app && !ios && /; wv\)/.test(ua)) app = 'this app';
+      if(!app) return null;
+      var br = ios ? 'Safari' : 'Chrome', key = app.toLowerCase().replace(/[^a-z0-9]/g, '');
+      var url = (function(){ try{ var u = new URL(location.href); ['tv', 'i', 'pv', 'me', 'cn', 'tour'].forEach(function(k){ u.searchParams.delete(k); }); return u.toString(); }catch(e){ return location.href; } })();
+      var info = { app:app, browser:br, key:key, url:url, ios:ios };
+      info.copy = function(ok, fail){
+        function fb(){ var t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); try{ t.setSelectionRange(0, 9999); }catch(e){} var good = false; try{ good = document.execCommand('copy'); }catch(e){} t.remove(); if(good){ T('e:inapp_copy'); ok && ok(); } else fail && fail(); }
+        try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ T('e:inapp_copy'); ok && ok(); }, fb); return; } }catch(e){}
+        fb();
+      };
+      T('e:inapp'); T('e:inapp_' + key);
+      return info;
+    }catch(e){ return null; }
+  }
+  function iabBar(info, T){
+    try{
+      if(!info) return;
+      var gone = false; try{ gone = sessionStorage.getItem('cr-iab-x') === '1' || (+localStorage.getItem('cr-iab-t') || 0) > Date.now() - 864e5; }catch(e){}
+      if(gone) return;
+      var st = document.createElement('style');
+      st.textContent = '.cr-iab{position:fixed;left:0;right:0;bottom:0;z-index:2500;display:flex;align-items:center;gap:10px;padding:11px max(12px,env(safe-area-inset-right,0px)) calc(11px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));background:#1b1b1d;color:#fff;font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;box-shadow:0 -8px 28px rgba(0,0,0,.28);transform:translateY(110%);transition:transform .35s ease}'
+        + '.cr-iab.on{transform:none}.cr-iab *{box-sizing:border-box}.cr-iab .t{flex:1;min-width:0}.cr-iab b{display:block;font-size:15px;font-weight:700}.cr-iab span{display:block;color:rgba(255,255,255,.72);font-size:12.5px;margin-top:1px}'
+        + '.cr-iab button{font:inherit;cursor:pointer;border:0;min-height:0;min-width:0}.cr-iab .c{flex:none;background:#fff;color:#111;border-radius:12px;padding:10px 14px;font-weight:700}.cr-iab .x{flex:none;background:transparent;color:rgba(255,255,255,.7);font-size:22px;line-height:1;padding:6px 8px}'
+        + '@media (prefers-reduced-motion:reduce){.cr-iab{transition:none}}';
+      document.head.appendChild(st);
+      var bar = document.createElement('div'); bar.className = 'cr-iab'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Open in ' + info.browser);
+      bar.innerHTML = '<div class="t"><b>Open it in ' + info.browser + '</b><span>' + (info.app === 'this app' ? 'This app' : info.app) + ' cannot add this to your Home Screen. Copy the link and paste it in ' + info.browser + '.</span></div><button type="button" class="c">Copy link</button><button type="button" class="x" aria-label="Dismiss">&times;</button>';
+      var cb = bar.querySelector('.c'), sp = bar.querySelector('span');
+      cb.addEventListener('click', function(){ info.copy(function(){ cb.textContent = 'Copied'; sp.textContent = 'Now open ' + info.browser + ' and paste it in the address bar.'; }, function(){ sp.textContent = info.url; sp.style.userSelect = 'all'; sp.style.webkitUserSelect = 'all'; sp.style.wordBreak = 'break-all'; }); });
+      bar.querySelector('.x').addEventListener('click', function(){ T('e:inapp_x'); try{ sessionStorage.setItem('cr-iab-x', '1'); localStorage.setItem('cr-iab-t', String(Date.now())); }catch(e){} bar.classList.remove('on'); setTimeout(function(){ bar.remove(); }, 400); });
+      setTimeout(function(){ if(!document.body || /^#\/admin/.test(location.hash)) return; document.body.appendChild(bar); requestAnimationFrame(function(){ requestAnimationFrame(function(){ bar.classList.add('on'); }); }); }, 3000);
+    }catch(e){}
+  }
+  try{ var __iab = iabInit(function(x){ step(x); }); if(__iab) iabBar(__iab, function(x){ step(x); }); }catch(e){}
   function withTv(u){ return VID && allowed() ? u + (u.indexOf('?') > -1 ? '&' : '?') + 'tv=' + VID : u; }
   try{ if(!sessionStorage.getItem('cr-v')){ sessionStorage.setItem('cr-v', '1'); track('visit'); } }catch(e){}
   function once(ev){ try{ if(sessionStorage.getItem('cr-e-' + ev)) return; sessionStorage.setItem('cr-e-' + ev, '1'); }catch(e){} track(ev); }
@@ -2865,7 +2912,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   function aRows(list, key, val, max){ var mx = Math.max.apply(null, list.map(function(x){ return Number(x[val]) || 0; }).concat([1])); return list.length ? list.map(function(x){ var v = Number(x[val]) || 0; return '<div class="adfn"><span>' + esc(x[key]) + '</span><div><u style="width:' + Math.max(v / mx * 100, v ? 2 : 0) + '%"></u></div><b>' + aN(v) + '</b></div>'; }).join('') : '<p class="hint">Nothing yet.</p>'; }
   var ACTN = { signout:'Sign out', mode:'Switch between sign in and sign up', forgot:'Forgot password', splan:'Pick a plan', spay:'Subscribe', sjoin:'Get Steady', smanage:'Manage plan', make:'Make a logbook' };
   function aPref(tr, pre, map, lim){ var l = Object.keys(tr || {}).filter(function(k){ return k.indexOf(pre) === 0 && (Number(tr[k]) || 0) > 0; }).map(function(k){ var id = k.slice(pre.length); return { k:(map && map[id]) || id, n:Number(tr[k]) }; }).sort(function(a, b){ return b.n - a.n; }); return l.slice(0, lim || 12); }
-  var JSTEP = { visit:'Arrived', 'e:try_tap_phone':'Tapped the demo phone', 'e:try_tap_pc':'Tapped the demo computer', 'e:try_prompt':'Saw the install offer under the demo', 'a:try_shuffle':'Pressed Show another', 'a:try_cta':'Pressed Get a logbook under the demo', 'a:inst':'Chose a logbook to install', 'a:make':'Make a logbook', 'a:install':'Pressed Install', 'a:minst':'Pressed Install', 'a:signout':'Signed out', 'e:signup_open':'Opened sign-up', 'e:signup':'Made an account', 'e:login_ok':'Signed in', 'e:install_click':'Tapped install', 'e:install_offer':'Browser offered install', 'e:install_ios':'Saw the iPhone how-to', 'e:installed':'Installed', 'e:open_app':'Opened from home screen', 'e:lb_open':'Logbook opened in browser', 'e:log':'Logged something' };
+  var JSTEP = { visit:'Arrived', 'e:try_tap_phone':'Tapped the demo phone', 'e:try_tap_pc':'Tapped the demo computer', 'e:try_prompt':'Saw the install offer under the demo', 'a:try_shuffle':'Pressed Show another', 'a:try_cta':'Pressed Get a logbook under the demo', 'a:inst':'Chose a logbook to install', 'a:make':'Make a logbook', 'a:install':'Pressed Install', 'a:minst':'Pressed Install', 'a:signout':'Signed out', 'e:signup_open':'Opened sign-up', 'e:signup':'Made an account', 'e:login_ok':'Signed in', 'e:install_click':'Tapped install', 'e:install_offer':'Browser offered install', 'e:install_ios':'Saw the iPhone how-to', 'e:installed':'Installed', 'e:open_app':'Opened from home screen', 'e:lb_open':'Logbook opened in browser', 'e:log':'Logged something', 'e:inapp':'Arrived inside an app browser (TikTok, Instagram...)', 'e:inapp_copy':'Copied the link to open it in Safari or Chrome', 'e:inapp_x':'Closed the Open in Safari bar', 'e:first_home':'Opened from the home screen for the first time', 'e:guide_open':'Opened the Add to Home Screen steps', 'e:guide_install':'Pressed Install now', 'e:guide_done':'Said I added it', 'e:guide_later':'Said maybe later to the steps', 'e:tour_after_log':'Was offered the shortcut after the first log', 'e:first_log':'Logged for the first time' };
   var JED = { hustler:'Hustlers', reading:'Reading', clean:'Clean', sober:'Sober', custom:'Own logbook' };
   function jStep(s){ if(JSTEP[s]) return JSTEP[s]; if(/^e:try_ed_/.test(s)) return 'Was shown the ' + s.slice(9) + ' demo'; var k = String(s).slice(2), a = s.charAt(0); if(a === 'v') return 'Viewed ' + (({ dash:'Dashboard', lb:'a logbook page', library:'Library', create:'Create', account:'Account', steady:'Steady page' })[k] || k); if(a === 'o') return 'Opened ' + (JED[k] || k); if(a === 'a') return 'Pressed ' + (ACTN[k] || k); return s; }
   function jAgo(x){ if(!x) return 'no logs yet'; var m = Math.round((Date.now() - new Date(x).getTime()) / 60000); return m < 2 ? 'just now' : m < 90 ? m + ' min ago' : m < 2160 ? Math.round(m / 60) + ' hours ago' : Math.round(m / 1440) + ' days ago'; }
