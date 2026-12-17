@@ -61,32 +61,7 @@ h1,h2,h3{letter-spacing:-.035em;line-height:1.05;font-weight:700}
 .mtop .modebtn{margin-left:auto}
 .side .me .modebtn{margin-bottom:10px}
 /* ---------- intro (scroll-driven video) ---------- */
-.intro{position:relative;height:300vh;height:300svh}
-.intro .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate;background:var(--bg);transition:background-color .5s}
-.intro .vid{position:absolute;inset:-5%;z-index:-2;will-change:transform}
-.intro video{width:100%;height:100%;object-fit:cover;display:block;mix-blend-mode:multiply;opacity:.6}
-html[data-tone=night] .intro video{filter:invert(1);mix-blend-mode:screen;opacity:.42}
-.intro .glow{position:absolute;inset:0;z-index:-1;background:radial-gradient(70vmax 70vmax at 88% 12%,color-mix(in srgb,var(--acc) 34%,transparent),transparent 62%),radial-gradient(50vmax 50vmax at 0% 100%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 65%);transition:background .6s}
-.intro .fade{position:absolute;left:0;right:0;bottom:-1px;height:26vh;z-index:0;background:linear-gradient(transparent,var(--bg));pointer-events:none}
-.intro .copy{position:absolute;inset:0;display:flex;align-items:center;padding:64px 0 0}
-.intro .copy>.wrap{width:100%;position:relative;height:100%}
-.beat{position:absolute;left:28px;right:28px;top:50%;transform:translateY(-50%);max-width:640px;will-change:transform,opacity}
-.beat.b2,.beat.b3{opacity:0;pointer-events:none}
-.intro h1{font-size:clamp(44px,7.6vw,96px);line-height:.95;letter-spacing:-.05em;max-width:11ch}
-.intro h2{font-size:clamp(34px,5.4vw,68px);line-height:1;letter-spacing:-.045em;max-width:13ch}
-.intro .lede{margin-top:22px;font-size:clamp(17px,2vw,20px);color:var(--soft);max-width:42ch}
-.intro .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
-.intro .ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
-.intro .ln>span{display:block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
-.intro .ln:nth-child(2)>span{animation-delay:.12s}
 .price{margin:18px 0 0;font-size:15px;color:var(--soft)}.price b{color:var(--ink)}
-.cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--soft);transition:opacity .3s}
-.cue i{display:block;width:1.5px;height:34px;background:linear-gradient(var(--ink),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
-@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
-.intro .prog{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
-.intro .prog i{display:block;width:3px;height:22px;border-radius:2px;background:var(--line2);transition:background .3s,height .3s}
-.intro .prog i.on{background:var(--ink);height:34px}
-@media(max-width:700px){.intro{height:260vh;height:260svh}.beat{left:20px;right:20px}.intro .prog{display:none}.intro .copy{align-items:flex-start}.beat{top:46%}}
 .signin-sec{padding:64px 0 24px;scroll-margin-top:60px}
 .si{display:grid;gap:40px;align-items:start}
 @media(min-width:960px){.si{grid-template-columns:1fr 440px;gap:80px;padding:24px 0}}
@@ -94,7 +69,6 @@ html[data-tone=night] .intro video{filter:invert(1);mix-blend-mode:screen;opacit
 .si .lede2{margin-top:16px;color:var(--soft);font-size:18px;max-width:40ch}
 .si .feats{display:grid;grid-template-columns:1fr;gap:18px;padding:30px 0 0}
 #signin{scroll-margin-top:84px}
-@media(prefers-reduced-motion:reduce){.intro{height:auto}.intro .pin{position:relative;height:auto;min-height:90vh}.beat.b2,.beat.b3,.cue,.intro .prog{display:none}.beat.b1{position:relative;top:auto;transform:none;left:auto;right:auto;padding:0 28px}.intro .copy{position:relative;min-height:90vh}.intro .vid{transform:none!important}}
 
 
 
@@ -607,8 +581,6 @@ details.raw{margin:2px 0 8px}details.raw summary{cursor:pointer;font-size:12.5px
 @media(min-width:1100px){
   html.appz{zoom:.8}
   html.appz .shell{min-height:calc(100dvh / .8)}
-  html.appz .intro{height:calc(300vh / .8)}
-  html.appz .intro .pin{height:calc(100vh / .8)}
   html.appz .walk .pin2{height:calc(100vh / .8)}
   html.appz .side{height:calc(100dvh / .8);max-height:calc(100dvh / .8)}
   html.appz dialog{max-height:calc((100vh - 24px) / .8)}
@@ -2571,27 +2543,8 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     if(ph) ph.style.transform = 'rotateY(' + ((.5 - p) * 14).toFixed(2) + 'deg) rotateZ(' + ((p - .5) * -3).toFixed(2) + 'deg) translateY(' + ((.5 - p) * 26).toFixed(1) + 'px)';
     [].forEach.call(items, function(li, k){ var on = k === act; if(li.classList.contains('on') !== on) li.classList.toggle('on', on); });
   }
-  var introT = 0, introCur = 0, introRaf = 0, introDur = 0;
   function sm(x){ x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
-  function introTick(){
-    introRaf = 0;
-    var it = $('intro'); if(!it) return;
-    var r = it.getBoundingClientRect(), tot = Math.max(1, it.getBoundingClientRect().height - window.innerHeight), p = Math.max(0, Math.min(1, -r.top / tot));
-    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(!rm){
-      var b1 = $('bt1'), b2 = $('bt2'), b3 = $('bt3'), vw = $('ivw'), cue = $('cue'), pr = it.querySelectorAll('.prog i');
-      var o1 = 1 - sm((p - .16) / .12), o2 = sm((p - .30) / .10) * (1 - sm((p - .54) / .10)), o3 = sm((p - .70) / .10);
-      if(b1){ b1.style.opacity = o1; b1.style.transform = 'translateY(calc(-50% + ' + (-p * 120).toFixed(1) + 'px))'; b1.style.pointerEvents = o1 > .3 ? 'auto' : 'none'; }
-      if(b2){ b2.style.opacity = o2; b2.style.transform = 'translateY(calc(-50% + ' + ((.42 - p) * 90).toFixed(1) + 'px))'; }
-      if(b3){ b3.style.opacity = o3; b3.style.transform = 'translateY(calc(-50% + ' + ((.85 - p) * 60).toFixed(1) + 'px))'; b3.style.pointerEvents = o3 > .3 ? 'auto' : 'none'; }
-      if(vw) vw.style.transform = 'scale(' + (1 + p * .16).toFixed(3) + ') translateY(' + (p * -3).toFixed(2) + '%)';
-      if(cue) cue.style.opacity = p < .04 ? 1 : 0;
-      if(pr.length){ var ix = p < .26 ? 0 : p < .62 ? 1 : 2; [].forEach.call(pr, function(e, k){ e.className = k === ix ? 'on' : ''; }); }
-      var v = $('iv'); if(v && (v.duration || introDur)){ introDur = v.duration || introDur; introT = p * (introDur - .05); }
-      if(v && Math.abs(introT - introCur) > .012){ introCur += (introT - introCur) * .22; try{ v.currentTime = introCur; }catch(e){} if(!introRaf) introRaf = requestAnimationFrame(introTick); }
-    }
-  }
-  function introKick(){ if(!introRaf) introRaf = requestAnimationFrame(introTick); walkTick(); }
+  function introKick(){ walkTick(); }
   window.addEventListener('scroll', introKick, { passive:true }); window.addEventListener('resize', introKick);
 
   /* ================= shell (signed in) ================= */
@@ -3720,7 +3673,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     tryInit();
     heroInit();
     rootEl.classList.remove('skel');
-    if($('intro')){ introCur = 0; var iv = $('iv'); if(iv){ iv.addEventListener('loadedmetadata', function(){ introDur = iv.duration; introKick(); }); iv.load && 0; } introKick(); }
+    if($('intro')) introKick();
     var key = sess ? (location.hash || '#/') : 'out', anim = key !== lastKey; lastKey = key; $('root').dataset.anim = anim ? '1' : ''; if(anim) countUp();
     [].forEach.call(document.querySelectorAll('.hmw'), function(h){ h.scrollLeft = h.scrollWidth; });
     if(keep && $(keep.id)){ $(keep.id).focus({ preventScroll:true }); try{ $(keep.id).setSelectionRange(keep.s, keep.s); }catch(e){} }

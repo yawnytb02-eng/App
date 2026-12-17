@@ -34,10 +34,6 @@
   Cache-Control: public, max-age=604800
 /whatsnew/*.jpg
   Cache-Control: public, max-age=604800
-/intro.mp4
-  Cache-Control: public, max-age=604800
-/intro.webm
-  Cache-Control: public, max-age=604800
 /intro-poster.jpg
   Cache-Control: public, max-age=604800
 /mail/*
