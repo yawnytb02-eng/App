@@ -44,5 +44,13 @@ $$ update push_subs set skip_date = p_date where endpoint = p_endpoint and user_
 revoke all on function public.push_save(text,text,text,text,text,int,int), public.push_remove(text), public.push_skip(text,date) from public, anon;
 grant execute on function public.push_save(text,text,text,text,text,int,int), public.push_remove(text), public.push_skip(text,date) to authenticated;
 
--- Run after the edge function "remind" is deployed (replace KEY with the REMIND_CRON_KEY secret):
--- select cron.schedule('remind-send', '*/15 * * * *', $c$ select net.http_post(url := 'https://itkuknjylgqhrjysarre.supabase.co/functions/v1/remind', headers := jsonb_build_object('x-cron-key','KEY'), body := '{}'::jsonb) $c$);
+-- Keys live in the Vault, not in code. Only the service role (the edge function) can read them.
+create or replace function public.remind_config()
+returns jsonb language sql security definer set search_path = public, vault as $$
+  select coalesce(jsonb_object_agg(name, decrypted_secret), '{}'::jsonb) from vault.decrypted_secrets where name in ('remind_vapid_public','remind_vapid_private','remind_vapid_subject','remind_cron_key');
+$$;
+revoke all on function public.remind_config() from public, anon, authenticated;
+grant execute on function public.remind_config() to service_role;
+
+-- Run after the edge function "remind" is deployed (the key is read from the Vault):
+-- select cron.schedule('remind-send', '*/15 * * * *', $c$ select net.http_post(url := 'https://itkuknjylgqhrjysarre.supabase.co/functions/v1/remind', headers := jsonb_build_object('x-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'remind_cron_key')), body := '{}'::jsonb) $c$);

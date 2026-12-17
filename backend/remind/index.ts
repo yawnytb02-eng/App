@@ -1,12 +1,11 @@
 // Edge function "remind": sends the daily reminder as a web push. Called every 15 minutes by pg_cron.
-// Secrets: VAPID_PUBLIC, VAPID_PRIVATE, VAPID_SUBJECT (mailto:), REMIND_CRON_KEY (plus the built-in SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY).
+// Keys (VAPID public/private/subject and the cron key) are read from the Supabase Vault through public.remind_config(), service role only.
 // A reminder goes out only when: it is the person's chosen time (within this 15-minute window), local time is 07:00-21:59,
 // nothing was sent today, and the app has not told us today already has an entry. It carries no entries, only a generic line.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT')!, Deno.env.get('VAPID_PUBLIC')!, Deno.env.get('VAPID_PRIVATE')!);
 
 const LINES = [
   'Nothing logged yet today. One quick entry is enough.',
@@ -15,7 +14,9 @@ const LINES = [
 ];
 
 Deno.serve(async (req) => {
-  if (req.headers.get('x-cron-key') !== Deno.env.get('REMIND_CRON_KEY')) return new Response('no', { status: 401 });
+  const { data: cfg } = await db.rpc('remind_config');
+  if (!cfg?.remind_cron_key || req.headers.get('x-cron-key') !== cfg.remind_cron_key) return new Response('no', { status: 401 });
+  webpush.setVapidDetails(cfg.remind_vapid_subject, cfg.remind_vapid_public, cfg.remind_vapid_private);
   const now = Date.now();
   const { data, error } = await db.from('push_subs').select('*').lt('fails', 5);
   if (error) return new Response(error.message, { status: 500 });
