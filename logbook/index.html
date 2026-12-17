@@ -2100,7 +2100,7 @@ html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
   window.render = function(){ skipSetup(); var out = r0.apply(this, arguments); try{ var h1 = document.querySelector('.au2-h'), bk = document.querySelector('.au2-top .onboard-back'); if(bk) bk.style.visibility = (h1 && /^Sign in$/.test(h1.textContent) && !CLOUD.signedIn()) ? 'hidden' : ''; }catch(e){} install(); pairFlow(); return out; };
   try{ wideQ.addEventListener('change', function(){ try{ render(); }catch(e){} }); }catch(e){}
   /* ---- Small daily niceties: log-again chips, saved dot, reminder, pick up where you left off, a little haptic ---- */
-  var UXK = (ED && ED.key) || (typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'lb'), K_WH = 'lb-where-' + UXK, K_RM = 'lb-rem-' + UXK, K_NF = 'lb-notified-' + UXK;
+  var UXK = (ED && ED.key) || (typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'lb'), K_WH = 'lb-where-' + UXK, K_RM = 'lb-rem-' + UXK, K_NF = 'lb-notified-' + UXK, K_PS = 'lb-push-' + UXK, K_SK = 'lb-pskip-' + UXK;
   function jget(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }
   function jset(k, v){ try{ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
@@ -2193,7 +2193,7 @@ html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
       var row = document.querySelector('[data-cloud-row]');
       if(row && ROUTE.view === 'settings' && window.Notification && !document.querySelector('[data-rem-row]')){
         var on = remOn(), denied = Notification.permission === 'denied';
-        (document.querySelector('[data-sync-row]') || row).insertAdjacentHTML('afterend', '<button class="settings-row" data-rem-row="1" onclick="LBUX.toggle()"><div><div class="sr-name">Daily reminder</div><div class="sr-desc">' + (denied ? 'Blocked in your browser settings.' : on ? 'On, around ' + clock(usualMin()) + ' when nothing is logged. Works while the app is open or in the background.' : 'Off. Tap to get a nudge when you forget.') + '</div></div><div class="sr-ico">' + icon(on ? 'check' : 'chevright', 16) + '</div></button>');
+        (document.querySelector('[data-sync-row]') || row).insertAdjacentHTML('afterend', '<button class="settings-row" data-rem-row="1" onclick="LBUX.toggle()"><div><div class="sr-name">Daily reminder</div><div class="sr-desc">' + (denied ? 'Blocked in your browser settings.' : on ? 'On, around ' + clock(usualMin()) + ' when nothing is logged. ' + (jget(K_PS) ? 'Arrives even when the app is closed.' : 'Works while the app is open or in the background.') : 'Off. Tap to get a nudge when you forget.') + '</div></div><div class="sr-ico">' + icon(on ? 'check' : 'chevright', 16) + '</div></button>');
       }
     }catch(e){}
     return out;
@@ -2205,15 +2205,38 @@ html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
     var p = getPage(t, id); Object.keys(v).forEach(function(k){ if(p[k] === undefined) p[k] = v[k]; });
     markTouched(t, id); buzz(12); try{ flashSaved('Logged'); }catch(x){} render();
   });
+  /* Reminders that arrive with the app closed (web push). The server only gets: the push address, the reminder time, the time zone and "today already has an entry"; never entries. */
+  var VAPID = 'BLa3G62q9UjgIo8-8b0UIK3lCCEeXzEiLs_n_5YY_cN--1kzOpPIh-2PPv5Sope732K-FDLCTy_RzPoyV0BwAiY';
+  function b64u(u){ var r = atob((u + '='.repeat((4 - u.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for(var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function cloudOk(){ try{ return !!(window.CLOUD && CLOUD.signedIn && CLOUD.signedIn() && CLOUD.api); }catch(e){ return false; } }
+  function pushReady(){ return !!(navigator.serviceWorker && window.PushManager && cloudOk()); }
+  function pushSync(){
+    if(!remOn() || !pushReady()) return Promise.resolve();
+    return navigator.serviceWorker.ready.then(function(r){ return r.pushManager.getSubscription().then(function(s){ return s || r.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64u(VAPID) }); }); }).then(function(s){
+      var j = s.toJSON(); if(!j.endpoint || !j.keys) return;
+      return CLOUD.api('POST', 'rpc/push_save', { p_app:UXK, p_title:NAME, p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_tz:-new Date().getTimezoneOffset(), p_min:usualMin() }).then(function(r){ if(r && r.ok){ jset(K_PS, todayStr()); try{ render(); }catch(e){} } });
+    }).catch(function(){});
+  }
+  function pushOff(){
+    jset(K_PS, null);
+    if(!navigator.serviceWorker || !window.PushManager) return;
+    navigator.serviceWorker.ready.then(function(r){ return r.pushManager.getSubscription(); }).then(function(s){ if(!s) return; var ep = s.endpoint; return s.unsubscribe().then(function(){ if(cloudOk()) CLOUD.api('POST', 'rpc/push_remove', { p_endpoint:ep }); }); }).catch(function(){});
+  }
+  function pushSkip(){
+    if(!remOn() || !pushReady() || jget(K_SK) === todayStr()) return;
+    jset(K_SK, todayStr());
+    navigator.serviceWorker.ready.then(function(r){ return r.pushManager.getSubscription(); }).then(function(s){ if(s) CLOUD.api('POST', 'rpc/push_skip', { p_endpoint:s.endpoint, p_date:todayStr() }); }).catch(function(){});
+  }
   window.LBUX = { toggle:function(on){
     if(!window.Notification) return;
-    if(remOn() && !on){ jset(K_RM, { on:0 }); try{ render(); }catch(e){} return; }
-    Notification.requestPermission().then(function(p){ jset(K_RM, p === 'granted' ? { on:1 } : { on:0, no:1 }); try{ render(); }catch(e){} });
+    if(remOn() && !on){ jset(K_RM, { on:0 }); pushOff(); try{ render(); }catch(e){} return; }
+    Notification.requestPermission().then(function(p){ jset(K_RM, p === 'granted' ? { on:1 } : { on:0, no:1 }); try{ render(); }catch(e){} if(p === 'granted') pushSync(); });
   } };
   /* A quiet local reminder while the app is open or in the background; it never fires once today has an entry. */
   function tick(){
     try{
-      paintSaved(); if(!remOn() || !lateAndEmpty() || jget(K_NF) === todayStr()) return;
+      paintSaved(); if(remOn()){ if(dayHasAny(todayStr())) pushSkip(); else if(jget(K_PS) !== todayStr()) pushSync(); }
+      if(!remOn() || !lateAndEmpty() || jget(K_NF) === todayStr()) return;
       var hh = new Date().getHours(); if(hh >= 22 || hh < 7) return; /* quiet hours: never ping at night */
       jset(K_NF, todayStr());
       var sk = (typeof DB !== 'undefined' && DB.streak) || 0, tone = sk > 1 ? 'Day ' + (sk + 1) + ' is waiting. One tap keeps your ' + sk + '-day streak.' : (hh < 12 ? 'Good morning. Log one thing to start the day.' : 'Nothing logged yet today. One quick entry is enough.');

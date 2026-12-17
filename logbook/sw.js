@@ -1,5 +1,5 @@
 /* logbook engine service worker — build 0666ee3c */
-const CACHE = 'lb-59';
+const CACHE = 'lb-60';
 const SHELL = ["./", "index.html", "shots/clean-boy/home.jpg", "shots/clean-boy/food.jpg", "shots/clean-boy/time.jpg", "shots/clean-boy/stats.jpg", "manifest.webmanifest", "fonts.css", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-192.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "fonts/manrope-latin-400-normal.woff2", "fonts/manrope-latin-500-normal.woff2", "fonts/manrope-latin-600-normal.woff2", "fonts/manrope-latin-700-normal.woff2", "fonts/manrope-latin-ext-400-normal.woff2", "fonts/manrope-latin-ext-500-normal.woff2", "fonts/manrope-latin-ext-600-normal.woff2", "fonts/manrope-vietnamese-400-normal.woff2", "fonts/manrope-vietnamese-500-normal.woff2", "fonts/manrope-vietnamese-600-normal.woff2"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -40,4 +40,10 @@ self.addEventListener('notificationclick', e => {
     const c = list.find(x => x.url.startsWith(self.registration.scope));
     return c ? c.focus() : self.clients.openWindow(to);
   }));
+});
+
+/* Daily reminder sent by the server (web push). Only a title and a generic line; never entries. */
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Clean Routine Co.', { body: d.body || 'Nothing logged yet today. One quick entry is enough.', tag: 'lb-daily', icon: './apple-touch-icon.png', data: { url: d.url || './' } }));
 });
