@@ -847,16 +847,19 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
 /* big screens: bolder type, a tall tilted phone with a halo in the logbook colour, lined up with the page column */
 @media(min-width:900px){
   .hero .hc{padding-top:clamp(64px,21vh,230px)}
-  .hero h1{font-size:clamp(72px,8.4vw,136px);max-width:9ch;line-height:.92}
+  .hero h1{font-size:clamp(60px,6.3vw,104px);max-width:9ch;line-height:.92}
   .hero .lede{font-size:clamp(20px,1.7vw,24px);max-width:30ch;color:var(--ink);opacity:.82}
   .hero .btn{min-height:62px;padding:0 36px;font-size:18px;border-radius:18px}
-  .peek{overflow:visible;right:max(24px,calc((100% - 1180px)/2 + 28px));bottom:-90px;width:390px;height:min(720px,86%);transform:rotate(3.5deg);transform-origin:50% 100%}
-  .peek::before{content:"";position:absolute;z-index:-1;left:-45%;right:-45%;top:-18%;bottom:10%;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in srgb,var(--pk) 70%,#fff) 70%,transparent),transparent 74%);filter:blur(4px)}
-  .peek .pf{height:900px;border-radius:54px 54px 0 0;padding:13px 13px 0;box-shadow:inset 0 0 0 2px #4a514c,0 0 0 1.5px rgba(255,255,255,.14),0 40px 90px -20px rgba(0,0,0,.55)}
-  .peek .ps{border-radius:42px 42px 0 0;padding:0 18px}
-  .peek .pn{height:24px;margin:12px auto 18px}
-  .peek .pc{border-radius:28px;padding:20px 20px 22px}
-  .peek .pc strong{font-size:26px}
+  .peek{overflow:visible;right:max(44px,calc((100% - 1180px)/2 + 28px));top:50%;bottom:auto;width:clamp(320px,27vw,420px);height:auto;padding:0;transform:translateY(-46%)}
+  .peek::before{content:"";position:absolute;z-index:-1;left:-40%;right:-40%;top:-40%;bottom:-40%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pk) 45%,transparent),transparent 72%)}
+  .peek .pf{position:relative;top:auto;left:auto;right:auto;height:auto;padding:18px;border-radius:34px;background:#FBF9F4;box-shadow:0 30px 70px -22px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.05);transform:none}
+  .peek .pf::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:34px;background:color-mix(in srgb,var(--pk) 78%,#fff);transform:translate(16px,16px)}
+  .peek:hover .pf,.peek:focus-visible .pf{transform:translateY(-4px)}
+  .peek .ps{height:auto;border-radius:0;background:none;padding:0}
+  .peek .pn,.peek .pt{display:none}
+  .peek .pc{border-radius:24px;padding:22px 22px 24px}
+  .peek .pc strong{font-size:clamp(22px,1.9vw,28px)}
+  .peek .pr:last-child{margin-bottom:2px}
 }
 /* header Sign in: a quiet link on phones (it stays the only Sign in above the first screen) */
 @media(max-width:560px){.links a:last-child,.links a:last-child:hover{background:transparent;color:var(--ink);padding:9px 10px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}}
