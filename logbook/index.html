@@ -4001,16 +4001,36 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       hapLabel.click();
     }catch(e){}
   }
+  /* 2.9.0: one haptic language. Several older handlers vibrate on their own, so a tick that lands within 45 ms of another is dropped (patterns always play). */
+  try{ if(navigator.vibrate && !navigator.vibrate.__lb){ var ov = navigator.vibrate.bind(navigator), lt = 0; var nv = function(p){ var n = Date.now(); if(!Array.isArray(p) && n - lt < 45) return true; lt = n; return ov(p); }; nv.__lb = 1; navigator.vibrate = nv; } }catch(e){}
+  var lastIos = 0;
   function buzz(p){
     if(!vibOn()) return;
     if(navigator.vibrate){ try{ navigator.vibrate(p || 10); }catch(e){} return; }
+    var n = Date.now(); if(!Array.isArray(p) && n - lastIos < 45) return; lastIos = n;
     iosTap();
     if(Array.isArray(p) && p.length > 2){ setTimeout(iosTap, 90); }
   }
+  window.lbBuzz = buzz;
+  /* Every tap on something tappable gets a light tick; delete / remove / reset get a firmer double. Nothing for text fields, nothing with Reduce motion on. */
+  var calm2 = false; try{ calm2 = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
   document.addEventListener('click', function(e){
-    var t = e.target && e.target.closest ? e.target.closest('.bottom-tabs button,.side-rail button,.f5-fold>button,.f5-look button,.page-tile,.week-day') : null;
-    if(t) buzz(8);
+    if(calm2 || !e.isTrusted) return;
+    var t = e.target && e.target.closest ? e.target.closest('button,[onclick],[role=button],[role=switch],[role=checkbox],label,summary,.checkbox,.week-day,.page-tile') : null;
+    if(!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
+    if(t.tagName === 'LABEL' && t.querySelector('input:not([type=checkbox]):not([type=radio]),textarea,select')) return;
+    var tx = (t.textContent || '').trim().slice(0, 30);
+    if(/danger|destroy/.test(t.className || '') || /^(delete|remove|reset|erase|clear|sign out|log out)\b/i.test(tx)) buzz([14, 46, 14]);
+    else buzz(8);
   }, true);
+  /* Press feel for anything that had no pressed state of its own. :where() keeps it weaker than every existing rule. */
+  try{ var fs2 = document.createElement('style'); fs2.id = 'feel-290';
+    fs2.textContent = ':where(button,[onclick],[role=button],[role=switch],summary,label.row,.checkbox){touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
+      + ':where(button,[role=button],.checkbox,.week-day,.page-tile,summary){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}'
+      + '@media (prefers-reduced-motion:no-preference){:where(button,[onclick],[role=button],summary){transition:transform .14s ease,opacity .14s ease}'
+      + ':where(button,[role=button],summary):not(:disabled):active{transform:scale(.96)}'
+      + ':where([onclick]:not(button)):active{transform:scale(.985);opacity:.9}}';
+    document.head.appendChild(fs2); }catch(e){}
   try{ var fs = window.flashSaved; if(typeof fs === 'function') window.flashSaved = function(){ buzz([12, 30, 18]); tick(); return fs.apply(this, arguments); }; }catch(e){}
 
   /* ---------- look: Light or Dark (the old Glass look is gone) ---------- */
