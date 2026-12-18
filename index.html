@@ -852,10 +852,13 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
   .hero .lede{font-size:clamp(20px,1.7vw,24px);max-width:30ch;color:var(--ink);opacity:.82}
   .hero .btn{min-height:62px;padding:0 36px;font-size:18px;border-radius:18px}
   .peek{overflow:visible;right:max(44px,calc((100% - 1180px)/2 + 28px));top:50%;bottom:auto;width:clamp(270px,19.5vw,360px);aspect-ratio:9/19.5;height:auto;padding:0;transform:translateY(-47%);cursor:pointer}
-  .peek::after{content:"Try it live";position:absolute;bottom:112px;left:50%;margin-left:-52px;z-index:3;padding:9px 16px;border-radius:999px;background:var(--acc);color:#20160a;font-weight:800;font-size:14px;letter-spacing:-.01em;box-shadow:0 12px 28px -10px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .3s;pointer-events:none}
+  .peek::after{content:"Try it live";position:absolute;bottom:112px;left:50%;margin-left:-52px;z-index:3;padding:9px 16px;border-radius:999px;background:var(--acc);color:#20160a;font-weight:800;font-size:14px;letter-spacing:-.01em;box-shadow:0 12px 28px -10px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .3s;pointer-events:none;z-index:4}
   .peek.lit::after,.peek:focus-visible::after{opacity:1;transform:none}
   .peek::before{content:"";position:absolute;z-index:-1;left:-45%;right:-45%;top:-15%;bottom:-15%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pk) 45%,transparent),transparent 72%)}
-  .peek .psb{display:flex}.peek .pbar{display:flex}
+  .peek .psb{display:flex;position:relative;z-index:3}.peek .pbar{display:flex}
+  .peek iframe{position:absolute;left:0;top:46px;border:0;transform-origin:0 0;background:#FBF9F4;z-index:1;color-scheme:light}
+  .peek.live::after{display:none}
+  .peek.live .pt,.peek.live .pc,.peek.live .pr,.peek.live .pbar{visibility:hidden}
   /* iPhone 18 Pro shape: slim titanium frame, Dynamic Island, status bar, the logbook home screen, tab bar, home indicator */
   .peek .pf{position:absolute;inset:0;height:auto;padding:9px;border-radius:56px;background:#17191a;box-shadow:inset 0 0 0 2px #646a66,0 0 0 1.5px rgba(255,255,255,.1),0 14px 22px -16px rgba(0,0,0,.55);transform:none}
   .peek .pf::before{content:"";position:absolute;right:-3px;top:23%;width:3px;height:62px;border-radius:0 3px 3px 0;background:#4b504d;box-shadow:0 -96px 0 #4b504d}
@@ -878,7 +881,7 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
 }
 /* mouse reveal: the card is a faint ghost until the pointer comes near it, then a soft spotlight follows the pointer and shows it */
 @media(min-width:900px) and (hover:hover) and (pointer:fine){
-  .peek{-webkit-mask-image:radial-gradient(circle var(--r,0px) at var(--mx,-999px) var(--my,-999px),#000 38%,rgba(0,0,0,.08) 100%);mask-image:radial-gradient(circle var(--r,0px) at var(--mx,-999px) var(--my,-999px),#000 38%,rgba(0,0,0,.08) 100%)}
+  .peek{-webkit-mask-image:radial-gradient(circle var(--r,0px) at var(--mx,-999px) var(--my,-999px),#000 52%,rgba(0,0,0,.08) 100%);mask-image:radial-gradient(circle var(--r,0px) at var(--mx,-999px) var(--my,-999px),#000 52%,rgba(0,0,0,.08) 100%)}
   .peek:focus-visible{-webkit-mask-image:none;mask-image:none}
   .peek::before{opacity:.0}
 }
@@ -2590,14 +2593,33 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
         if(Math.abs(tr - cr) > .5 || Math.abs(tx - cx) > .5 || Math.abs(ty - cy) > .5) raf = requestAnimationFrame(frame);
       };
       var kick = function(){ if(!raf) raf = requestAnimationFrame(frame); };
-      hero.addEventListener('pointermove', function(e){
+      var move = function(e){
         var r = pk.getBoundingClientRect(), z = (pk.offsetWidth ? r.width / pk.offsetWidth : 1) || 1;
         tx = (e.clientX - r.left) / z; ty = (e.clientY - r.top) / z;
         var dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), over = dx === 0 && dy === 0;
-        tr = over ? 900 : (Math.hypot(dx, dy) < 150 ? 230 : 0);
+        tr = over ? 120 : (Math.hypot(dx, dy) < 120 ? 95 : 0);
         pk.classList.toggle('lit', over); kick();
-      });
+      };
+      hero.addEventListener('pointermove', move);
       hero.addEventListener('pointerleave', function(){ tr = 0; pk.classList.remove('lit'); kick(); });
+      /* The phone shows the real logbook. It is the same page as the demo below (cached), loaded after everything else, only here (mouse + wide screen). */
+      var live = function(){
+        try{ if(navigator.connection && navigator.connection.saveData) return; }catch(e){}
+        var scr = pk.querySelector('.ps'); if(!scr || scr.querySelector('iframe')) return;
+        var f = document.createElement('iframe'); f.title = 'A real logbook: tap anything'; f.setAttribute('tabindex', '0');
+        var fit = function(){ var sc = scr.clientWidth / 390; f.style.width = '390px'; f.style.height = Math.round((scr.clientHeight - 46) / sc) + 'px'; f.style.transform = 'scale(' + sc + ')'; f.dataset.sc = sc; };
+        f.addEventListener('load', function(){
+          fit(); pk.classList.add('live'); pk.removeAttribute('href'); pk.setAttribute('role', 'group'); step('e:hero_live');
+          try{ var w = f.contentWindow;
+            w.addEventListener('pointermove', function(e){ var r = f.getBoundingClientRect(), sc = +f.dataset.sc || 1, z = r.width / 390 || 1; move({ clientX:r.left + e.clientX * z, clientY:r.top + e.clientY * z }); });
+            w.addEventListener('pointerleave', function(){ tr = 0; pk.classList.remove('lit'); kick(); });
+            w.addEventListener('pointerdown', function(){ step('a:hero_live_tap'); }, { once:true });
+          }catch(e){}
+        });
+        window.addEventListener('resize', fit);
+        f.src = 'logbook/?l=' + TRY.cur + '&pv=1&k=tr'; scr.appendChild(f);
+      };
+      if(document.readyState === 'complete') setTimeout(live, 900); else window.addEventListener('load', function(){ setTimeout(live, 900); });
     }
   }
   function walkTick(){
@@ -3104,7 +3126,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   function aRows(list, key, val, max){ var mx = Math.max.apply(null, list.map(function(x){ return Number(x[val]) || 0; }).concat([1])); return list.length ? list.map(function(x){ var v = Number(x[val]) || 0; return '<div class="adfn"><span>' + esc(x[key]) + '</span><div><u style="width:' + Math.max(v / mx * 100, v ? 2 : 0) + '%"></u></div><b>' + aN(v) + '</b></div>'; }).join('') : '<p class="hint">Nothing yet.</p>'; }
   var ACTN = { signout:'Sign out', mode:'Switch between sign in and sign up', forgot:'Forgot password', splan:'Pick a plan', spay:'Subscribe', sjoin:'Get Steady', smanage:'Manage plan', make:'Make a logbook' };
   function aPref(tr, pre, map, lim){ var l = Object.keys(tr || {}).filter(function(k){ return k.indexOf(pre) === 0 && (Number(tr[k]) || 0) > 0; }).map(function(k){ var id = k.slice(pre.length); return { k:(map && map[id]) || id, n:Number(tr[k]) }; }).sort(function(a, b){ return b.n - a.n; }); return l.slice(0, lim || 12); }
-  var JSTEP = { visit:'Arrived', 'e:try_tap_phone':'Tapped the demo phone', 'e:try_tap_pc':'Tapped the demo computer', 'e:try_prompt':'Saw the install offer under the demo', 'a:try_shuffle':'Pressed Show another', 'a:try_cta':'Pressed Get a logbook under the demo', 'a:inst':'Chose a logbook to install', 'a:make':'Make a logbook', 'a:install':'Pressed Install', 'a:minst':'Pressed Install', 'a:signout':'Signed out', 'e:signup_open':'Opened sign-up', 'e:signup':'Made an account', 'e:login_ok':'Signed in', 'e:install_click':'Tapped install', 'e:install_offer':'Browser offered install', 'e:install_ios':'Saw the iPhone how-to', 'e:installed':'Installed', 'e:open_app':'Opened from home screen', 'e:lb_open':'Logbook opened in browser', 'e:log':'Logged something', 'a:hero_cta':'Pressed Get a logbook on the first screen', 'a:hero_peek':'Tapped the logbook peeking up on the first screen', 'e:sheet_phone':'Opened How the Home Screen part works', 'e:sheet_desk':'Opened Open it on your phone (QR)', 'e:sheet_copy':'Copied the link from the phone sheet', 'e:inapp':'Arrived inside an app browser (TikTok, Instagram...)', 'e:inapp_copy':'Copied the link to open it in Safari or Chrome', 'e:inapp_x':'Closed the Open in Safari bar', 'e:first_home':'Opened from the home screen for the first time', 'e:guide_open':'Opened the Add to Home Screen steps', 'e:guide_install':'Pressed Install now', 'e:guide_done':'Said I added it', 'e:guide_later':'Said maybe later to the steps', 'e:tour_after_log':'Was offered the shortcut after the first log', 'e:first_log':'Logged for the first time' };
+  var JSTEP = { visit:'Arrived', 'e:try_tap_phone':'Tapped the demo phone', 'e:try_tap_pc':'Tapped the demo computer', 'e:try_prompt':'Saw the install offer under the demo', 'a:try_shuffle':'Pressed Show another', 'a:try_cta':'Pressed Get a logbook under the demo', 'a:inst':'Chose a logbook to install', 'a:make':'Make a logbook', 'a:install':'Pressed Install', 'a:minst':'Pressed Install', 'a:signout':'Signed out', 'e:signup_open':'Opened sign-up', 'e:signup':'Made an account', 'e:login_ok':'Signed in', 'e:install_click':'Tapped install', 'e:install_offer':'Browser offered install', 'e:install_ios':'Saw the iPhone how-to', 'e:installed':'Installed', 'e:open_app':'Opened from home screen', 'e:lb_open':'Logbook opened in browser', 'e:log':'Logged something', 'a:hero_cta':'Pressed Get a logbook on the first screen', 'a:hero_peek':'Tapped the logbook peeking up on the first screen', 'e:hero_live':'Saw the live phone on the first screen', 'a:hero_live_tap':'Tapped the live phone on the first screen', 'e:sheet_phone':'Opened How the Home Screen part works', 'e:sheet_desk':'Opened Open it on your phone (QR)', 'e:sheet_copy':'Copied the link from the phone sheet', 'e:inapp':'Arrived inside an app browser (TikTok, Instagram...)', 'e:inapp_copy':'Copied the link to open it in Safari or Chrome', 'e:inapp_x':'Closed the Open in Safari bar', 'e:first_home':'Opened from the home screen for the first time', 'e:guide_open':'Opened the Add to Home Screen steps', 'e:guide_install':'Pressed Install now', 'e:guide_done':'Said I added it', 'e:guide_later':'Said maybe later to the steps', 'e:tour_after_log':'Was offered the shortcut after the first log', 'e:first_log':'Logged for the first time' };
   var JED = { hustler:'Hustlers', reading:'Reading', clean:'Clean', sober:'Sober', custom:'Own logbook' };
   function jStep(s){ if(JSTEP[s]) return JSTEP[s]; if(/^e:try_ed_/.test(s)) return 'Was shown the ' + s.slice(9) + ' demo'; var k = String(s).slice(2), a = s.charAt(0); if(a === 'v') return 'Viewed ' + (({ dash:'Dashboard', lb:'a logbook page', library:'Library', create:'Create', account:'Account', steady:'Steady page' })[k] || k); if(a === 'o') return 'Opened ' + (JED[k] || k); if(a === 'a') return 'Pressed ' + (ACTN[k] || k); return s; }
   function jAgo(x){ if(!x) return 'no logs yet'; var m = Math.round((Date.now() - new Date(x).getTime()) / 60000); return m < 2 ? 'just now' : m < 90 ? m + ' min ago' : m < 2160 ? Math.round(m / 60) + ' hours ago' : Math.round(m / 1440) + ' days ago'; }
