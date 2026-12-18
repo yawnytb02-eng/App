@@ -842,6 +842,7 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
 .hero .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
 /* phone rows (drawn, only seen on bigger screens) */
 .peek .pr{display:flex;align-items:center;gap:12px;margin-top:10px;padding:13px 14px;border-radius:18px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.07);color:#1b1a17;font-size:14.5px}
+.peek .psb,.peek .pbar{display:none}
 .peek .pr i{flex:none;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--pk) 26%,#fff);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pk) 70%,#fff)}
 .peek .pr b{flex:1;font-weight:700;letter-spacing:-.01em}.peek .pr em{font-style:normal;font-weight:700;font-size:13px;color:var(--pk)}
 /* big screens: bolder type, a tall tilted phone with a halo in the logbook colour, lined up with the page column */
@@ -850,17 +851,30 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
   .hero h1{font-size:clamp(60px,6.3vw,104px);max-width:9ch;line-height:.92}
   .hero .lede{font-size:clamp(20px,1.7vw,24px);max-width:30ch;color:var(--ink);opacity:.82}
   .hero .btn{min-height:62px;padding:0 36px;font-size:18px;border-radius:18px}
-  .peek{overflow:visible;right:max(44px,calc((100% - 1180px)/2 + 28px));top:50%;bottom:auto;width:clamp(340px,28vw,460px);height:auto;padding:0;transform:translateY(-46%);cursor:pointer}
-  .peek::after{content:"Try it live";position:absolute;top:30px;right:32px;z-index:3;padding:10px 18px;border-radius:999px;background:var(--acc);color:#20160a;font-weight:800;font-size:15px;letter-spacing:-.01em;box-shadow:0 12px 28px -10px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .3s;pointer-events:none}
+  .peek{overflow:visible;right:max(44px,calc((100% - 1180px)/2 + 28px));top:50%;bottom:auto;width:clamp(270px,19.5vw,360px);aspect-ratio:9/19.5;height:auto;padding:0;transform:translateY(-47%);cursor:pointer}
+  .peek::after{content:"Try it live";position:absolute;bottom:112px;left:50%;margin-left:-52px;z-index:3;padding:9px 16px;border-radius:999px;background:var(--acc);color:#20160a;font-weight:800;font-size:14px;letter-spacing:-.01em;box-shadow:0 12px 28px -10px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .3s;pointer-events:none}
   .peek.lit::after,.peek:focus-visible::after{opacity:1;transform:none}
-  .peek::before{content:"";position:absolute;z-index:-1;left:-40%;right:-40%;top:-40%;bottom:-40%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pk) 45%,transparent),transparent 72%)}
-  .peek .pf{position:relative;top:auto;left:auto;right:auto;height:auto;padding:18px;border-radius:34px;background:#FBF9F4;box-shadow:0 30px 70px -22px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.05);transform:none}
-  .peek .pf::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:34px;background:color-mix(in srgb,var(--pk) 78%,#fff);transform:translate(16px,16px)}
-    .peek .ps{height:auto;border-radius:0;background:none;padding:0}
-  .peek .pn,.peek .pt{display:none}
-  .peek .pc{border-radius:24px;padding:22px 22px 24px}
-  .peek .pc strong{font-size:clamp(22px,1.9vw,28px)}
-  .peek .pr:last-child{margin-bottom:2px}
+  .peek::before{content:"";position:absolute;z-index:-1;left:-45%;right:-45%;top:-15%;bottom:-15%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pk) 45%,transparent),transparent 72%)}
+  .peek .psb{display:flex}.peek .pbar{display:flex}
+  /* iPhone 18 Pro shape: slim titanium frame, Dynamic Island, status bar, the logbook home screen, tab bar, home indicator */
+  .peek .pf{position:absolute;inset:0;height:auto;padding:9px;border-radius:56px;background:#17191a;box-shadow:inset 0 0 0 2px #646a66,0 0 0 1.5px rgba(255,255,255,.1),0 14px 22px -16px rgba(0,0,0,.55);transform:none}
+  .peek .pf::before{content:"";position:absolute;right:-3px;top:23%;width:3px;height:62px;border-radius:0 3px 3px 0;background:#4b504d;box-shadow:0 -96px 0 #4b504d}
+  .peek .pf::after{content:"";position:absolute;left:-3px;top:19%;width:3px;height:34px;border-radius:3px 0 0 3px;background:#4b504d;box-shadow:0 52px 0 #4b504d,0 108px 0 #4b504d}
+  .peek .ps{position:relative;height:100%;border-radius:47px;background:#FBF9F4;padding:0 16px;overflow:hidden}
+  .peek .pn{position:absolute;top:11px;left:50%;width:31%;height:27px;margin:0;border-radius:14px;transform:translateX(-50%);z-index:2}
+  .peek .psb{display:flex;align-items:center;justify-content:space-between;height:50px;padding:6px 10px 0 10px;color:#1b1a17;font-size:15px}
+  .peek .psb b{font-weight:700;letter-spacing:-.01em}
+  .peek .psi{display:flex;align-items:center;gap:6px}
+  .peek .sg{width:18px;height:11px;background:linear-gradient(#1b1a17,#1b1a17) 0 100%/3px 4px no-repeat,linear-gradient(#1b1a17,#1b1a17) 5px 100%/3px 6px no-repeat,linear-gradient(#1b1a17,#1b1a17) 10px 100%/3px 8px no-repeat,linear-gradient(#1b1a17,#1b1a17) 15px 100%/3px 11px no-repeat}
+  .peek .bt{width:25px;height:12px;border-radius:4px;box-shadow:inset 0 0 0 1.4px rgba(27,26,23,.45);background:linear-gradient(#1b1a17,#1b1a17) 2px 2px/17px 8px no-repeat}
+  .peek .pt{margin:4px 0 14px}
+  .peek .pc{border-radius:26px;padding:18px 18px 20px}
+  .peek .pc strong{font-size:clamp(20px,1.6vw,25px)}
+  .peek .pr{margin-top:9px;padding:12px 13px;font-size:14px}
+  .peek .pbar{position:absolute;left:0;right:0;bottom:0;height:88px;display:flex;justify-content:space-around;align-items:flex-start;padding:16px 26px 0;background:rgba(251,249,244,.92);box-shadow:0 -1px 0 rgba(0,0,0,.07);backdrop-filter:blur(8px)}
+  .peek .pbar i{width:26px;height:26px;border-radius:8px;background:rgba(27,26,23,.14)}
+  .peek .pbar i.on{background:var(--pk)}
+  .peek .pbar u{position:absolute;left:50%;bottom:8px;width:34%;height:5px;margin-left:-17%;border-radius:3px;background:#1b1a17}
 }
 /* mouse reveal: the card is a faint ghost until the pointer comes near it, then a soft spotlight follows the pointer and shows it */
 @media(min-width:900px) and (hover:hover) and (pointer:fine){
@@ -921,7 +935,7 @@ html[data-tone=night] .sht{background:#3a2f26}
       + '<div class="row"><a class="btn" id="hcta" href="#choose">Get a logbook</a><button type="button" class="hlink" id="hphone" hidden>Open it on your phone</button></div>'
       + '<p class="hnote">Pick one, make a free account, log your first day. <button type="button" class="hlink sm" id="hhow" hidden>How the Home Screen part works</button></p>'
       + '<p class="price" id="price"><b>Free to use.</b> Optional Steady sync: $29 a year, $4.99 a month, or $49 once.</p></div></div>'
-      + '<a class="peek" id="peek" href="#try" aria-label="Try the real logbook, just below"><div class="pf"><div class="ps"><i class="pn"></i><div class="pt"><b class="p1"></b><span class="p2"></span><b class="p1"></b></div><div class="pc"><small id="pkn">Clean Boy &middot; Logbook</small><strong id="pkd"></strong><span>0 day streak &nbsp; 0 logged</span></div><div class="pr"><i></i><b>Skincare, morning</b><em>1/3</em></div><div class="pr"><i></i><b>Walk, 20 min</b><em>Done</em></div><div class="pr"><i></i><b>Read 10 pages</b><em>0/1</em></div><div class="pr"><i></i><b>Water, 2 litres</b><em>3/8</em></div></div></div></a><div class="fade"></div></section>'
+      + '<a class="peek" id="peek" href="#try" aria-label="Try the real logbook, just below"><div class="pf"><div class="ps"><i class="pn"></i><div class="psb"><b>9:41</b><span class="psi"><i class="sg"></i><i class="bt"></i></span></div><div class="pt"><b class="p1"></b><span class="p2"></span><b class="p1"></b></div><div class="pc"><small id="pkn">Clean Boy &middot; Logbook</small><strong id="pkd"></strong><span>0 day streak &nbsp; 0 logged</span></div><div class="pr"><i></i><b>Skincare, morning</b><em>1/3</em></div><div class="pr"><i></i><b>Walk, 20 min</b><em>Done</em></div><div class="pr"><i></i><b>Read 10 pages</b><em>0/1</em></div><div class="pr"><i></i><b>Water, 2 litres</b><em>3/8</em></div><div class="pr"><i></i><b>Stretch, 10 min</b><em>0/1</em></div><div class="pr"><i></i><b>Evening journal</b><em>0/1</em></div><div class="pbar"><i></i><i class="on"></i><i></i><i></i><u></u></div></div></div></a><div class="fade"></div></section>'
   };
   var tone = st('lbs-tone'); if(tone !== 'day' && tone !== 'night') tone = (W.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'night' : 'day';
   var id = st('lbs-theme'); if(!W.__PAL[id]) id = 'clean-boy';
