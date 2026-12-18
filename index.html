@@ -850,10 +850,9 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
   .hero h1{font-size:clamp(60px,6.3vw,104px);max-width:9ch;line-height:.92}
   .hero .lede{font-size:clamp(20px,1.7vw,24px);max-width:30ch;color:var(--ink);opacity:.82}
   .hero .btn{min-height:62px;padding:0 36px;font-size:18px;border-radius:18px}
-  .peek{overflow:visible;right:clamp(-30px,1vw,40px);top:auto;bottom:clamp(-150px,-8vw,-70px);width:clamp(300px,23vw,370px);height:auto;padding:0;transform:rotate(-45deg);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.2,.9,.25,1.15),bottom .45s cubic-bezier(.2,.9,.25,1.15);cursor:pointer}
-  .peek:hover,.peek:focus-visible{transform:translate(-30px,-120px) rotate(-12deg) scale(1.05)}
-  .peek::after{content:"Try it live";position:absolute;top:-16px;left:-24px;z-index:3;padding:10px 18px;border-radius:999px;background:var(--acc);color:#20160a;font-weight:800;font-size:15px;letter-spacing:-.01em;box-shadow:0 12px 28px -10px rgba(0,0,0,.45);opacity:0;transform:translateY(10px) rotate(0deg);transition:opacity .25s .1s,transform .3s .1s}
-  .peek:hover::after,.peek:focus-visible::after{opacity:1;transform:none}
+  .peek{overflow:visible;right:max(44px,calc((100% - 1180px)/2 + 28px));top:50%;bottom:auto;width:clamp(340px,28vw,460px);height:auto;padding:0;transform:translateY(-46%);cursor:pointer}
+  .peek::after{content:"Try it live";position:absolute;top:30px;right:32px;z-index:3;padding:10px 18px;border-radius:999px;background:var(--acc);color:#20160a;font-weight:800;font-size:15px;letter-spacing:-.01em;box-shadow:0 12px 28px -10px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .3s;pointer-events:none}
+  .peek.lit::after,.peek:focus-visible::after{opacity:1;transform:none}
   .peek::before{content:"";position:absolute;z-index:-1;left:-40%;right:-40%;top:-40%;bottom:-40%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pk) 45%,transparent),transparent 72%)}
   .peek .pf{position:relative;top:auto;left:auto;right:auto;height:auto;padding:18px;border-radius:34px;background:#FBF9F4;box-shadow:0 30px 70px -22px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.05);transform:none}
   .peek .pf::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:34px;background:color-mix(in srgb,var(--pk) 78%,#fff);transform:translate(16px,16px)}
@@ -862,6 +861,12 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
   .peek .pc{border-radius:24px;padding:22px 22px 24px}
   .peek .pc strong{font-size:clamp(22px,1.9vw,28px)}
   .peek .pr:last-child{margin-bottom:2px}
+}
+/* mouse reveal: the card is a faint ghost until the pointer comes near it, then a soft spotlight follows the pointer and shows it */
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+  .peek{-webkit-mask-image:radial-gradient(circle var(--r,0px) at var(--mx,-999px) var(--my,-999px),#000 38%,rgba(0,0,0,.08) 100%);mask-image:radial-gradient(circle var(--r,0px) at var(--mx,-999px) var(--my,-999px),#000 38%,rgba(0,0,0,.08) 100%)}
+  .peek:focus-visible{-webkit-mask-image:none;mask-image:none}
+  .peek::before{opacity:.0}
 }
 /* header Sign in: a quiet link on phones (it stays the only Sign in above the first screen) */
 @media(max-width:560px){.links a:last-child,.links a:last-child:hover{background:transparent;color:var(--ink);padding:9px 10px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}}
@@ -2561,6 +2566,25 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     if(phone){ if(hw) hw.hidden = false; } else if(ph){ ph.hidden = false; }
     if(ph) ph.addEventListener('click', function(){ openSheet('desk'); });
     if(hw) hw.addEventListener('click', function(){ openSheet('phone'); });
+    /* Mouse reveal (computers only): the card is a faint ghost until the pointer comes near; a soft spotlight follows the pointer, and over the card it opens fully. */
+    if(window.matchMedia && matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches){
+      var pk = $('peek'), tx = -999, ty = -999, cx = -999, cy = -999, tr = 0, cr = 0, raf = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var frame = function(){
+        raf = 0; var k = calm ? 1 : .18;
+        if(cx < -900){ cx = tx; cy = ty; } cx += (tx - cx) * k; cy += (ty - cy) * k; cr += (tr - cr) * k;
+        pk.style.setProperty('--mx', cx.toFixed(1) + 'px'); pk.style.setProperty('--my', cy.toFixed(1) + 'px'); pk.style.setProperty('--r', Math.max(0, cr).toFixed(1) + 'px');
+        if(Math.abs(tr - cr) > .5 || Math.abs(tx - cx) > .5 || Math.abs(ty - cy) > .5) raf = requestAnimationFrame(frame);
+      };
+      var kick = function(){ if(!raf) raf = requestAnimationFrame(frame); };
+      hero.addEventListener('pointermove', function(e){
+        var r = pk.getBoundingClientRect(), z = (pk.offsetWidth ? r.width / pk.offsetWidth : 1) || 1;
+        tx = (e.clientX - r.left) / z; ty = (e.clientY - r.top) / z;
+        var dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), over = dx === 0 && dy === 0;
+        tr = over ? 900 : (Math.hypot(dx, dy) < 150 ? 230 : 0);
+        pk.classList.toggle('lit', over); kick();
+      });
+      hero.addEventListener('pointerleave', function(){ tr = 0; pk.classList.remove('lit'); kick(); });
+    }
   }
   function walkTick(){
     var w = $('walk'); if(!w) return; if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
