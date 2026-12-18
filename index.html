@@ -859,6 +859,13 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
   .peek iframe{position:absolute;left:0;top:46px;border:0;transform-origin:0 0;background:#FBF9F4;z-index:1;color-scheme:light;pointer-events:none}
   .peek.live::after{display:none}
   .peek.live .pt,.peek.live .pc,.peek.live .pr,.peek.live .pbar{visibility:hidden}
+  @media (hover:hover) and (pointer:fine){
+    /* standard loading screen until the real one is ready: no stand-in content */
+    .peek .pt,.peek .pc,.peek .pr,.peek .pbar{visibility:hidden}
+    .peek .ps{background:#FBF9F4}
+    .peek .ps::after{content:"";position:absolute;left:50%;top:52%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid rgba(32,22,10,.14);border-top-color:#20160a;animation:spin .8s linear infinite;z-index:2}
+    .peek.live .ps::after{display:none}
+  }
   /* iPhone 18 Pro shape: slim titanium frame, Dynamic Island, status bar, the logbook home screen, tab bar, home indicator */
   .peek .pf{position:absolute;inset:0;height:auto;padding:9px;border-radius:56px;background:#17191a;box-shadow:inset 0 0 0 2px #646a66,0 0 0 1.5px rgba(255,255,255,.1),0 14px 22px -16px rgba(0,0,0,.55);transform:none}
   .peek .pf::before{content:"";position:absolute;right:-3px;top:23%;width:3px;height:62px;border-radius:0 3px 3px 0;background:#4b504d;box-shadow:0 -96px 0 #4b504d}
