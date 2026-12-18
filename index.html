@@ -832,8 +832,31 @@ html[data-tone=night] .hero .hbg{filter:invert(1);mix-blend-mode:screen;opacity:
 .peek .pc span{display:block;margin-top:10px;font-size:13px;font-weight:600;opacity:.9}
 @media(min-width:900px){
   .hero .hc{padding-top:clamp(56px,14vh,150px)}
-  .peek{position:absolute;right:max(32px,7vw);bottom:0;margin:0;width:340px;height:min(330px,40vh);padding-top:0}
+  .peek{position:absolute;margin:0;padding-top:0}
   .peek .pf{top:0}
+}
+/* bold: the second line of the headline and the button carry the logbook colour, on every screen */
+.hero .ln:nth-child(2){color:var(--acc)}
+html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78%,#000)}
+.hero .btn{background:var(--acc);color:#20160a;border-color:var(--acc);box-shadow:0 14px 34px -10px color-mix(in srgb,var(--acc) 80%,transparent)}
+.hero .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+/* phone rows (drawn, only seen on bigger screens) */
+.peek .pr{display:flex;align-items:center;gap:12px;margin-top:10px;padding:13px 14px;border-radius:18px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.07);color:#1b1a17;font-size:14.5px}
+.peek .pr i{flex:none;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--pk) 26%,#fff);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pk) 70%,#fff)}
+.peek .pr b{flex:1;font-weight:700;letter-spacing:-.01em}.peek .pr em{font-style:normal;font-weight:700;font-size:13px;color:var(--pk)}
+/* big screens: bolder type, a tall tilted phone with a halo in the logbook colour, lined up with the page column */
+@media(min-width:900px){
+  .hero .hc{padding-top:clamp(64px,21vh,230px)}
+  .hero h1{font-size:clamp(72px,8.4vw,136px);max-width:9ch;line-height:.92}
+  .hero .lede{font-size:clamp(20px,1.7vw,24px);max-width:30ch;color:var(--ink);opacity:.82}
+  .hero .btn{min-height:62px;padding:0 36px;font-size:18px;border-radius:18px}
+  .peek{overflow:visible;right:max(24px,calc((100% - 1180px)/2 + 28px));bottom:-90px;width:390px;height:min(720px,86%);transform:rotate(3.5deg);transform-origin:50% 100%}
+  .peek::before{content:"";position:absolute;z-index:-1;left:-45%;right:-45%;top:-18%;bottom:10%;background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in srgb,var(--pk) 70%,#fff) 70%,transparent),transparent 74%);filter:blur(4px)}
+  .peek .pf{height:900px;border-radius:54px 54px 0 0;padding:13px 13px 0;box-shadow:inset 0 0 0 2px #4a514c,0 0 0 1.5px rgba(255,255,255,.14),0 40px 90px -20px rgba(0,0,0,.55)}
+  .peek .ps{border-radius:42px 42px 0 0;padding:0 18px}
+  .peek .pn{height:24px;margin:12px auto 18px}
+  .peek .pc{border-radius:28px;padding:20px 20px 22px}
+  .peek .pc strong{font-size:26px}
 }
 /* header Sign in: a quiet link on phones (it stays the only Sign in above the first screen) */
 @media(max-width:560px){.links a:last-child,.links a:last-child:hover{background:transparent;color:var(--ink);padding:9px 10px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}}
@@ -888,7 +911,7 @@ html[data-tone=night] .sht{background:#3a2f26}
       + '<div class="row"><a class="btn" id="hcta" href="#choose">Get a logbook</a><button type="button" class="hlink" id="hphone" hidden>Open it on your phone</button></div>'
       + '<p class="hnote">Pick one, make a free account, log your first day. <button type="button" class="hlink sm" id="hhow" hidden>How the Home Screen part works</button></p>'
       + '<p class="price" id="price"><b>Free to use.</b> Optional Steady sync: $29 a year, $4.99 a month, or $49 once.</p></div></div>'
-      + '<a class="peek" id="peek" href="#try" aria-label="Try the real logbook, just below"><div class="pf"><div class="ps"><i class="pn"></i><div class="pt"><b class="p1"></b><span class="p2"></span><b class="p1"></b></div><div class="pc"><small id="pkn">Clean Boy &middot; Logbook</small><strong id="pkd"></strong><span>0 day streak &nbsp; 0 logged</span></div></div></div></a><div class="fade"></div></section>'
+      + '<a class="peek" id="peek" href="#try" aria-label="Try the real logbook, just below"><div class="pf"><div class="ps"><i class="pn"></i><div class="pt"><b class="p1"></b><span class="p2"></span><b class="p1"></b></div><div class="pc"><small id="pkn">Clean Boy &middot; Logbook</small><strong id="pkd"></strong><span>0 day streak &nbsp; 0 logged</span></div><div class="pr"><i></i><b>Skincare, morning</b><em>1/3</em></div><div class="pr"><i></i><b>Walk, 20 min</b><em>Done</em></div><div class="pr"><i></i><b>Read 10 pages</b><em>0/1</em></div><div class="pr"><i></i><b>Water, 2 litres</b><em>3/8</em></div></div></div></a><div class="fade"></div></section>'
   };
   var tone = st('lbs-tone'); if(tone !== 'day' && tone !== 'night') tone = (W.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'night' : 'day';
   var id = st('lbs-theme'); if(!W.__PAL[id]) id = 'clean-boy';
