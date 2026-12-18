@@ -856,7 +856,7 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
   .peek.lit::after,.peek:focus-visible::after{opacity:1;transform:none}
   .peek::before{content:"";position:absolute;z-index:-1;left:-45%;right:-45%;top:-15%;bottom:-15%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pk) 45%,transparent),transparent 72%)}
   .peek .psb{display:flex;position:relative;z-index:3}.peek .pbar{display:flex}
-  .peek iframe{position:absolute;left:0;top:46px;border:0;transform-origin:0 0;background:#FBF9F4;z-index:1;color-scheme:light}
+  .peek iframe{position:absolute;left:0;top:46px;border:0;transform-origin:0 0;background:#FBF9F4;z-index:1;color-scheme:light;pointer-events:none}
   .peek.live::after{display:none}
   .peek.live .pt,.peek.live .pc,.peek.live .pr,.peek.live .pbar{visibility:hidden}
   /* iPhone 18 Pro shape: slim titanium frame, Dynamic Island, status bar, the logbook home screen, tab bar, home indicator */
@@ -2583,44 +2583,45 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     if(phone){ if(hw) hw.hidden = false; } else if(ph){ ph.hidden = false; }
     if(ph) ph.addEventListener('click', function(){ openSheet('desk'); });
     if(hw) hw.addEventListener('click', function(){ openSheet('phone'); });
-    /* Mouse reveal (computers only): the card is a faint ghost until the pointer comes near; a soft spotlight follows the pointer, and over the card it opens fully. */
-    if(window.matchMedia && matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches){
-      var pk = $('peek'), tx = -999, ty = -999, cx = -999, cy = -999, tr = 0, cr = 0, raf = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var frame = function(){
-        raf = 0; var k = calm ? 1 : .18;
-        if(cx < -900){ cx = tx; cy = ty; } cx += (tx - cx) * k; cy += (ty - cy) * k; cr += (tr - cr) * k;
-        pk.style.setProperty('--mx', cx.toFixed(1) + 'px'); pk.style.setProperty('--my', cy.toFixed(1) + 'px'); pk.style.setProperty('--r', Math.max(0, cr).toFixed(1) + 'px');
-        if(Math.abs(tr - cr) > .5 || Math.abs(tx - cx) > .5 || Math.abs(ty - cy) > .5) raf = requestAnimationFrame(frame);
-      };
-      var kick = function(){ if(!raf) raf = requestAnimationFrame(frame); };
-      var move = function(e){
-        var r = pk.getBoundingClientRect(), z = (pk.offsetWidth ? r.width / pk.offsetWidth : 1) || 1;
-        tx = (e.clientX - r.left) / z; ty = (e.clientY - r.top) / z;
-        var dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), over = dx === 0 && dy === 0;
-        tr = over ? 120 : (Math.hypot(dx, dy) < 120 ? 95 : 0);
-        pk.classList.toggle('lit', over); kick();
-      };
-      hero.addEventListener('pointermove', move);
-      hero.addEventListener('pointerleave', function(){ tr = 0; pk.classList.remove('lit'); kick(); });
-      /* The phone shows the real logbook. It is the same page as the demo below (cached), loaded after everything else, only here (mouse + wide screen). */
-      var live = function(){
-        try{ if(navigator.connection && navigator.connection.saveData) return; }catch(e){}
-        var scr = pk.querySelector('.ps'); if(!scr || scr.querySelector('iframe')) return;
-        var f = document.createElement('iframe'); f.title = 'A real logbook: tap anything'; f.setAttribute('tabindex', '0');
-        var fit = function(){ var sc = scr.clientWidth / 390; f.style.width = '390px'; f.style.height = Math.round((scr.clientHeight - 46) / sc) + 'px'; f.style.transform = 'scale(' + sc + ')'; f.dataset.sc = sc; };
-        f.addEventListener('load', function(){
-          fit(); pk.classList.add('live'); pk.removeAttribute('href'); pk.setAttribute('role', 'group'); step('e:hero_live');
-          try{ var w = f.contentWindow;
-            w.addEventListener('pointermove', function(e){ var r = f.getBoundingClientRect(), sc = +f.dataset.sc || 1, z = r.width / 390 || 1; move({ clientX:r.left + e.clientX * z, clientY:r.top + e.clientY * z }); });
-            w.addEventListener('pointerleave', function(){ tr = 0; pk.classList.remove('lit'); kick(); });
-            w.addEventListener('pointerdown', function(){ step('a:hero_live_tap'); }, { once:true });
-          }catch(e){}
-        });
-        window.addEventListener('resize', fit);
-        f.src = 'logbook/?l=' + TRY.cur + '&pv=1&k=tr'; scr.appendChild(f);
-      };
-      if(document.readyState === 'complete') setTimeout(live, 900); else window.addEventListener('load', function(){ setTimeout(live, 900); });
-    }
+    heroReveal(hero);
+    heroLive();
+  }
+
+  /* ---- First-screen phone, part 1: the mouse reveal. Computers with a mouse only. The phone is a faint ghost; a small spot follows the cursor. Nothing here touches the phone's content. ---- */
+  function heroReveal(hero){
+    if(!(window.matchMedia && matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches)) return;
+    var pk = $('peek'), tx = -999, ty = -999, cx = -999, cy = -999, tr = 0, cr = 0, raf = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var frame = function(){
+      raf = 0; var k = calm ? 1 : .18;
+      if(cx < -900){ cx = tx; cy = ty; } cx += (tx - cx) * k; cy += (ty - cy) * k; cr += (tr - cr) * k;
+      pk.style.setProperty('--mx', cx.toFixed(1) + 'px'); pk.style.setProperty('--my', cy.toFixed(1) + 'px'); pk.style.setProperty('--r', Math.max(0, cr).toFixed(1) + 'px');
+      if(Math.abs(tr - cr) > .5 || Math.abs(tx - cx) > .5 || Math.abs(ty - cy) > .5) raf = requestAnimationFrame(frame);
+    };
+    var kick = function(){ if(!raf) raf = requestAnimationFrame(frame); };
+    hero.addEventListener('pointermove', function(e){
+      var r = pk.getBoundingClientRect(), z = (pk.offsetWidth ? r.width / pk.offsetWidth : 1) || 1;
+      tx = (e.clientX - r.left) / z; ty = (e.clientY - r.top) / z;
+      var dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), over = dx === 0 && dy === 0;
+      tr = over ? 120 : (Math.hypot(dx, dy) < 120 ? 95 : 0);
+      pk.classList.toggle('lit', over); kick();
+    });
+    hero.addEventListener('pointerleave', function(){ tr = 0; pk.classList.remove('lit'); kick(); });
+  }
+
+  /* ---- First-screen phone, part 2: the real screen. A picture of the real logbook (same edition as the demo), not touchable: a click anywhere on the phone goes to the interactive demo below (the link on the phone). Separate from the demo code. Computers with a mouse only. ---- */
+  function heroLive(){
+    if(!(window.matchMedia && matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches)) return;
+    try{ if(navigator.connection && navigator.connection.saveData) return; }catch(e){}
+    var pk = $('peek'), scr = pk && pk.querySelector('.ps'); if(!scr) return;
+    var make = function(){
+      if(scr.querySelector('iframe')) return;
+      var f = document.createElement('iframe'); f.title = ''; f.setAttribute('aria-hidden', 'true'); f.setAttribute('tabindex', '-1');
+      var fit = function(){ var sc = scr.clientWidth / 390; f.style.width = '390px'; f.style.height = Math.round((scr.clientHeight - 46) / sc) + 'px'; f.style.transform = 'scale(' + sc + ')'; };
+      f.addEventListener('load', function(){ fit(); pk.classList.add('live'); step('e:hero_live'); });
+      window.addEventListener('resize', fit);
+      f.src = 'logbook/?l=' + TRY.cur + '&pv=1&k=hp'; scr.appendChild(f);
+    };
+    if(document.readyState === 'complete') setTimeout(make, 900); else window.addEventListener('load', function(){ setTimeout(make, 900); });
   }
   function walkTick(){
     var w = $('walk'); if(!w) return; if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -3126,7 +3127,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
   function aRows(list, key, val, max){ var mx = Math.max.apply(null, list.map(function(x){ return Number(x[val]) || 0; }).concat([1])); return list.length ? list.map(function(x){ var v = Number(x[val]) || 0; return '<div class="adfn"><span>' + esc(x[key]) + '</span><div><u style="width:' + Math.max(v / mx * 100, v ? 2 : 0) + '%"></u></div><b>' + aN(v) + '</b></div>'; }).join('') : '<p class="hint">Nothing yet.</p>'; }
   var ACTN = { signout:'Sign out', mode:'Switch between sign in and sign up', forgot:'Forgot password', splan:'Pick a plan', spay:'Subscribe', sjoin:'Get Steady', smanage:'Manage plan', make:'Make a logbook' };
   function aPref(tr, pre, map, lim){ var l = Object.keys(tr || {}).filter(function(k){ return k.indexOf(pre) === 0 && (Number(tr[k]) || 0) > 0; }).map(function(k){ var id = k.slice(pre.length); return { k:(map && map[id]) || id, n:Number(tr[k]) }; }).sort(function(a, b){ return b.n - a.n; }); return l.slice(0, lim || 12); }
-  var JSTEP = { visit:'Arrived', 'e:try_tap_phone':'Tapped the demo phone', 'e:try_tap_pc':'Tapped the demo computer', 'e:try_prompt':'Saw the install offer under the demo', 'a:try_shuffle':'Pressed Show another', 'a:try_cta':'Pressed Get a logbook under the demo', 'a:inst':'Chose a logbook to install', 'a:make':'Make a logbook', 'a:install':'Pressed Install', 'a:minst':'Pressed Install', 'a:signout':'Signed out', 'e:signup_open':'Opened sign-up', 'e:signup':'Made an account', 'e:login_ok':'Signed in', 'e:install_click':'Tapped install', 'e:install_offer':'Browser offered install', 'e:install_ios':'Saw the iPhone how-to', 'e:installed':'Installed', 'e:open_app':'Opened from home screen', 'e:lb_open':'Logbook opened in browser', 'e:log':'Logged something', 'a:hero_cta':'Pressed Get a logbook on the first screen', 'a:hero_peek':'Tapped the logbook peeking up on the first screen', 'e:hero_live':'Saw the live phone on the first screen', 'a:hero_live_tap':'Tapped the live phone on the first screen', 'e:sheet_phone':'Opened How the Home Screen part works', 'e:sheet_desk':'Opened Open it on your phone (QR)', 'e:sheet_copy':'Copied the link from the phone sheet', 'e:inapp':'Arrived inside an app browser (TikTok, Instagram...)', 'e:inapp_copy':'Copied the link to open it in Safari or Chrome', 'e:inapp_x':'Closed the Open in Safari bar', 'e:first_home':'Opened from the home screen for the first time', 'e:guide_open':'Opened the Add to Home Screen steps', 'e:guide_install':'Pressed Install now', 'e:guide_done':'Said I added it', 'e:guide_later':'Said maybe later to the steps', 'e:tour_after_log':'Was offered the shortcut after the first log', 'e:first_log':'Logged for the first time' };
+  var JSTEP = { visit:'Arrived', 'e:try_tap_phone':'Tapped the demo phone', 'e:try_tap_pc':'Tapped the demo computer', 'e:try_prompt':'Saw the install offer under the demo', 'a:try_shuffle':'Pressed Show another', 'a:try_cta':'Pressed Get a logbook under the demo', 'a:inst':'Chose a logbook to install', 'a:make':'Make a logbook', 'a:install':'Pressed Install', 'a:minst':'Pressed Install', 'a:signout':'Signed out', 'e:signup_open':'Opened sign-up', 'e:signup':'Made an account', 'e:login_ok':'Signed in', 'e:install_click':'Tapped install', 'e:install_offer':'Browser offered install', 'e:install_ios':'Saw the iPhone how-to', 'e:installed':'Installed', 'e:open_app':'Opened from home screen', 'e:lb_open':'Logbook opened in browser', 'e:log':'Logged something', 'a:hero_cta':'Pressed Get a logbook on the first screen', 'a:hero_peek':'Tapped the logbook peeking up on the first screen', 'e:hero_live':'Saw the live phone on the first screen', 'e:sheet_phone':'Opened How the Home Screen part works', 'e:sheet_desk':'Opened Open it on your phone (QR)', 'e:sheet_copy':'Copied the link from the phone sheet', 'e:inapp':'Arrived inside an app browser (TikTok, Instagram...)', 'e:inapp_copy':'Copied the link to open it in Safari or Chrome', 'e:inapp_x':'Closed the Open in Safari bar', 'e:first_home':'Opened from the home screen for the first time', 'e:guide_open':'Opened the Add to Home Screen steps', 'e:guide_install':'Pressed Install now', 'e:guide_done':'Said I added it', 'e:guide_later':'Said maybe later to the steps', 'e:tour_after_log':'Was offered the shortcut after the first log', 'e:first_log':'Logged for the first time' };
   var JED = { hustler:'Hustlers', reading:'Reading', clean:'Clean', sober:'Sober', custom:'Own logbook' };
   function jStep(s){ if(JSTEP[s]) return JSTEP[s]; if(/^e:try_ed_/.test(s)) return 'Was shown the ' + s.slice(9) + ' demo'; var k = String(s).slice(2), a = s.charAt(0); if(a === 'v') return 'Viewed ' + (({ dash:'Dashboard', lb:'a logbook page', library:'Library', create:'Create', account:'Account', steady:'Steady page' })[k] || k); if(a === 'o') return 'Opened ' + (JED[k] || k); if(a === 'a') return 'Pressed ' + (ACTN[k] || k); return s; }
   function jAgo(x){ if(!x) return 'no logs yet'; var m = Math.round((Date.now() - new Date(x).getTime()) / 60000); return m < 2 ? 'just now' : m < 90 ? m + ' min ago' : m < 2160 ? Math.round(m / 60) + ' hours ago' : Math.round(m / 1440) + ' days ago'; }
