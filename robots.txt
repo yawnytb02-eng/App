@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /logbook/
+Disallow: /backend/
+
+Sitemap: https://cleanroutineco.app/sitemap.xml
