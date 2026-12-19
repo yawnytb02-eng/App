@@ -4029,7 +4029,8 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       + ':where(button,[role=button],.checkbox,.week-day,.page-tile,summary){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}'
       + '@media (prefers-reduced-motion:no-preference){:where(button,[onclick],[role=button],summary){transition:transform .14s ease,opacity .14s ease}'
       + ':where(button,[role=button],summary):not(:disabled):active{transform:scale(.96)}'
-      + ':where([onclick]:not(button)):active{transform:scale(.985);opacity:.9}}';
+      + ':where([onclick]:not(button)):active{transform:scale(.985);opacity:.9}}'
+      + '@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),textarea,select{font-size:max(16px,1em)!important}}';
     document.head.appendChild(fs2); }catch(e){}
   try{ var fs = window.flashSaved; if(typeof fs === 'function') window.flashSaved = function(){ buzz([12, 30, 18]); tick(); return fs.apply(this, arguments); }; }catch(e){}
 
