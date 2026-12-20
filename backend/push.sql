@@ -53,4 +53,4 @@ revoke all on function public.remind_config() from public, anon, authenticated;
 grant execute on function public.remind_config() to service_role;
 
 -- Run after the edge function "remind" is deployed (the key is read from the Vault):
--- select cron.schedule('remind-send', '*/15 * * * *', $c$ select net.http_post(url := 'https://itkuknjylgqhrjysarre.supabase.co/functions/v1/remind', headers := jsonb_build_object('x-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'remind_cron_key')), body := '{}'::jsonb) $c$);
+-- select cron.schedule('remind-send', '*/15 * * * *', $c$ select net.http_post(url := 'https://itkuknjylgqhrjysarre.supabase.co/functions/v1/remind', headers := jsonb_build_object('x-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'remind_cron_key')), body := '{}'::jsonb, timeout_milliseconds := 30000) $c$);
