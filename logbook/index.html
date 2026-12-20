@@ -2214,7 +2214,12 @@ html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
     if(!remOn() || !pushReady()) return Promise.resolve();
     return navigator.serviceWorker.ready.then(function(r){ return r.pushManager.getSubscription().then(function(s){ return s || r.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64u(VAPID) }); }); }).then(function(s){
       var j = s.toJSON(); if(!j.endpoint || !j.keys) return;
-      return CLOUD.api('POST', 'rpc/push_save', { p_app:UXK, p_title:NAME, p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_tz:-new Date().getTimezoneOffset(), p_min:usualMin() }).then(function(r){ if(r && r.ok){ jset(K_PS, todayStr()); try{ render(); }catch(e){} } });
+      var body = { p_app:UXK, p_title:NAME, p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth, p_tz:-new Date().getTimezoneOffset(), p_min:usualMin() };
+      var zone = ''; try{ zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){}
+      var done = function(r){ if(r && r.ok){ jset(K_PS, todayStr()); try{ render(); }catch(e){} return true; } return false; };
+      /* 2.9.9: send the time zone name too so reminders follow daylight saving; older database falls back to the offset only */
+      var tzBody = Object.assign({ p_tzname:zone }, body);
+      return CLOUD.api('POST', 'rpc/push_save_tz', tzBody).then(function(r){ if(done(r)) return; return CLOUD.api('POST', 'rpc/push_save', body).then(done); });
     }).catch(function(){});
   }
   function pushOff(){
