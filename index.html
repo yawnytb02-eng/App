@@ -893,6 +893,7 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
   .peek::before{opacity:.0}
 }
 /* header Sign in: a quiet link on phones (it stays the only Sign in above the first screen) */
+@media(max-width:700px){.links a:not(:last-child){display:none}}
 @media(max-width:560px){.links a:last-child,.links a:last-child:hover{background:transparent;color:var(--ink);padding:9px 10px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}}
 /* phone sheet: the Home Screen steps, and the code for opening this page on a phone */
 .shw{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
