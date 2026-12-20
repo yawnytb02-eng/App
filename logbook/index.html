@@ -4142,7 +4142,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
         return '<button type="button" class="' + (l === x[0] ? 'on' : '') + '" onclick="f5SetLook(\'' + x[0] + '\')">' + ic(x[2], 20) + x[1] + '</button>'; }).join('') + '</div>';
       var sec = look2.closest('.settings-section'); look2.replaceWith(card);
       var assist = rowBy(set, 'Assist Mode');
-      if(assist) assist.insertAdjacentHTML('afterend', switchRow('vib', 'Vibration', vibOn() ? 'On. A light tap when you log' : 'Off', vibOn()) + switchRow('snd', 'Sound', sndOn() ? 'On. A soft tick when you log' : 'Off', sndOn()));
+      if(assist) assist.insertAdjacentHTML('afterend', switchRow('vib', 'Vibration', vibOn() ? 'On. A light tap on buttons, a buzz when a box is done' : 'Off', vibOn()) + switchRow('snd', 'Sound', sndOn() ? 'On. A soft tick when you log' : 'Off', sndOn()));
       else if(sec) sec.appendChild(card);
     }
     if(tools){ tools.remove(); }
