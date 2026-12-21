@@ -4039,6 +4039,23 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       + '@media (max-width:374px){.assist .week-day,.week-day{min-width:0}.assist .week-strip-row{padding-left:6px;padding-right:6px}.assist .week-day{padding-left:1px;padding-right:1px}}'
       + '@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),textarea,select{font-size:max(16px,1em)!important}}';
     document.head.appendChild(fs2); }catch(e){}
+    /* 2.11.0: every control gets a thumb-sized target (44px), and nothing reads smaller than 12px. Where growing the control would move the layout, an invisible ring around it takes the tap instead. */
+  try{ var fs3 = document.createElement('style'); fs3.id = 'ux-2110';
+    fs3.textContent = ':root body .app-bar .bar-btn{width:44px;height:44px;min-height:44px}'
+      + ':root body .f4-ic{width:44px;height:44px}'
+      + ':root body .home-hero>.f5-stats{position:relative}:root body .home-hero>.f5-stats::after{content:"";position:absolute;inset:-12px -6px}'
+      + ':root body .f6-restlink button{position:relative;padding:9px 8px}:root body .f6-restlink button::after{content:"";position:absolute;inset:0 -6px -11px}'
+      + ':root body .week-day{position:relative}:root body .week-day::after{content:"";position:absolute;inset:0 -3px}'
+      + ':root body .tracker-tab{position:relative;padding-top:10px;padding-bottom:10px}:root body .tracker-tab::after{content:"";position:absolute;inset:-3px 0}'
+      + ':root body .topbar .back{position:relative}:root body .topbar .back::after{content:"";position:absolute;inset:-4px -6px}'
+      + ':root body .f4-card button,:root body .tm-once button{min-height:44px;min-width:56px;margin-top:-6px;margin-bottom:-6px}'
+      + ':root body .tm-sw{height:44px}:root body .tm-chip,:root body .tm-chip-s{height:44px}'
+      + ':root body .week-day .dow{font-size:11px}'
+      + ':root body .bottom-tabs .f5-lbl{font-size:12px}'
+      + ':root body .topbar .date-pill{font-size:12.5px}'
+      + ':root body .settings-heading{font-size:12.5px}:root body .settings-row .sr-desc{font-size:12.5px}'
+      + ':root body .cn-soonpill,:root body .tml-open.cn-soonrow i.cn-soonpill{font-size:12px!important}';
+    document.head.appendChild(fs3); }catch(e){}
   try{ var fs = window.flashSaved; if(typeof fs === 'function') window.flashSaved = function(){ buzz([12, 30, 18]); tick(); return fs.apply(this, arguments); }; }catch(e){}
 
   /* ---------- look: Light or Dark (the old Glass look is gone) ---------- */
