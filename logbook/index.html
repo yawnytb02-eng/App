@@ -4061,13 +4061,30 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       + ':root body .settings-heading{font-size:12.5px}:root body .settings-row .sr-desc{font-size:12.5px}'
       + ':root body .cn-soonpill,:root body .tml-open.cn-soonrow i.cn-soonpill{font-size:12px!important}';
     document.head.appendChild(fs3); }catch(e){}
-  /* 2.11.2: the phone's Back button / back swipe steps back inside the app (closes a sheet, leaves a page, goes from Progress, History or Settings to Today) and only leaves the app from Today. Off inside the landing-page demos, which must not touch the host page's history. */
+  /* 2.11.2/3: the phone's Back button / back swipe steps back inside the app (closes an overlay such as the timer, search or side quests, closes a sheet, leaves a page, goes from Progress, History or Settings to Today) and only leaves the app from Today. Off inside the landing-page demos, which must not touch the host page's history. */
   try{ (function(){
     if(window.self !== window.top || /[?&]pv=1(&|$)/.test(location.search) || !window.history || !history.pushState) return;
     try{ history.scrollRestoration = 'manual'; }catch(e){}
     var pushed = 0, skip = 0, skipTimer = 0, syncTimer = 0;
     function sheetOpen(){ return !!document.getElementById('active-sheet'); }
-    function want(){ var v = ''; try{ v = ROUTE.view; }catch(e){} return (v && v !== 'home' ? 1 : 0) + (sheetOpen() ? 1 : 0); }
+    var OVS = [['.f5-pal-bg', 'esc'], ['#tm-ov:not([hidden])', 'tm'], ['#sq-view', 'esc'], ['#sq-screen', 'esc'], ['#fx-wiz', 'el'], ['#cn-screen', 'esc'], ['#tml-screen', 'esc']];
+    function overlay(){
+      try{
+        var t = document.getElementById('tm-ov'); if(t && t.hidden) t.__lbNo = 0;
+        for(var i = 0; i < OVS.length; i++){ var el = document.querySelector(OVS[i][0]); if(el && !el.__lbNo) return { el: el, k: OVS[i][1] }; }
+      }catch(e){}
+      return null;
+    }
+    function closeOverlay(o){
+      var el = o.el;
+      try{
+        if(o.k === 'tm'){ var b = el.querySelector('[data-tm="min"]') || el.querySelector('[data-tm="close"]'); if(b) b.click(); }
+        else if(o.k === 'el') el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      }catch(e){}
+      setTimeout(function(){ try{ if(document.documentElement.contains(el) && !el.hidden && getComputedStyle(el).display !== 'none'){ el.__lbNo = 1; later(); } }catch(e){} }, 700);
+    }
+    function want(){ var v = ''; try{ v = ROUTE.view; }catch(e){} return (v && v !== 'home' ? 1 : 0) + (sheetOpen() ? 1 : 0) + (overlay() ? 1 : 0); }
     function sync(){
       if(skip > 0) return;
       var w = want();
@@ -4083,6 +4100,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     function later(){ clearTimeout(syncTimer); syncTimer = setTimeout(sync, 0); }
     function stepBack(){
       try{
+        var ov = overlay(); if(ov){ closeOverlay(ov); return; }
         if(sheetOpen()){ window.closeSheet(); return; }
         var v = ROUTE.view;
         if(v === 'home') return;
@@ -4104,6 +4122,11 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       });
     }
     wrapAll(); window.addEventListener('load', function(){ wrapAll(); setTimeout(wrapAll, 800); });
+    try{
+      new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      var obBody = function(){ if(document.body) new MutationObserver(later).observe(document.body, { childList: true }); else document.addEventListener('DOMContentLoaded', obBody); };
+      obBody();
+    }catch(e){}
   })(); }catch(e){}
   try{ var fs = window.flashSaved; if(typeof fs === 'function') window.flashSaved = function(){ buzz([12, 30, 18]); tick(); return fs.apply(this, arguments); }; }catch(e){}
 
