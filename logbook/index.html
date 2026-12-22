@@ -4061,6 +4061,50 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       + ':root body .settings-heading{font-size:12.5px}:root body .settings-row .sr-desc{font-size:12.5px}'
       + ':root body .cn-soonpill,:root body .tml-open.cn-soonrow i.cn-soonpill{font-size:12px!important}';
     document.head.appendChild(fs3); }catch(e){}
+  /* 2.11.2: the phone's Back button / back swipe steps back inside the app (closes a sheet, leaves a page, goes from Progress, History or Settings to Today) and only leaves the app from Today. Off inside the landing-page demos, which must not touch the host page's history. */
+  try{ (function(){
+    if(window.self !== window.top || /[?&]pv=1(&|$)/.test(location.search) || !window.history || !history.pushState) return;
+    try{ history.scrollRestoration = 'manual'; }catch(e){}
+    var pushed = 0, skip = 0, skipTimer = 0, syncTimer = 0;
+    function sheetOpen(){ return !!document.getElementById('active-sheet'); }
+    function want(){ var v = ''; try{ v = ROUTE.view; }catch(e){} return (v && v !== 'home' ? 1 : 0) + (sheetOpen() ? 1 : 0); }
+    function sync(){
+      if(skip > 0) return;
+      var w = want();
+      try{
+        while(pushed < w){ history.pushState({ lb: pushed + 1 }, '', location.href); pushed++; }
+        if(pushed > w){
+          skip = pushed - w; history.go(-skip);
+          clearTimeout(skipTimer);
+          skipTimer = setTimeout(function(){ if(skip > 0){ pushed -= skip; skip = 0; sync(); } }, 700);
+        }
+      }catch(e){}
+    }
+    function later(){ clearTimeout(syncTimer); syncTimer = setTimeout(sync, 0); }
+    function stepBack(){
+      try{
+        if(sheetOpen()){ window.closeSheet(); return; }
+        var v = ROUTE.view;
+        if(v === 'home') return;
+        if(v === 'page' || v === 'lanelog'){ var b = document.querySelector('.topbar .back'); if(b){ b.click(); return; } window.navBack(); return; }
+        NAV_HISTORY.length = 0; window.nav('home', null, { isBack: true });
+      }catch(e){}
+    }
+    window.addEventListener('popstate', function(e){
+      if(skip > 0){ clearTimeout(skipTimer); pushed -= skip; skip = 0; later(); return; }
+      var st = e.state;
+      pushed = (st && typeof st.lb === 'number') ? st.lb : Math.max(0, pushed - 1);
+      stepBack(); later();
+    });
+    function wrapAll(){
+      ['nav', 'openSheet', 'closeSheet', 'render'].forEach(function(n){
+        var f = window[n]; if(typeof f !== 'function' || f.__lbw) return;
+        var w = function(){ var r = f.apply(this, arguments); later(); return r; }; w.__lbw = 1;
+        window[n] = w;
+      });
+    }
+    wrapAll(); window.addEventListener('load', function(){ wrapAll(); setTimeout(wrapAll, 800); });
+  })(); }catch(e){}
   try{ var fs = window.flashSaved; if(typeof fs === 'function') window.flashSaved = function(){ buzz([12, 30, 18]); tick(); return fs.apply(this, arguments); }; }catch(e){}
 
   /* ---------- look: Light or Dark (the old Glass look is gone) ---------- */
