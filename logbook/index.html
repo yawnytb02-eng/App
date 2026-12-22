@@ -4085,7 +4085,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       }catch(e){}
       setTimeout(function(){ try{ if(document.documentElement.contains(el) && !el.hidden && getComputedStyle(el).display !== 'none'){ el.__lbNo = 1; later(); } }catch(e){} }, 700);
     }
-    function want(){ var v = ''; try{ v = ROUTE.view; }catch(e){} return (v && v !== 'home' ? 1 : 0) + (sheetOpen() ? 1 : 0) + (overlay() ? 1 : 0); }
+    function want(){ var v = ''; try{ v = ROUTE.view; }catch(e){} return (v && v !== 'home' ? 1 : 0) + (sheetOpen() ? 1 : 0) + (overlay() ? 1 : 0) + (document.querySelector('.onboard-back') ? 1 : 0); }
     function sync(){
       if(skip > 0) return;
       var w = want();
@@ -4103,6 +4103,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       try{
         var ov = overlay(); if(ov){ closeOverlay(ov); return; }
         if(sheetOpen()){ window.closeSheet(); return; }
+        var ob = document.querySelector('.onboard-back'); if(ob){ ob.click(); return; }
         var v = ROUTE.view;
         if(v === 'home') return;
         if(v === 'page' || v === 'lanelog'){ var b = document.querySelector('.topbar .back'); if(b){ b.click(); return; } window.navBack(); return; }
