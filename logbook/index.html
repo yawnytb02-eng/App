@@ -4067,11 +4067,11 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     try{ history.scrollRestoration = 'manual'; }catch(e){}
     var pushed = 0, skip = 0, skipTimer = 0, syncTimer = 0;
     function sheetOpen(){ return !!document.getElementById('active-sheet'); }
-    var OVS = [['.f5-pal-bg', 'esc'], ['#tm-ov:not([hidden])', 'tm'], ['#sq-view', 'esc'], ['#sq-screen', 'esc'], ['#fx-wiz', 'el'], ['#cn-screen', 'esc'], ['#tml-screen', 'esc']];
+    var OVS = [['.f5-pal-bg', 'esc'], ['#tml-view', 'clk', '[data-tml="vclose"]'], ['#au-reauth', 'clk', '#au-rc, #cl-no'], ['#tm-ov:not([hidden])', 'tm'], ['#sq-view', 'esc'], ['#sq-screen', 'esc'], ['#fx-wiz', 'el'], ['#cn-screen', 'esc'], ['#tml-screen', 'esc']];
     function overlay(){
       try{
         var t = document.getElementById('tm-ov'); if(t && t.hidden) t.__lbNo = 0;
-        for(var i = 0; i < OVS.length; i++){ var el = document.querySelector(OVS[i][0]); if(el && !el.__lbNo) return { el: el, k: OVS[i][1] }; }
+        for(var i = 0; i < OVS.length; i++){ var el = document.querySelector(OVS[i][0]); if(el && !el.__lbNo) return { el: el, k: OVS[i][1], sel: OVS[i][2] }; }
       }catch(e){}
       return null;
     }
@@ -4079,6 +4079,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       var el = o.el;
       try{
         if(o.k === 'tm'){ var b = el.querySelector('[data-tm="min"]') || el.querySelector('[data-tm="close"]'); if(b) b.click(); }
+        else if(o.k === 'clk'){ var cb = el.querySelector(o.sel); if(cb) cb.click(); }
         else if(o.k === 'el') el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       }catch(e){}
