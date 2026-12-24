@@ -897,7 +897,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-81";
+window.LB_BUILD="lb-82";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -1057,7 +1057,7 @@ body.sheet-open{position:static!important;width:auto!important;top:auto!importan
 .fx-comp-r{display:flex;gap:8px;align-items:center}
 .fx-comp-r input{flex:1;min-width:0}
 .fx-add,.fx-set{min-height:44px;padding:0 16px;border-radius:999px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
-.fx-add{border:0;background:var(--c);color:#fff}
+.fx-add{border:0;background:var(--c);color:#fff;color:oklch(from var(--c) clamp(.2,calc((.6 - l)*1000),1) 0 0)}
 .fx-set{margin-top:12px;width:100%;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
 @keyframes fxIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 /* guided setup */
@@ -4084,7 +4084,10 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       + ':root body .bottom-tabs .f5-lbl{font-size:12px}'
       + ':root body .topbar .date-pill{font-size:12.5px}'
       + ':root body .settings-heading{font-size:12.5px}:root body .settings-row .sr-desc{font-size:12.5px}'
-      + ':root body .cn-soonpill,:root body .tml-open.cn-soonrow i.cn-soonpill{font-size:12px!important}';
+      + ':root body .cn-soonpill,:root body .tml-open.cn-soonrow i.cn-soonpill{font-size:12px!important}'
+      /* 2.11.11: small text that was too faint to read in light mode: settings descriptions lose the extra fade, and the green "Logged" label is a little deeper. */
+      + ':root body .sr-desc{opacity:1}'
+      + ':root body .page-tile.done .tile-status{color:color-mix(in srgb,var(--green) 70%,var(--ink))}';
     document.head.appendChild(fs3); }catch(e){}
   /* 2.11.6: building a date formatter is slow, and the Year view asked for about 3,700 of them (over 2 s on a slow phone). Reuse one formatter per format; the text it returns is identical. */
   try{ (function(){
