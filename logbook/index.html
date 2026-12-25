@@ -897,7 +897,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-83";
+window.LB_BUILD="lb-84";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -4087,7 +4087,9 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       + ':root body .cn-soonpill,:root body .tml-open.cn-soonrow i.cn-soonpill{font-size:12px!important}'
       /* 2.11.11: small text that was too faint to read in light mode: settings descriptions lose the extra fade, and the green "Logged" label is a little deeper. */
       + ':root body .sr-desc{opacity:1}'
-      + ':root body .page-tile.done .tile-status{color:color-mix(in srgb,var(--green) 70%,var(--ink))}';
+      + ':root body .page-tile.done .tile-status{color:color-mix(in srgb,var(--green) 70%,var(--ink))}'
+      /* 2.11.13: settings descriptions wrap instead of being cut off with "…" when the phone's text size is large. */
+      + ':root body .sr-desc{white-space:normal;overflow:visible;text-overflow:clip}';
     document.head.appendChild(fs3); }catch(e){}
   /* 2.11.6: building a date formatter is slow, and the Year view asked for about 3,700 of them (over 2 s on a slow phone). Reuse one formatter per format; the text it returns is identical. */
   try{ (function(){
