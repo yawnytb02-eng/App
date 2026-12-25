@@ -404,7 +404,7 @@
         /* Home-screen install keeps this exact address (the edition, and the sign-in code until it is spent), so the logbook reopens as itself. */
         var u = new URL(location.href); u.hash = ''; u.searchParams.delete('i'); u.searchParams.delete('p'); if(window.__INST.pairCode) u.searchParams.set('i', window.__INST.pairCode);
         var idu = new URL(u.href); idu.searchParams.delete('i'); idu.searchParams.delete('p'); var base = location.href.split('?')[0].split('#')[0];
-        var man = { id:idu.href, name:nm, short_name:ed.n.slice(0,12), start_url:u.href, scope:base.replace(/[^\/]*$/,''), display:'standalone', orientation:'any', background_color:bgc, theme_color:bgc, icons: ed.icon512 ? [{src:ed.icon512,sizes:'512x512',type:'image/png',purpose:'any'}] : [{src:new URL('icons/icon-192.png',base).href,sizes:'192x192',type:'image/png',purpose:'any'},{src:new URL('icons/icon-512.png',base).href,sizes:'512x512',type:'image/png',purpose:'any'},{src:new URL('icons/icon-512.png',base).href,sizes:'512x512',type:'image/png',purpose:'maskable'}] };
+        var man = { id:idu.href, name:nm, short_name:ed.n.slice(0,12), start_url:u.href, scope:base.replace(/[^\/]*$/,''), display:'standalone', orientation:'any', background_color:bgc, theme_color:bgc, icons: ed.icon512 ? [{src:ed.icon512,sizes:'512x512',type:'image/png',purpose:'any'},{src:ed.icon512,sizes:'512x512',type:'image/png',purpose:'maskable'}] : [{src:new URL('icons/icon-192.png',base).href,sizes:'192x192',type:'image/png',purpose:'any'},{src:new URL('icons/icon-512.png',base).href,sizes:'512x512',type:'image/png',purpose:'any'},{src:new URL('icons/icon-512.png',base).href,sizes:'512x512',type:'image/png',purpose:'maskable'}] };
         document.querySelectorAll('link[rel="manifest"]').forEach(function(l){ l.parentNode.removeChild(l); });
         var l = document.createElement('link'); l.rel = 'manifest'; l.href = URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'})); document.head.appendChild(l); ed.manifest = true;
       }
@@ -897,7 +897,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-85";
+window.LB_BUILD="lb-86";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
