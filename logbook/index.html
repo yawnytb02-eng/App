@@ -897,7 +897,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-86";
+window.LB_BUILD="lb-87";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -3214,8 +3214,8 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var stats = function(ds){
       var t = rpage(ds) || {}, from = +t.pageFrom || 0, to = +t.pageTo || 0, left = to > from ? to - from : 0;
       var base = new Date(ds + 'T00:00:00'), sum = 0, days = 0, streak = 0, k, p, n;
-      for(k = 1; k <= 14; k++){ p = rpage(dstr(new Date(base.getTime() - k * 864e5))); n = p ? (+p.pagesToday || 0) : 0; if(n > 0){ sum += n; days++; } }
-      for(k = 0; k < 400; k++){ p = rpage(dstr(new Date(base.getTime() - k * 864e5))); if(p && (+p.pagesToday || 0) > 0) streak++; else if(k > 0 || true){ if(k === 0) continue; break; } }
+      for(k = 1; k <= 14; k++){ p = rpage(dstr(new Date(base.getFullYear(), base.getMonth(), base.getDate() - k))); n = p ? (+p.pagesToday || 0) : 0; if(n > 0){ sum += n; days++; } }
+      for(k = 0; k < 400; k++){ p = rpage(dstr(new Date(base.getFullYear(), base.getMonth(), base.getDate() - k))); if(p && (+p.pagesToday || 0) > 0) streak++; else if(k > 0 || true){ if(k === 0) continue; break; } }
       var pace = days ? Math.round(sum / days) : 0, eta = left && pace ? Math.ceil(left / pace) : 0;
       return { pct: to ? Math.min(100, Math.round(from / to * 100)) : 0, left: left, pace: pace, eta: eta, streak: streak, has: !!to };
     };
