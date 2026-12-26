@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-93";
+window.LB_BUILD="lb-94";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -7048,6 +7048,41 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       if(!saveDBchk()){DB=old;flashSaved('Backup is too large for this device. Nothing was changed');return;}
       flashSaved('Backup restored');nav('home');
     }catch(e){flashSaved('Could not read that file');}
+  };
+}catch(e){}})();
+</script>
+<script>
+/* 2.12.6 sheets: keyboard and screen-reader focus moves into the sheet, stays there, and returns to the button that opened it */
+(function(){try{
+  var oOpen=window.openSheet,oClose=window.closeSheet,opener=null,opening=false;
+  if(typeof oOpen!=='function'||typeof oClose!=='function')return;
+  var SEL='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  function trap(e){
+    if(e.key!=='Tab')return;var b=document.getElementById('active-sheet');if(!b)return;
+    var els=[].filter.call(b.querySelectorAll(SEL),function(x){return x.offsetParent!==null;});
+    if(!els.length){e.preventDefault();return;}
+    var f=els[0],l=els[els.length-1],a=document.activeElement;
+    if(!b.contains(a)){e.preventDefault();f.focus();}
+    else if(e.shiftKey&&(a===f||a===b.querySelector('.sheet'))){e.preventDefault();l.focus();}
+    else if(!e.shiftKey&&a===l){e.preventDefault();f.focus();}
+  }
+  window.openSheet=function(h){
+    var prev=document.activeElement;
+    opening=true;try{oOpen.apply(this,arguments);}finally{opening=false;}
+    if(!document.getElementById('active-sheet'))return;
+    if(prev&&prev!==document.body&&!prev.closest('#active-sheet'))opener=prev;
+    document.removeEventListener('keydown',trap,true);document.addEventListener('keydown',trap,true);
+    try{var sh=document.querySelector('#active-sheet .sheet');if(sh&&!sh.contains(document.activeElement)){sh.setAttribute('tabindex','-1');sh.style.outline='none';sh.focus({preventScroll:true});}}catch(e){}
+  };
+  window.closeSheet=function(){
+    var had=!!document.getElementById('active-sheet');
+    var r=oClose.apply(this,arguments);
+    if(had&&!opening){
+      document.removeEventListener('keydown',trap,true);
+      var o=opener;opener=null;
+      try{if(o&&document.contains(o)&&!document.getElementById('active-sheet'))o.focus({preventScroll:true});}catch(e){}
+    }
+    return r;
   };
 }catch(e){}})();
 </script>
