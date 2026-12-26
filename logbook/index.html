@@ -897,7 +897,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-89";
+window.LB_BUILD="lb-90";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -4089,17 +4089,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       + ':root body .sr-desc{opacity:1}'
       + ':root body .page-tile.done .tile-status{color:color-mix(in srgb,var(--green) 70%,var(--ink))}'
       /* 2.11.13: settings descriptions wrap instead of being cut off with "…" when the phone's text size is large. */
-      + ':root body .sr-desc{white-space:normal;overflow:visible;text-overflow:clip}'
-      /* 2.12.0 bottom bar shrinks to a small icon pill while scrolling down, grows back on scroll up */
-      + '@media (max-width:900px){:root body .bottom-tabs{transition:width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),padding .28s,bottom .28s,box-shadow .28s}'
-      + ':root body .bottom-tabs button{transition:height .28s cubic-bezier(.2,.8,.2,1),gap .28s,background-color .2s,color .2s}'
-      + ':root body .bottom-tabs .f5-lbl{max-height:16px;opacity:1;overflow:hidden;transition:max-height .22s,opacity .18s}'
-      + ':root body .bottom-tabs button svg{transition:width .28s,height .28s}'
-      + ':root.nav-min:not(.assist) body .bottom-tabs{width:min(60vw,248px);height:50px;padding:4px 6px;bottom:calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 18px rgba(0,0,0,.16)}'
-      + ':root.nav-min:not(.assist) body .bottom-tabs button{height:42px;gap:0;padding:0 4px}'
-      + ':root.nav-min:not(.assist) body .bottom-tabs .f5-lbl{max-height:0;opacity:0}'
-      + ':root.nav-min:not(.assist) body .bottom-tabs button svg{width:22px;height:22px}}'
-      + '@media (prefers-reduced-motion:reduce){:root body .bottom-tabs,:root body .bottom-tabs button,:root body .bottom-tabs .f5-lbl,:root body .bottom-tabs button svg{transition:none!important}}';
+      + ':root body .sr-desc{white-space:normal;overflow:visible;text-overflow:clip}';
     document.head.appendChild(fs3); }catch(e){}
   /* 2.11.6: building a date formatter is slow, and the Year view asked for about 3,700 of them (over 2 s on a slow phone). Reuse one formatter per format; the text it returns is identical. */
   try{ (function(){
@@ -6994,25 +6984,6 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     setTimeout(wait, 700);
   })();
 }catch(e){}}();
-</script>
-<script>
-/* 2.12.0 bottom bar: small while scrolling down, full again the moment you scroll up */
-(function(){try{
-  var root=document.documentElement,last=window.pageYOffset||0,acc=0,tick=false,min=false;
-  function set(v){if(v===min)return;min=v;root.classList.toggle('nav-min',v);}
-  function run(){tick=false;
-    var H=document.documentElement.scrollHeight,vh=window.innerHeight||0,mx=Math.max(0,H-vh);
-    var y=Math.min(mx,Math.max(0,window.pageYOffset||document.documentElement.scrollTop||0)),d=y-last;last=y;
-    if(y<48){acc=0;set(false);return;}
-    if(y>=mx-2){if(d>0){acc=0;set(true);}return;}
-    if(d===0)return;
-    if((d>0)!==(acc>0))acc=0;
-    acc+=d;
-    if(acc>14)set(true);else if(acc<-6)set(false);
-  }
-  window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(run);}},{passive:true});
-  window.addEventListener('resize',function(){acc=0;set(false);});
-}catch(e){}})();
 </script>
 </body>
 </html>
