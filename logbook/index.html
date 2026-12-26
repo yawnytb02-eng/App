@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-96";
+window.LB_BUILD="lb-97";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -4958,6 +4958,8 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     }, function(){ say('Check your connection and try again.'); });
   };
   var fromThem = null, fetchedAt = 0;
+  function sid(i){ return String(i == null ? '' : i).replace(/[^\w-]/g, ''); }
+  function nstr(n){ n = parseInt(n, 10); return String(isFinite(n) && n > 0 ? Math.min(n, 99999) : 0); }
   function loadThem(cb, force){
     if(!sig()){ cb([]); return; }
     if(!force && fromThem && Date.now() - fetchedAt < 120000){ cb(fromThem); return; }
@@ -4968,7 +4970,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   var PV = null;
   function valHtml(k, v, m){
     var t = m && m.t || (typeof v === 'boolean' ? 'y' : typeof v === 'number' ? 'n' : 't');
-    if(t === 's' && typeof v === 'number'){ var mx = m && m.m || 5, h = '', r; for(r = 1; r <= mx; r++) h += '<div class="scale-dot' + (r <= v ? ' active' : '') + '">' + r + '</div>'; return '<div class="scale-row f7p-ro">' + h + '</div>'; }
+    if(t === 's' && typeof v === 'number'){ var mx = Math.min(10, Math.max(1, parseInt(m && m.m, 10) || 5)), h = '', r; for(r = 1; r <= mx; r++) h += '<div class="scale-dot' + (r <= v ? ' active' : '') + '">' + r + '</div>'; return '<div class="scale-row f7p-ro">' + h + '</div>'; }
     if(t === 'y' || typeof v === 'boolean') return '<div class="f7p-yn' + ((v === true || v === 'true' || v === 1) ? ' on' : '') + '">' + ((v === true || v === 'true' || v === 1) ? 'Yes' : 'No') + '</div>';
     if(t === 'n' && (typeof v === 'number' || /^-?[\d.,]+$/.test(String(v)))) return '<div class="f7p-num">' + esc4(typeof v === 'number' ? v.toLocaleString('en-US') : v) + (m && m.u ? '<small>' + esc4(m.u) + '</small>' : '') + '</div>';
     var str = String(v); if(t === 'o' && str.length < 60) return '<div class="f7p-chips">' + str.split(/\s*,\s*/).filter(Boolean).map(function(x){ return '<span>' + esc4(x) + '</span>'; }).join('') + '</div>';
@@ -4991,7 +4993,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     } else body = '<div class="f7p-empty"><b>' + (sel > t ? 'Not yet' : 'Nothing finished') + '</b><span>' + (sel > t ? 'This day has not happened yet.' : 'They did not finish this box on this day.') + '</span></div>';
     var html = '<div class="topbar"><button class="back" onclick="f7PvClose()">' + IC('chevleft', 18) + ' Back</button><div class="title">' + esc4(PV.name) + '</div><div class="topbar-right"><button class="theme-toggle" onclick="f7PvCal()" aria-label="Jump to a day">' + IC('calendar', 18) + '</button><div class="date-pill">' + x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).replace(/.*/, new Date(sel + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</div></div></div>'
       + '<div class="page-body f7p-body">'
-      + '<div class="f7p-sub"><b>' + esc4(p.box || 'A box') + '</b><span>' + (p.streak || 0) + ' day streak</span></div>'
+      + '<div class="f7p-sub"><b>' + esc4(p.box || 'A box') + '</b><span>' + nstr(p.streak) + ' day streak</span></div>'
       + '<div class="week-strip-row f7p-wk"><div class="week-strip">' + strip + '</div></div>'
       + '<div class="f7p-head">' + esc4(fmtL(sel)) + '</div><div class="f7p-cards' + (anim ? ' f7p-in-' + anim : '') + '">' + body + '</div>'
       + '<p class="f6-p f7p-note">Swipe left or right to change day. You can look back 30 days. Only what they chose to share is here, and it updates when they open their app.</p>'
@@ -5019,7 +5021,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   window.f7View = function(id){
     loadThem(function(list){
       var s = list.filter(function(x){ return x.id === id; })[0]; if(!s){ say('Could not load it'); return; }
-      var p = s.payload || {}, ds = Object.keys(p.days || {}).sort(); try{ closeS(); }catch(e){}
+      var p = s.payload || {}, ds = Object.keys(p.days || {}).filter(function(k){ return /^\d{4}-\d\d-\d\d$/.test(k); }).sort(); try{ closeS(); }catch(e){}
       PV = { id: id, p: p, name: s.label || p.name || 'Partner', sel: ds.length ? ds[ds.length - 1] : today() };
       nav('f7p', id);
     }, true);
@@ -5040,7 +5042,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     function rows(list){
       var nowMs = Date.now();
       var h = ids.map(function(id){ var e = mine[id], old = e.code && e.exp && Date.parse(e.exp) < nowMs; return '<div class="f7-row"><div><b>' + esc4(bn(e.box)) + '</b><span>Shared by you' + (e.code ? (old ? ' · code expired' : ' · waiting for your partner') : ' · connected') + '</span></div><button type="button" onclick="' + (old ? 'f7Renew' : e.code ? 'f7Code' : 'f7End') + '(\'' + id + '\')">' + (old ? 'New code' : e.code ? 'Show code' : 'End') + '</button></div>'; }).join('');
-      h += list.map(function(x){ var p = x.payload || {}; return '<div class="f7-row"><div><b>' + esc4(x.label || p.name || 'Partner') + '</b><span>' + esc4(p.box || 'A box') + ' · ' + (p.streak || 0) + ' day streak</span></div><button type="button" onclick="f7View(\'' + x.id + '\')">Open</button></div>'; }).join('');
+      h += list.map(function(x){ var p = x.payload || {}; return '<div class="f7-row"><div><b>' + esc4(x.label || p.name || 'Partner') + '</b><span>' + esc4(p.box || 'A box') + ' · ' + nstr(p.streak) + ' day streak</span></div><button type="button" onclick="f7View(\'' + sid(x.id) + '\')">Open</button></div>'; }).join('');
       if(!h) h = '<div class="f7-row f7-dim">Nothing shared yet. Open any box and tap “Share this box”.</div>';
       h += '<div class="f7-row"><div><b>Have a code?</b><span>Join a partner\'s shared box</span></div><button type="button" onclick="f7Join()">Join</button></div>';
       b.innerHTML = h;
@@ -5074,7 +5076,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     loadThem(function(list){
       var cur = document.getElementById('app'); if(!list.length || !cur || document.getElementById('f7-home') || (ROUTE && ROUTE.view !== 'home')) return; var host = cur.querySelector('.f5-today'); if(!host) return; var t = today();
       var el = document.createElement('div'); el.id = 'f7-home'; el.className = 'f7-home';
-      el.innerHTML = list.slice(0, 2).map(function(x){ var p = x.payload || {}, did = p.days && p.days[t]; return '<button type="button" class="f7-hrow" onclick="f7View(\'' + x.id + '\')"><i class="' + (did ? 'on' : '') + '">' + (did ? '✓' : '') + '</i><span><b>' + esc4(x.label || p.name || 'Partner') + '</b> ' + (did ? 'finished ' + esc4(p.box || 'a box') + ' today' : 'has not finished ' + esc4(p.box || 'it') + ' yet') + '</span></button>'; }).join('');
+      el.innerHTML = list.slice(0, 2).map(function(x){ var p = x.payload || {}, did = p.days && p.days[t]; return '<button type="button" class="f7-hrow" onclick="f7View(\'' + sid(x.id) + '\')"><i class="' + (did ? 'on' : '') + '">' + (did ? '✓' : '') + '</i><span><b>' + esc4(x.label || p.name || 'Partner') + '</b> ' + (did ? 'finished ' + esc4(p.box || 'a box') + ' today' : 'has not finished ' + esc4(p.box || 'it') + ' yet') + '</span></button>'; }).join('');
       host.insertAdjacentElement('beforebegin', el);
     }, false);
   }
