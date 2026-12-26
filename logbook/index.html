@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-92";
+window.LB_BUILD="lb-93";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -4108,6 +4108,9 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       + ':root body .page-tile.done .tile-status{color:color-mix(in srgb,var(--green) 70%,var(--ink))}'
       /* 2.11.13: settings descriptions wrap instead of being cut off with "…" when the phone's text size is large. */
       + ':root body .sr-desc{white-space:normal;overflow:visible;text-overflow:clip}'
+      /* 2.12.5 a long link or word wraps instead of pushing the page sideways */
+      + ':root body #app,:root body .sheet{overflow-wrap:anywhere}'
+      + ':root body #app button,:root body #app button *,:root body .sheet button,:root body .sheet button *{overflow-wrap:break-word}'
       /* 2.12.4 */ + ':root body .hist-more{display:block;width:100%;margin:10px 0 4px;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;transition:transform .12s}:root body .hist-more:active{transform:scale(.98)}:root body .hist-more .sub{color:var(--muted);font-weight:500;margin-left:6px}';
     document.head.appendChild(fs3); }catch(e){}
   /* 2.11.6: building a date formatter is slow, and the Year view asked for about 3,700 of them (over 2 s on a slow phone). Reuse one formatter per format; the text it returns is identical. */
