@@ -897,7 +897,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-90";
+window.LB_BUILD="lb-91";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -6984,6 +6984,50 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     setTimeout(wait, 700);
   })();
 }catch(e){}}();
+</script>
+<script>
+/* 2.12.3 backups: stamped with the logbook they came from; restoring now asks first, shows what will be replaced, and keeps a rescue copy */
+(function(){try{
+  var PEND=null;
+  function logged(d){var days=d&&d.days&&typeof d.days==='object'&&!Array.isArray(d.days)?d.days:{},ks=Object.keys(days).filter(function(k){var x=days[k];return x&&x.pages&&Object.keys(x.pages).some(function(p){return x.pages[p]&&x.pages[p]._touched;});});ks.sort();return {n:ks.length,last:ks.length?ks[ks.length-1]:null};}
+  function fmt(k){try{return new Date(k+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});}catch(e){return k;}}
+  function plural(n){return n+' day'+(n===1?'':'s');}
+  window.exportData=function(){
+    var out=Object.assign({},DB,{_app:'logbook',_edition:STORAGE_KEY,_exported:new Date().toISOString()});
+    var blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    var nm=String(BRAND.name||'logbook').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'logbook';
+    a.href=url;a.download=nm+'-backup-'+todayStr()+'.json';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},2000);flashSaved('Backup downloaded');
+  };
+  window.handleImportFile=function(inp){
+    var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(ev){try{
+      var t=JSON.parse(ev.target.result);
+      if(!t||typeof t!=='object'||Array.isArray(t)||!t.days||typeof t.days!=='object'||Array.isArray(t.days))throw new Error('bad');
+      PEND=t;var b=logged(t),c=logged(DB),other=t._edition&&t._edition!==STORAGE_KEY;
+      var h='<div class="sheet-title"><span>Restore this backup?</span><button class="sheet-close" onclick="closeSheet()" aria-label="Close">'+icon('close',15)+'</button></div>'
+       +'<p style="font-size:14px;color:var(--ink);line-height:1.5;margin:0 2px 10px"><b>In the file:</b> '+plural(b.n)+' logged'+(b.last?', latest '+esc(fmt(b.last)):'')+'.<br><b>In the app now:</b> '+plural(c.n)+' logged'+(c.last?', latest '+esc(fmt(c.last)):'')+'.</p>'
+       +(other?'<p style="font-size:13.5px;color:var(--accent);line-height:1.5;margin:0 2px 10px"><b>This file looks like it came from a different logbook.</b> Restoring it here will replace this logbook with that one.</p>':'')
+       +(b.n===0&&c.n>0?'<p style="font-size:13.5px;color:var(--accent);line-height:1.5;margin:0 2px 10px"><b>This backup has no logged days.</b> Restoring it will empty your logbook.</p>':'')
+       +'<p style="font-size:13px;color:var(--ink-soft);line-height:1.5;margin:0 2px 18px">Everything in the app now is replaced by the file.</p>'
+       +'<div class="confirm-actions"><button class="confirm-cancel" onclick="closeSheet()">Cancel</button><button class="confirm-danger" onclick="confirmRestoreBackup()">Replace with backup</button></div>';
+      openSheet(h);
+    }catch(e){PEND=null;flashSaved('That is not a backup from this app');}};
+    r.onerror=function(){flashSaved('Could not read that file');};
+    r.readAsText(f);inp.value='';
+  };
+  window.confirmRestoreBackup=function(){
+    var t=PEND;PEND=null;closeSheet();if(!t)return;
+    try{
+      var keep=DB.unlocked===true,old=DB;
+      try{var cur=JSON.stringify(DB);if(cur&&cur.length>8&&cur.length<15e5)localStorage.setItem(STORAGE_KEY+'-rescue',cur);}catch(x){}
+      delete t._app;delete t._edition;delete t._exported;
+      DB=normalizeDB(t);DB.unlocked=keep;recomputeStreak();
+      if(!saveDBchk()){DB=old;flashSaved('Backup is too large for this device. Nothing was changed');return;}
+      flashSaved('Backup restored');nav('home');
+    }catch(e){flashSaved('Could not read that file');}
+  };
+}catch(e){}})();
 </script>
 </body>
 </html>
