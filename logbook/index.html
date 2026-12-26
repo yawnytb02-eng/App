@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-94";
+window.LB_BUILD="lb-95";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -7084,6 +7084,19 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     }
     return r;
   };
+}catch(e){}})();
+</script>
+<script>
+/* 2.12.7 sign-in: after 8 seconds of waiting, say it is a slow connection and the app is still trying */
+(function(){try{
+  document.addEventListener('submit',function(ev){
+    var f=ev.target;if(!f||!f.querySelector||!f.querySelector('#au-go'))return;
+    var t0=Date.now(),iv=setInterval(function(){
+      var b=document.getElementById('au-go'),h=document.getElementById('au-slowhint');
+      if(!b||!b.disabled||Date.now()-t0>45000){clearInterval(iv);if(h)h.remove();return;}
+      if(Date.now()-t0>=8000&&!h){h=document.createElement('p');h.id='au-slowhint';h.className='au2-hint';h.setAttribute('role','status');h.style.cssText='text-align:center;margin:10px 0 0';h.textContent='Slow connection. Still trying\u2026';b.insertAdjacentElement('afterend',h);}
+    },500);
+  },true);
 }catch(e){}})();
 </script>
 </body>
