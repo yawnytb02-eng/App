@@ -892,6 +892,36 @@ html[data-tone=day] .hero .ln:nth-child(2){color:color-mix(in srgb,var(--acc) 78
   .peek:focus-visible{-webkit-mask-image:none;mask-image:none}
   .peek::before{opacity:.0}
 }
+/* first-screen phone on phones, tablets and touch screens (there is no mouse to reveal it): it starts in the shadow and rises out of it as the page scrolls (--p, 0 to 1, is set from the scroll position), and its screen is the real logbook, never a drawn stand-in */
+@media not all and (min-width:900px) and (hover:hover) and (pointer:fine){
+  .peek .pt,.peek .pc,.peek .pr,.peek .pbar{visibility:hidden}
+  .peek .ps::after{content:"";position:absolute;left:50%;top:52%;box-sizing:border-box;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid rgba(32,22,10,.14);border-top-color:#20160a;animation:spin .8s linear infinite;z-index:2}
+  .peek.live .ps::after{display:none}
+  .peek iframe{position:absolute;left:0;top:46px;border:0;transform-origin:0 0;background:#FBF9F4;z-index:1;color-scheme:light;pointer-events:none}
+  .peek .pf{position:absolute;inset:0;height:auto;padding:9px;border-radius:56px;background:#17191a;box-shadow:inset 0 0 0 2px #646a66,0 0 0 1.5px rgba(255,255,255,.1),0 14px 22px -16px rgba(0,0,0,.55);transform-origin:50% 100%;transition:none;will-change:transform,opacity}
+  .peek .pf,.peek:hover .pf,.peek:focus-visible .pf{transform:translate3d(0,calc((1 - var(--p,1)) * 72px),0) scale(calc(.9 + .1 * var(--p,1)));opacity:calc(.12 + .88 * var(--p,1))}
+  .peek .pf::before{content:"";position:absolute;right:-3px;top:23%;width:3px;height:62px;border-radius:0 3px 3px 0;background:#4b504d;box-shadow:0 -96px 0 #4b504d}
+  .peek .pf::after{content:"";position:absolute;left:-3px;top:19%;width:3px;height:34px;border-radius:3px 0 0 3px;background:#4b504d;box-shadow:0 52px 0 #4b504d,0 108px 0 #4b504d}
+  .peek .ps{position:relative;height:100%;border-radius:47px;background:#FBF9F4;padding:0 16px;overflow:hidden}
+  .peek .pn{position:absolute;top:11px;left:50%;width:31%;height:27px;margin:0;border-radius:14px;transform:translateX(-50%);z-index:2}
+  .peek .psb{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3;height:50px;padding:6px 10px 0 10px;color:#1b1a17;font-size:15px}
+  .peek .psb b{font-weight:700;letter-spacing:-.01em}
+  .peek .psi{display:flex;align-items:center;gap:6px}
+  .peek .sg{width:18px;height:11px;background:linear-gradient(#1b1a17,#1b1a17) 0 100%/3px 4px no-repeat,linear-gradient(#1b1a17,#1b1a17) 5px 100%/3px 6px no-repeat,linear-gradient(#1b1a17,#1b1a17) 10px 100%/3px 8px no-repeat,linear-gradient(#1b1a17,#1b1a17) 15px 100%/3px 11px no-repeat}
+  .peek .bt{width:25px;height:12px;border-radius:4px;box-shadow:inset 0 0 0 1.4px rgba(27,26,23,.45);background:linear-gradient(#1b1a17,#1b1a17) 2px 2px/17px 8px no-repeat}
+  /* the shadow it rises out of: wide and dark at first, a tight contact shadow once it stands */
+  .peek::before{left:-20%;right:-20%;top:auto;bottom:-5%;height:20%;background:radial-gradient(closest-side,rgba(0,0,0,.44),transparent);transform:scale(calc(1.5 - .5 * var(--p,1)));opacity:calc(1 - .4 * var(--p,1))}
+  @media (prefers-reduced-motion:reduce){
+    .peek .pf,.peek:hover .pf,.peek:focus-visible .pf{transform:none;opacity:1}
+    .peek::before{transform:none;opacity:.6}
+  }
+}
+@media (max-width:899px){
+  .peek{align-self:center;width:min(300px,76vw);height:min(650px,164.7vw);margin:34px auto 58px;padding:0;overflow:visible;cursor:pointer}
+}
+/* when the real screen cannot be loaded (Data Saver, a very slow connection, offline): the logbook mark on a plain screen, nothing drawn to look like content */
+.peek.nolive .ps{background:#FBF9F4}
+.peek.nolive .ps::after{animation:none;box-sizing:border-box;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #B85B38;background:radial-gradient(circle,#B85B38 0 3.5px,transparent 4.5px)}
 /* header Sign in: a quiet link on phones (it stays the only Sign in above the first screen) */
 @media(max-width:700px){.links a:not(:last-child){display:none}}
 @media(max-width:560px){.links a:last-child,.links a:last-child:hover{background:transparent;color:var(--ink);padding:9px 10px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}}
@@ -2593,11 +2623,20 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     if(hw) hw.addEventListener('click', function(){ openSheet('phone'); });
     heroReveal(hero);
     heroLive();
+    heroScroll(hero);
   }
 
   /* ---- First-screen phone, part 1: the mouse reveal. Computers with a mouse only. The phone is a faint ghost; a small spot follows the cursor. Nothing here touches the phone's content. ---- */
+  /* The two ways the first-screen phone is shown. A computer with a mouse and a wide window: a ghost that a small spot reveals. Everything else (phones, tablets, touch screens, narrow windows): it rises out of the shadow as the page scrolls. */
+  function mouseQ(){ return '(min-width:900px) and (hover:hover) and (pointer:fine)'; }
   function heroReveal(hero){
-    if(!(window.matchMedia && matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches)) return;
+    if(!window.matchMedia) return;
+    var mm = matchMedia(mouseQ()), on = false;
+    var start = function(){ if(on) return; on = true; revealSpot(hero, mm); };
+    if(mm.matches) start();
+    try{ mm.addEventListener('change', function(){ if(mm.matches) start(); }); }catch(e){}
+  }
+  function revealSpot(hero, mm){
     var pk = $('peek'), tx = -999, ty = -999, cx = -999, cy = -999, tr = 0, cr = 0, raf = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var frame = function(){
       raf = 0; var k = calm ? 1 : .18;
@@ -2607,6 +2646,7 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
     };
     var kick = function(){ if(!raf) raf = requestAnimationFrame(frame); };
     hero.addEventListener('pointermove', function(e){
+      if(!mm.matches) return;
       var r = pk.getBoundingClientRect(), z = (pk.offsetWidth ? r.width / pk.offsetWidth : 1) || 1;
       tx = (e.clientX - r.left) / z; ty = (e.clientY - r.top) / z;
       var dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), over = dx === 0 && dy === 0;
@@ -2618,18 +2658,61 @@ var FXC = {"dashboard":[{"k":"energy","l":"Energy today","t":"r","m":5},{"k":"br
 
   /* ---- First-screen phone, part 2: the real screen. A picture of the real logbook (same edition as the demo), not touchable: a click anywhere on the phone goes to the interactive demo below (the link on the phone). Separate from the demo code. Computers with a mouse only. ---- */
   function heroLive(){
-    if(!(window.matchMedia && matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches)) return;
-    try{ if(navigator.connection && navigator.connection.saveData) return; }catch(e){}
-    var pk = $('peek'), scr = pk && pk.querySelector('.ps'); if(!scr) return;
+    var pk = $('peek'), scr = pk && pk.querySelector('.ps'); if(!scr || !window.matchMedia) return;
+    var mm = matchMedia(mouseQ()), cn = null; try{ cn = navigator.connection || null; }catch(e){}
+    var et = String((cn && cn.effectiveType) || ''), mem = +navigator.deviceMemory || 0;
+    var done = function(){ heroScroll.go = 1; if(heroScroll.ready) heroScroll.ready(); };
+    var give = function(){ pk.classList.add('nolive'); done(); };
+    /* Data Saver, a 2G line or a very small phone: no second copy of the logbook, just the plain screen with the mark */
+    if((cn && cn.saveData) || /^(slow-)?2g$/.test(et) || (mem && mem <= 1)){ give(); return; }
+    var made = false, fT = 0;
     var make = function(){
-      if(scr.querySelector('iframe')) return;
+      if(made || scr.querySelector('iframe')) return; made = true;
       var f = document.createElement('iframe'); f.title = ''; f.setAttribute('aria-hidden', 'true'); f.setAttribute('tabindex', '-1');
       var fit = function(){ var sc = scr.clientWidth / 390; f.style.width = '390px'; f.style.height = Math.round((scr.clientHeight - 46) / sc) + 'px'; f.style.transform = 'scale(' + sc + ')'; };
-      f.addEventListener('load', function(){ fit(); pk.classList.add('live'); step('e:hero_live'); });
+      /* an iframe also "loads" when the page could not be fetched (offline, blocked): only a real logbook counts as the live screen */
+      var real = function(){ try{ var d = f.contentDocument; return !!(d && d.getElementById('app')); }catch(e){ return false; } };
+      var fail = function(){ clearTimeout(fT); try{ f.remove(); }catch(e){} made = false; give(); };
+      f.addEventListener('error', fail);
+      f.addEventListener('load', function(){ if(!real()){ fail(); return; } clearTimeout(fT); fit(); pk.classList.remove('nolive'); pk.classList.add('live'); done(); step('e:hero_live'); });
       window.addEventListener('resize', fit);
       f.src = 'logbook/?l=' + TRY.cur + '&pv=1&k=hp'; scr.appendChild(f);
+      fT = setTimeout(function(){ if(!pk.classList.contains('live')) give(); }, 12000);
     };
-    if(document.readyState === 'complete') setTimeout(make, 900); else window.addEventListener('load', function(){ setTimeout(make, 900); });
+    /* a 3G line waits until the phone is about to come into view; anything faster loads it a moment after the page, behind the demo */
+    var lazy = !mm.matches && /3g/.test(et) && ('IntersectionObserver' in window);
+    var arm = function(){
+      if(lazy){ var io = new IntersectionObserver(function(en){ if(en.some(function(x){ return x.isIntersecting; })){ io.disconnect(); make(); } }, { rootMargin:'500px 0px' }); io.observe(pk); }
+      else setTimeout(make, mm.matches ? 900 : 1600);
+    };
+    if(document.readyState === 'complete') arm(); else window.addEventListener('load', arm);
+  }
+
+  /* ---- First-screen phone, part 3: everything that is not a computer with a mouse. The phone sits in the shadow and rises out of it as the page scrolls (CSS reads --p, 0 to 1). Until its real screen has loaded it only rises part way, then it finishes. ---- */
+  function heroScroll(hero){
+    var pk = $('peek'); if(!pk || !window.matchMedia) return;
+    var mm = matchMedia(mouseQ()), calm = matchMedia('(prefers-reduced-motion: reduce)'), raf = 0, last = -1, ready = 0, t0 = 0;
+    var ease = function(x){ x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    var apply = function(){
+      raf = 0;
+      if(mm.matches){ if(last !== -2){ pk.style.removeProperty('--p'); last = -2; } return; }
+      var p = 1;
+      if(!calm.matches){
+        var vh = window.innerHeight || 800, top = pk.getBoundingClientRect().top, a = vh * .62, b = vh * .2;
+        var seen = ease((a - top) / (a - b)), rd = t0 ? (performance.now() - t0) / 900 : 0;
+        p = seen * (.35 + .65 * ease(rd));
+        if(t0 && rd < 1) kick();
+      }
+      p = Math.round(p * 1000) / 1000;
+      if(p !== last){ last = p; pk.style.setProperty('--p', p); }
+    };
+    var kick = function(){ if(!raf) raf = requestAnimationFrame(apply); };
+    heroScroll.ready = function(){ if(!t0){ t0 = performance.now(); kick(); } };
+    if(heroScroll.go) heroScroll.ready();
+    window.addEventListener('scroll', kick, { passive:true });
+    window.addEventListener('resize', kick);
+    try{ mm.addEventListener('change', kick); }catch(e){}
+    apply();
   }
   function walkTick(){
     var w = $('walk'); if(!w) return; if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
