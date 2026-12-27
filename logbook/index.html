@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-103";
+window.LB_BUILD="lb-104";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -6209,7 +6209,8 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var el = document.getElementById('tm-rd'); if(!el) return; var r = S.res;
     if(r.pgDone){ el.innerHTML = '<div class="tm-rds">' + esc(r.pgDone) + '</div>'; return; }
     var pg = {}; try{ pg = getPage(S.date, 'reading'); }catch(e){}
-    var a = parseInt(pg.pageTo, 10) || parseInt(pg.pageFrom, 10) || '';
+    var bk = null; try{ bk = typeof libCurrentBook === 'function' ? libCurrentBook() : null; }catch(e){}
+    var a = parseInt(pg.pageTo, 10) || parseInt(pg.pageFrom, 10) || (bk && parseInt(bk.pageCurrent, 10)) || '';
     el.innerHTML = '<div class="tm-rdl">Pages you read</div><div class="tm-rdr"><label><span>From</span><input id="tm-rd-a" type="number" inputmode="numeric" min="0" value="' + a + '" aria-label="Start page"></label><label><span>To</span><input id="tm-rd-b" type="number" inputmode="numeric" min="0" placeholder="page" aria-label="End page"></label><button type="button" class="tm-btn tm-go" data-tm="pgsave">Save</button></div><div class="tm-rde" id="tm-rd-e" role="status"></div>';
   }
   H.act.pgsave = function(){
@@ -6217,8 +6218,14 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     if(!(a >= 0) || !(b >= a)){ if(e) e.textContent = 'The last page must be the same as or after the first page.'; return; }
     var n = b - a;
     try{
-      var pg = getPage(S.date, 'reading'); if(!String(pg.pageFrom || '').trim()) pg.pageFrom = String(a); pg.pageTo = String(b); pg.pagesToday = String((parseInt(pg.pagesToday, 10) || 0) + n);
-      var tm = pg.tm || []; if(tm.length) tm[tm.length - 1].pg = [a, b]; saveDB();
+      /* pageFrom is the page you stopped on (the Pages card and the book read it that way), baselinePage is the page the day started on */
+      var pg = getPage(S.date, 'reading'), prior = parseInt(pg.pagesToday, 10) || 0;
+      if(pg.baselinePage === undefined || pg.baselinePage === null || pg.baselinePage === '') pg.baselinePage = Math.max(0, a - prior);
+      pg.pageFrom = String(b); pg.pageTo = String(b); pg.pagesToday = String(prior + n);
+      var tm = pg.tm || []; if(tm.length) tm[tm.length - 1].pg = [a, b];
+      try{ markTouched(S.date, 'reading'); }catch(_){}
+      try{ if(typeof libSyncFromReadingLog === 'function') libSyncFromReadingLog(S.date); }catch(_){}
+      saveDB();
     }catch(x){}
     var hrs = S.res.sec / 3600; S.res.pgDone = n + (n === 1 ? ' page' : ' pages') + (hrs > 0.01 && n ? ' · about ' + Math.round(n / hrs) + ' pages an hour' : ''); C.save(); rdForm(S);
   };
