@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-106";
+window.LB_BUILD="lb-107";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -4022,7 +4022,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var rows = [], row = [], f = '', q = false, i = 0; t = String(t).replace(/^﻿/, '');
     for(; i < t.length; i++){ var c = t[i];
       if(q){ if(c === '"'){ if(t[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
-      else if(c === '"') q = true; else if(c === ','){ row.push(f); f = ''; } else if(c === '\n' || c === '\r'){ if(c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; if(row.length > 1 || row[0] !== '') rows.push(row); row = []; } else f += c; }
+      else if(c === '"' && f === '') q = true; else if(c === ','){ row.push(f); f = ''; } else if(c === '\n' || c === '\r'){ if(c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; if(row.length > 1 || row[0] !== '') rows.push(row); row = []; } else f += c; }
     if(f !== '' || row.length){ row.push(f); rows.push(row); } return rows;
   }
   var DAY = null;
@@ -4031,18 +4031,25 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   };
   window.f4DayRead = function(file){
     var el = document.getElementById('f4-dres'); if(!file || !el) return;
+    if(file.size > 30 * 1024 * 1024){ DAY = null; el.innerHTML = '<p class="f4-empty">That file is too big to import here (over 30 MB). Nothing was changed.</p>'; return; }
     var fr = new FileReader(); fr.onload = function(){
       var rows = parseCsv(fr.result), h = (rows.shift() || []).map(function(x){ return String(x).trim().toLowerCase(); });
       var ix = function(){ for(var a = 0; a < arguments.length; a++){ var p = h.indexOf(arguments[a]); if(p >= 0) return p; } return -1; };
       var iD = ix('full_date', 'date'), iM = ix('mood'), iA = ix('activities'), iT = ix('note_title'), iN = ix('note');
       if(iD < 0 || iM < 0){ el.innerHTML = '<p class="f4-empty">That does not look like a Daylio file (no date and mood columns). Nothing was changed.</p>'; return; }
-      var days = {};
-      rows.forEach(function(r){ var d = String(r[iD] || '').trim(), m = d.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(!m) return; var k = m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0'); var e = days[k] || (days[k] = { mood: '', text: [] }); if(!e.mood) e.mood = String(r[iM] || '').trim();
+      var days = {}, skipped = 0, tdy = ''; try{ tdy = todayStr(); }catch(e){}
+      rows.forEach(function(r){ var d = String(r[iD] || '').trim(), m = d.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(!m){ if(d) skipped++; return; }
+        var yy = +m[1], mm = +m[2], dd = +m[3], chk = new Date(Date.UTC(yy, mm - 1, dd));
+        var k = m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+        /* only real calendar dates, from 1990 up to today (Daylio never exports the future) */
+        if(yy < 1990 || mm < 1 || mm > 12 || dd < 1 || chk.getUTCMonth() !== mm - 1 || chk.getUTCDate() !== dd || (tdy && k > tdy)){ skipped++; return; }
+        var e = days[k] || (days[k] = { mood: '', text: [] }); if(!e.mood) e.mood = String(r[iM] || '').trim().slice(0, 40);
         var acts = iA >= 0 ? String(r[iA] || '').split('|').map(function(a){ return a.trim().replace(/\s+/g, '_'); }).filter(Boolean).map(function(a){ return '#' + a; }).join(' ') : '';
-        var line = [iT >= 0 ? r[iT] : '', iN >= 0 ? r[iN] : ''].map(function(s){ return String(s || '').trim(); }).filter(Boolean).join('. '); var all = [line, acts].filter(Boolean).join('\n'); if(all) e.text.push(all); });
+        var line = [iT >= 0 ? r[iT] : '', iN >= 0 ? r[iN] : ''].map(function(s){ return String(s || '').trim(); }).filter(Boolean).join('. '); var all = [line, acts].filter(Boolean).join('\n').slice(0, 20000); if(all) e.text.push(all); });
       var ks = Object.keys(days).sort(); DAY = days;
-      if(!ks.length){ el.innerHTML = '<p class="f4-empty">No entries found in that file.</p>'; return; }
-      el.innerHTML = '<p><b>' + ks.length + ' days</b> found, from ' + window.f4short(ks[0]) + ' to ' + window.f4short(ks[ks.length - 1]) + '.</p><p class="f4-fs">Filled into your Journal. Anything you already wrote is kept.</p><div class="f4-acts"><button class="pri" onclick="f4DayGo()">Import</button></div>';
+      var skipMsg = skipped ? ' ' + skipped + (skipped === 1 ? ' row was' : ' rows were') + ' left out because the date is not a real date or is in the future.' : '';
+      if(!ks.length){ DAY = null; el.innerHTML = '<p class="f4-empty">No entries found in that file.' + skipMsg + '</p>'; return; }
+      el.innerHTML = '<p><b>' + ks.length + (ks.length === 1 ? ' day' : ' days') + '</b> found, from ' + window.f4short(ks[0]) + ' to ' + window.f4short(ks[ks.length - 1]) + '.' + skipMsg + '</p><p class="f4-fs">Filled into your Journal. Anything you already wrote is kept.</p><div class="f4-acts"><button class="pri" onclick="f4DayGo()">Import</button></div>';
     }; fr.readAsText(file);
   };
   window.f4DayGo = function(){
@@ -4050,9 +4057,9 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     try{ bxsEnsure('journal'); }catch(e){}
     Object.keys(DAY).forEach(function(k){ var e = DAY[k], pg = getPage(k, 'journal'), did = false;
       if(e.mood && !pg.mood){ pg.mood = e.mood; did = true; }
-      if(e.text.length && !pg.freewrite){ pg.freewrite = e.text.join('\n\n'); did = true; }
+      if(e.text.length && !pg.freewrite){ pg.freewrite = e.text.join('\n\n').slice(0, 20000); did = true; }
       if(did){ markTouched(k, 'journal'); added++; } });
-    DAY = null; saveDB(); var el = document.getElementById('f4-dres'); if(el) el.innerHTML = '<p><b>Done.</b> ' + added + ' days added to your Journal.</p>';
+    DAY = null; saveDB(); var el = document.getElementById('f4-dres'); if(el) el.innerHTML = '<p><b>Done.</b> ' + added + (added === 1 ? ' day' : ' days') + ' added to your Journal.</p>';
   };
 })();
 /* ===== 1.5: Glass look, labeled tabs, Progress, Today and Settings regroup, search ===== */
