@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-107";
+window.LB_BUILD="lb-108";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -6471,23 +6471,175 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   document.addEventListener('click', function(ev){ var b = ev.target.closest && ev.target.closest('[data-tm=beta]'); if(b) setTimeout(function(){ try{ forfeitRow(); var l = document.getElementById('tm-lib'); if(l && !C.beta()) l.remove(); }catch(e){} }, 20); });
   window.__biz = { rates:rates, target:target, cleanStats:cleanStats, bestHour:bestHour, K:K, bz:bz, objective:objective, launch:launch, ritual:ritual, lres:lres };
 })();
+/* REPDET:BEGIN */
+/* Rep detector v2. Feed it the phone's accelerationIncludingGravity (m/s^2) with a timestamp in ms.
+   It resamples to 25 Hz, finds the direction the phone moves along most (PCA, so tilting and bouncing both count),
+   looks for regular one-lobe-per-rep rhythm in three candidate signals and counts reps from the best one.
+   feed() returns how many reps to add (usually 0 or 1). Pure maths, no DOM. */
+(function(root){
+  var DT = 40, FS = 25;
+  function create(o){
+    o = o || {};
+    var gapPrior = Math.max(.35, Math.min(3, +o.gap || .8)), typ = Math.max(.5, Math.min(8, +o.period || +o.typ || 0)) * 1000;
+    var S;
+    function mkDet(floor){ return { floor:floor, c1:0, c2:0, lo:1e9, hi:false, pk:0, pkT:0, pkLo:0, env:0, peaks:[], reps:[], lastRep:-1e9, armed:false }; }
+    function reset(){
+      S = { bin:-1, sx:0, sy:0, sz:0, sn:0, t:0, n:0, init:0, bx:0, by:0, bz:0, qx:0, qy:0, qz:0,
+        cxx:0, cxy:0, cxz:0, cyy:0, cyz:0, czz:0, u:[0, 0, 1], mb:0, mq:0,
+        d:[mkDet(.5), mkDet(.5), mkDet(1)], sel:-1, src:-1, armed:false, shown:0, lastSelAt:0, lastMove:0, last:0, amp:0, lastShown:-1e9 };
+    }
+    reset();
+    function pushBin(x, y, z){
+      var a = 1 - Math.exp(-DT / 3000), q = 1 - Math.exp(-DT / 64), cA = 1 - Math.exp(-DT / 4000);
+      if(!S.init){ S.bx = x; S.by = y; S.bz = z; S.qx = 0; S.qy = 0; S.qz = 0; S.mb = Math.sqrt(x * x + y * y + z * z); S.init = 1; }
+      S.bx += (x - S.bx) * a; S.by += (y - S.by) * a; S.bz += (z - S.bz) * a;
+      var vx = x - S.bx, vy = y - S.by, vz = z - S.bz;
+      S.qx += (vx - S.qx) * q; S.qy += (vy - S.qy) * q; S.qz += (vz - S.qz) * q;
+      S.cxx += (S.qx * S.qx - S.cxx) * cA; S.cxy += (S.qx * S.qy - S.cxy) * cA; S.cxz += (S.qx * S.qz - S.cxz) * cA;
+      S.cyy += (S.qy * S.qy - S.cyy) * cA; S.cyz += (S.qy * S.qz - S.cyz) * cA; S.czz += (S.qz * S.qz - S.czz) * cA;
+      var u = S.u, k;
+      for(k = 0; k < 3; k++){
+        var nx = S.cxx * u[0] + S.cxy * u[1] + S.cxz * u[2], ny = S.cxy * u[0] + S.cyy * u[1] + S.cyz * u[2], nz = S.cxz * u[0] + S.cyz * u[1] + S.czz * u[2];
+        var nn = Math.sqrt(nx * nx + ny * ny + nz * nz); if(nn < 1e-9) break; u = [nx / nn, ny / nn, nz / nn];
+      }
+      S.u = u;
+      var c = u[0] * S.qx + u[1] * S.qy + u[2] * S.qz;
+      var m = Math.sqrt(x * x + y * y + z * z); S.mb += (m - S.mb) * a; S.mq += (m - S.mb - S.mq) * q;
+      S.n++;
+      var t = S.t, fired = [step(S.d[0], c, t), step(S.d[1], -c, t), step(S.d[2], S.mq, t)];
+      S.amp = Math.max(Math.abs(c), S.amp * Math.exp(-DT / 3000));
+      if(Math.abs(c) > .25 || Math.abs(S.mq) > .5) S.lastMove = t; else if(!S.armed && t - S.lastMove >= 800){ S.armed = true; S.d[0].armed = S.d[1].armed = S.d[2].armed = true; }
+      return fired;
+    }
+    /* peak finding with prominence, then one rep per cluster of lobes */
+    function step(d, c, t){
+      var got = 0;
+      if(c < d.lo) d.lo = c;
+      var thr = Math.max(d.floor, .4 * d.env);
+      if(!d.hi){ if(c - d.lo >= thr && c > d.c1){ d.hi = true; d.pk = c; d.pkT = t; d.pkLo = d.lo; } }
+      else {
+        if(c > d.pk){ d.pk = c; d.pkT = t; }
+        if(d.pk - c >= .35 * (d.pk - d.pkLo)){ d.hi = false; var prom = d.pk - d.pkLo; d.env = Math.max(prom, d.env * .8); d.lo = c; got = peak(d, d.pkT, prom); }
+      }
+      d.env *= Math.exp(-DT / 9000);
+      d.c2 = d.c1; d.c1 = c;
+      return got;
+    }
+    function median(a){ var b = a.slice().sort(function(p, q){ return p - q; }); var n = b.length; return n ? (n % 2 ? b[(n - 1) >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2) : 0; }
+    function period(d){ var r = d.reps, iv = [], i; for(i = Math.max(1, r.length - 6); i < r.length; i++) iv.push(r[i].t - r[i - 1].t); return iv.length >= 2 ? median(iv) : 0; }
+    /* a candidate lobe needs company before it counts: two or three similar lobes at a plausible pace (picking the phone up is one lobe, a rep set is many) */
+    function confirm(d, t, prom){
+      var pk = d.peaks, n = pk.length, p1 = pk[n - 2]; if(!p1 || p1.t <= d.lastRep) return 0;
+      var ref = d.tmKnown || typ || 0, hi = ref ? Math.min(8000, 3.2 * ref) : 7000, lo = gapPrior * 1000, iv = t - p1.t, ra = prom / Math.max(.01, p1.h);
+      if(iv < lo || iv > hi || ra < .35 || ra > 2.9) return 0;
+      if(ref && Math.abs(iv - ref) < .45 * ref){ d.reps = [{ t:p1.t, h:p1.h }, { t:t, h:prom }]; return 2; }
+      var p0 = pk[n - 3]; if(!p0 || p0.t <= d.lastRep) return 0;
+      var iv0 = p1.t - p0.t, r0 = p1.h / Math.max(.01, p0.h), q = iv / Math.max(1, iv0);
+      if(iv0 < lo || iv0 > hi || r0 < .35 || r0 > 2.9 || q < .55 || q > 1.8) return 0;
+      d.reps = [{ t:p0.t, h:p0.h }, { t:p1.t, h:p1.h }, { t:t, h:prom }]; return 3;
+    }
+    function peak(d, t, prom){
+      d.peaks.push({ t:t, h:prom }); if(d.peaks.length > 40) d.peaks.shift();
+      var r = d.reps, tm = period(d), win;
+      if(tm) d.tmKnown = tm;
+      if(r.length && tm){
+        var gp = t - d.lastRep;
+        if(gp > 2.8 * tm){ d.reps = r = []; d.armed = false; }     /* the rhythm stopped */
+        else if(gp > 1.7 * tm) d.armed = false;                    /* off the beat: could be a rep after a slip, could be someone reaching for the phone */
+      }
+      if(!d.armed){
+        var k = confirm(d, t, prom);
+        if(k){ d.armed = true; d.lastRep = t; return k; }
+        return 0;
+      }
+      if(tm){ win = Math.max(gapPrior * 1000, .7 * tm); } else { win = Math.max(gapPrior * 1000, typ ? .6 * typ : gapPrior * 1000 * 1.2); }
+      if(r.length){
+        if(t - d.lastRep < win) return 0;
+        if(r.length >= 3){ var hs = r.slice(-5).map(function(x){ return x.h; }); if(prom < .4 * median(hs)) return 0; }
+      }
+      d.lastRep = t; d.reps.push({ t:t, h:prom }); if(d.reps.length > 60) d.reps.shift();
+      return 1;
+    }
+    function score(d, now){
+      var r = d.reps; if(r.length < 2) return 0;
+      var from = Math.max(0, r.length - 6), iv = [], i; for(i = from + 1; i < r.length; i++) iv.push(r[i].t - r[i - 1].t);
+      if(iv.length < 1) return 0; var tm = median(iv), s = 0; iv.forEach(function(v){ s += Math.abs(v - tm); }); var cv = s / iv.length / Math.max(1, tm);
+      if(tm < gapPrior * 1000 * .9 || tm > 8000) return 0; if(now - r[r.length - 1].t > Math.max(3500, tm * 2.2)) return 0;
+      var hs = 0; for(i = from; i < r.length; i++) hs += r[i].h; hs /= (r.length - from);
+      return (r.length - from) * Math.max(0, 1 - 2 * cv) * Math.min(2, hs / (d.floor * 2)) ;
+    }
+    var scale = 0, pre = [];
+    /* some browsers report g instead of m/s2: look at the first few readings (gravity is about 9.8 or about 1) before using any */
+    function feed(x, y, z, tms){
+      if(!(tms >= 0) || x == null || y == null || z == null) return 0;
+      x = +x; y = +y; z = +z; if(x !== x || y !== y || z !== z) return 0;
+      if(!scale){
+        pre.push([x, y, z, tms]); if(pre.length < 6) return 0;
+        var mg = 0, i; for(i = 0; i < pre.length; i++) mg += Math.sqrt(pre[i][0] * pre[i][0] + pre[i][1] * pre[i][1] + pre[i][2] * pre[i][2]); mg /= pre.length;
+        scale = (mg > .5 && mg < 2) ? 9.80665 : 1;
+        var sum = 0, q = pre; pre = []; for(i = 0; i < q.length; i++) sum += feedOne(q[i][0] * scale, q[i][1] * scale, q[i][2] * scale, q[i][3]); return sum;
+      }
+      return feedOne(x * scale, y * scale, z * scale, tms);
+    }
+    function feedOne(x, y, z, tms){
+      var delta = 0;
+      var b = Math.floor(tms / DT);
+      if(S.bin < 0){ S.bin = b; S.t = b * DT; S.lastMove = S.t; }
+      if(b !== S.bin){
+        var cnt = S.sn;
+        if(cnt){
+          var gap = b - S.bin, fx = S.sx / cnt, fy = S.sy / cnt, fz = S.sz / cnt;
+          if(gap > 12){ var keep = S.u; reset(); S.u = keep; S.bin = b; }
+          else { delta += emit(fx, fy, fz); for(var g = 1; g < gap; g++){ S.t += DT; delta += emit(fx, fy, fz); } S.t += DT; }
+        }
+        S.bin = b; S.t = b * DT; S.sx = S.sy = S.sz = 0; S.sn = 0;
+      }
+      S.sx += x; S.sy += y; S.sz += z; S.sn++;
+      return delta;
+    }
+    function emit(x, y, z){
+      var fired = pushBin(x, y, z), now = S.t, i, sc = [0, 0, 0];
+      for(i = 0; i < 3; i++) sc[i] = score(S.d[i], now);
+      /* a signal that beats twice per rep looks regular too: prefer the one whose period is about double */
+      var per = [period(S.d[0]), period(S.d[1]), period(S.d[2])], j;
+      for(i = 0; i < 3; i++) for(j = 0; j < 3; j++) if(i !== j && per[i] > 0 && per[j] > 1.3 * per[i] && per[j] < 2.8 * per[i] && sc[j] >= .5 * sc[i]) sc[i] *= .3;
+      if(S.src < 0){
+        for(i = 0; i < 3; i++) if(fired[i] > 0 && S.d[i].reps.length >= 1){ S.src = i; break; }
+      } else {
+        var best = S.src, bs = sc[S.src];
+        for(i = 0; i < 3; i++) if(sc[i] > bs * 1.25 + .3){ best = i; bs = sc[i]; }
+        if(best !== S.src && sc[best] > 0) S.src = best;
+      }
+      var add = S.src >= 0 ? fired[S.src] : 0;
+      if(add === 1){ var ts = S.d[S.src], pm = period(ts), mg = Math.max(gapPrior * 1000, .55 * (pm || typ || 0)); if(S.t - S.lastShown < mg) add = 0; }
+      if(add){ S.lastShown = S.t; S.shown += add; } return add;
+    }
+    function state(){ var d = S.src >= 0 ? S.d[S.src] : null; return { n:S.shown, sel:S.src, period:d ? period(d) : 0, amp:S.amp, still:S.t - S.lastMove, u:S.u.slice() }; }
+    return { feed:feed, reset:function(){ reset(); scale = 0; pre = []; }, state:state };
+  }
+  root.RepDet = { create:create, v:2 };
+})(typeof window !== 'undefined' ? window : globalThis);
+/* REPDET:END */
 /* ===== 2.0 Commitment: Rep counter. The phone's motion sensors count your reps and write them into the Movement log. ===== */
 (function(){
   var C = window.__tmCore; if(!C || window.__rep) return; window.__rep = 1;
   var H = C.H, esc = C.esc3, PLAN = 'lb-rp-plan';
   var MOV = [
-    { id:'pu', n:'Push-ups',      gap:.8,  tip:'Push-ups are the hardest to count by motion. Hold the phone against your upper back or tuck it in a sports band. Check the number after each set.' },
-    { id:'sq', n:'Squats',        gap:1.1, tip:'Front pocket, or hold the phone against your chest.' },
-    { id:'su', n:'Sit-ups',       gap:1.1, tip:'Hold the phone against your chest.' },
-    { id:'jj', n:'Jumping jacks', gap:.45, tip:'Front pocket or an armband.' },
-    { id:'cu', n:'Curls',         gap:.9,  tip:'Hold the phone in the hand that curls.' },
-    { id:'pl', n:'Pull-ups',      gap:1.3, tip:'Armband or front pocket.' },
-    { id:'ot', n:'Something else', gap:.7, tip:'Pocket or hand, wherever the phone moves with you.' }
+    { id:'pu', n:'Push-ups',      gap:.8,  g2:.9,  ty:2.4, tip:'Push-ups are the hardest to count by motion. Hold the phone against your upper back or tuck it in a sports band. Check the number after each set.' },
+    { id:'sq', n:'Squats',        gap:1.1, g2:1.2, ty:3,   tip:'Front pocket, or hold the phone against your chest.' },
+    { id:'su', n:'Sit-ups',       gap:1.1, g2:1.1, ty:3,   tip:'Hold the phone against your chest.' },
+    { id:'jj', n:'Jumping jacks', gap:.45, g2:.45, ty:.8, tip:'Front pocket or an armband.' },
+    { id:'cu', n:'Curls',         gap:.9,  g2:1,   ty:2.6, tip:'Hold the phone in the hand that curls.' },
+    { id:'pl', n:'Pull-ups',      gap:1.3, g2:1.4, ty:3.6, tip:'Armband or front pocket.' },
+    { id:'ot', n:'Something else', gap:.7, g2:.7,  ty:2.5, tip:'Pocket or hand, wherever the phone moves with you.' }
   ];
   var MIN = 1.2;
+  try{ if(!document.getElementById('rp-css2')){ var st2 = document.createElement('style'); st2.id = 'rp-css2';
+    st2.textContent = '.rp-sig{width:min(220px,58vw);height:4px;border-radius:2px;overflow:hidden;background:var(--tm-line,rgba(128,128,128,.3));margin:4px 0 8px}.rp-sig i{display:block;height:100%;border-radius:2px;background:var(--tm-fg2,#888);transform-origin:left center;transform:scaleX(.03);transition:transform .12s linear}@keyframes rppop{0%{transform:scale(1.1)}100%{transform:scale(1)}}.rp-big.rp-pop{animation:rppop .2s ease-out}@media (prefers-reduced-motion:reduce){.rp-big.rp-pop{animation:none}.rp-sig i{transition:none}}';
+    document.head.appendChild(st2); } }catch(e){}
   function mov(id){ return MOV.filter(function(m){ return m.id === id; })[0] || MOV[6]; }
   function guess(name){ var n = String(name || '').toLowerCase(); return /push/.test(n) ? 'pu' : /squat/.test(n) ? 'sq' : /sit|crunch/.test(n) ? 'su' : /jump|jack/.test(n) ? 'jj' : /curl/.test(n) ? 'cu' : /pull|chin/.test(n) ? 'pl' : 'ot'; }
-  var opt = { plan:null, rest:60, snd:0 }, D = { init:0, bl:9.81, sm:0, env:0, hi:false, pk:0, t0:0, lastRep:0 }, on = false, firstEv = 0;
+  var opt = { plan:null, rest:60, snd:0, say:0, auto:0 }, D = { init:0, bl:9.81, sm:0, env:0, hi:false, pk:0, t0:0, lastRep:0 }, on = false, firstEv = 0;
 
   /* ---------- the plan: moves with sets and reps ---------- */
   function item(n, sets, reps){ n = String(n || '').trim().slice(0, 40); return { n:n, mv:guess(n), sets:Math.max(1, Math.min(20, sets | 0 || 3)), reps:Math.max(1, Math.min(200, reps | 0 || 10)) }; }
@@ -6497,10 +6649,10 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       return (pg.exercises || []).filter(function(r){ return r && r.name && !r.done && (!r.kind || r.kind === 'str'); }).slice(0, 8).map(function(r){ return item(r.name, parseInt(r.sets, 10), parseInt(r.reps, 10)); });
     }catch(e){ return []; }
   }
-  function saved(){ try{ var o = JSON.parse(C.ls(PLAN) || 'null'); if(o && Array.isArray(o.plan)){ return { plan:o.plan.filter(function(x){ return x && x.n; }).map(function(x){ return item(x.n, x.sets, x.reps); }).slice(0, 12), rest:+o.rest || 60, snd:o.snd ? 1 : 0 }; } }catch(e){} return null; }
-  function keep(){ try{ C.ls(PLAN, JSON.stringify({ plan:opt.plan, rest:opt.rest, snd:opt.snd })); }catch(e){} }
+  function saved(){ try{ var o = JSON.parse(C.ls(PLAN) || 'null'); if(o && Array.isArray(o.plan)){ return { plan:o.plan.filter(function(x){ return x && x.n; }).map(function(x){ return item(x.n, x.sets, x.reps); }).slice(0, 12), rest:+o.rest || 60, snd:o.snd ? 1 : 0, say:o.say ? 1 : 0, auto:o.auto ? 1 : 0 }; } }catch(e){} return null; }
+  function keep(){ try{ C.ls(PLAN, JSON.stringify({ plan:opt.plan, rest:opt.rest, snd:opt.snd, say:opt.say, auto:opt.auto })); }catch(e){} }
   function load(){
-    var sv = saved(); if(sv){ opt.rest = sv.rest; opt.snd = sv.snd; }
+    var sv = saved(); if(sv){ opt.rest = sv.rest; opt.snd = sv.snd; opt.say = sv.say; opt.auto = sv.auto; }
     var td = rowsToday(); opt.plan = td.length ? td : (sv ? sv.plan : []);
   }
   function norm(rp){ if(!rp.plan || !rp.plan.length){ rp.plan = [{ n:rp.ex || 'Reps', mv:rp.mv || 'ot', sets:99, reps:0 }]; rp.pi = 0; } return rp; }
@@ -6512,9 +6664,30 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   function leftText(rp){ var a = aim(rp); if(!a) return ''; var l = a - rp.cur; return l > 0 ? l + (l === 1 ? ' rep left' : ' reps left') : 'Target reached'; }
 
   /* ---------- the detector: one lobe of movement is one rep ---------- */
+  /* 2.14: the main counter is RepDet (above): it finds the direction you move along, learns your pace and ignores walking and picking the phone up.
+     The older single-threshold counter below stays as the backup if RepDet ever throws. */
+  var TEMPO = 'lb-rp-tempo', det = null, detMv = '', legacy = 0, sigAt = 0;
+  function tempoAll(){ try{ var o = JSON.parse(C.ls(TEMPO) || 'null'); return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } }
+  function tempoOf(id){ var v = +tempoAll()[id]; return v >= .4 && v <= 9 ? v : mov(id).ty; }
+  function learn(id, per, reps){
+    if(!(per >= .4 && per <= 9) || reps < 4) return;
+    try{ var o = tempoAll(), old = +o[id]; o[id] = Math.round((old >= .4 && old <= 9 ? old * .6 + per * .4 : per) * 100) / 100; C.ls(TEMPO, JSON.stringify(o)); }catch(e){}
+  }
+  function perNow(){ try{ return det && !legacy ? det.state().period / 1000 : 0; }catch(e){ return 0; } }
+  function makeDet(rp){ detMv = rp.mv; return window.RepDet.create({ gap:mov(rp.mv).g2 || .7, typ:tempoOf(rp.mv) }); }
+  function meter(t){
+    if(t - sigAt < 80) return; sigAt = t; var el = document.getElementById('rp-sigi'); if(!el || !det) return;
+    try{ el.style.transform = 'scaleX(' + Math.max(.03, Math.min(1, det.state().amp / 3)).toFixed(2) + ')'; }catch(e){}
+  }
+  function say(n){ try{ var ss = window.speechSynthesis; if(!ss || !window.SpeechSynthesisUtterance) return; ss.cancel(); var u = new SpeechSynthesisUtterance(String(n)); u.rate = 1.1; ss.speak(u); }catch(e){} }
   function feed(x, y, z, t){
     var S = C.S(); if(!S || !S.rp) return; var rp = S.rp; if(rp.sensor !== 'ok') { rp.sensor = 'ok'; paintHint(); }
     if(S.state !== 'run' || rp.ph !== 'set') { D.t0 = t; return; }
+    if(!legacy && window.RepDet){
+      var n = 0, good = true;
+      try{ if(!det || detMv !== rp.mv) det = makeDet(rp); n = det.feed(x, y, z, t); }catch(e){ good = false; legacy = 1; det = null; }
+      if(good){ if(n > 0) count(t, n); meter(t); return; }
+    }
     var dt = D.t0 ? Math.min(.2, (t - D.t0) / 1000) : .016; D.t0 = t; if(dt <= 0) return;
     var m = Math.sqrt(x * x + y * y + z * z); if(!D.init){ D.bl = m; D.init = 1; }
     D.bl += (m - D.bl) * (1 - Math.exp(-dt / 1.2)); var s = m - D.bl; D.sm += (s - D.sm) * (1 - Math.exp(-dt / .09));
@@ -6525,27 +6698,28 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   function onMot(e){ var a = e.accelerationIncludingGravity; if(a && a.x != null) feed(a.x, a.y, a.z, Date.now()); }
   function attach(){ if(on) return; on = true; firstEv = Date.now(); window.addEventListener('devicemotion', onMot); }
   function detach(){ if(!on) return; on = false; window.removeEventListener('devicemotion', onMot); }
-  function reset(){ D = { init:0, bl:9.81, sm:0, env:0, hi:false, pk:0, t0:0, lastRep:0 }; }
+  function reset(){ D = { init:0, bl:9.81, sm:0, env:0, hi:false, pk:0, t0:0, lastRep:0 }; det = null; }
 
   /* ---------- counting, sets and rest ---------- */
   var tickCtx = null;
   function tickSnd(hi){
     try{ var A = window.AudioContext || window.webkitAudioContext; if(!A) return; tickCtx = tickCtx || new A(); if(tickCtx.state === 'suspended') tickCtx.resume(); var o = tickCtx.createOscillator(), g = tickCtx.createGain(), t = tickCtx.currentTime; o.type = 'sine'; o.frequency.value = hi ? 880 : 620; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .14); o.connect(g); g.connect(tickCtx.destination); o.start(t); o.stop(t + .16); }catch(e){}
   }
-  function count(t){
-    var S = C.S(); if(!S || !S.rp) return; var rp = S.rp; rp.cur++; rp.last = t || Date.now();
-    if(aim(rp) && rp.cur === aim(rp)){ C.buzz([30, 50, 30]); if(rp.snd || rp.pocket) tickSnd(true); } else { C.buzz(14); if(rp.snd || rp.pocket) tickSnd(false); }
-    bump();
+  function count(t, n){
+    var S = C.S(); if(!S || !S.rp) return; var rp = S.rp; n = n > 1 ? n : 1; var was = rp.cur; rp.cur += n; rp.last = Date.now(); var a = aim(rp);
+    if(a && was < a && rp.cur >= a){ C.buzz([30, 50, 30]); if(rp.snd || rp.pocket) tickSnd(true); } else { C.buzz(n > 1 ? [14, 50, 14] : 14); if(rp.snd || rp.pocket) tickSnd(false); }
+    if(rp.say) say(rp.cur);
+    bump(true);
   }
-  function bump(){
+  function bump(pop){
     var S = C.S(); if(!S || !S.rp) return; var rp = S.rp; if(rp.ph !== 'set') return;
     var b = document.getElementById('rp-big'), p = document.getElementById('rp-pk-n'), l = document.getElementById('rp-left');
-    if(b) b.textContent = rp.cur; if(p) p.textContent = rp.cur; if(l) l.textContent = leftText(rp);
+    if(b){ b.textContent = rp.cur; if(pop === true){ b.classList.remove('rp-pop'); void b.offsetWidth; b.classList.add('rp-pop'); } } if(p) p.textContent = rp.cur; if(l) l.textContent = leftText(rp);
   }
   /* Next: log this set, then rest and say what comes next */
   function endSet(){
     var S = C.S(); if(!S || !S.rp || S.rp.ph !== 'set') return; var rp = S.rp, now = Date.now();
-    if(rp.cur > 0) rp.sets.push({ x:rp.ex, m:rp.mv, r:rp.cur });
+    if(rp.cur > 0){ var per = perNow(); rp.sets.push({ x:rp.ex, m:rp.mv, r:rp.cur, p:per ? Math.round(per * 10) / 10 : 0 }); learn(rp.mv, per, rp.cur); }
     var nx = nextUp(rp); rp.cur = 0;
     if(!nx){ rp.ph = 'end'; C.buzz([30, 60, 30, 60, 30]); }
     else { rp.pi = nx.pi; rp.set = nx.set; setHere(rp); rp.ph = 'rest'; rp.re = now + rp.rest * 1000; C.buzz([30, 60, 30]); }
@@ -6561,6 +6735,10 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     if(!S || !S.rp || S.state !== 'run') return; var rp = S.rp;
     if(!on) attach();
     if(rp.sensor === 'wait' && now - firstEv > 3000){ rp.sensor = 'none'; paintHint(); }
+    if(rp.ph === 'set' && det && !legacy){
+      paintHint(); var per = perNow();
+      if(rp.auto && rp.cur >= 2 && per && now - rp.last > Math.max(7000, per * 2800 + 2500)) endSet();
+    }
     if(rp.ph === 'rest'){
       var left = Math.max(0, Math.ceil((rp.re - now) / 1000)), b = document.getElementById('rp-big'), p = document.getElementById('rp-pk-n');
       var tx = Math.floor(left / 60) + ':' + (left % 60 < 10 ? '0' : '') + (left % 60); if(b) b.textContent = tx; if(p) p.textContent = tx;
@@ -6569,8 +6747,22 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   });
 
   /* ---------- the screen while counting ---------- */
-  function paintHint(){ var h = document.getElementById('rp-hint'), S = C.S(); if(h && S && S.rp) h.textContent = hintText(S.rp); }
-  function hintText(rp){ return rp.sensor === 'none' ? 'No motion sensor found. Count with + and the sets still go in your log.' : rp.sensor === 'wait' ? 'Looking for the motion sensor…' : 'Counting by motion. Fix the number with + or −.'; }
+  function paintHint(){ var h = document.getElementById('rp-hint'), S = C.S(); if(h && S && S.rp){ var tx = hintText(S.rp); if(h.textContent !== tx) h.textContent = tx; } }
+  function hintText(rp){
+    if(rp.sensor === 'none') return 'No motion sensor found. Count with + and the sets still go in your log.';
+    if(rp.sensor === 'wait') return 'Looking for the motion sensor…';
+    if(rp.ph === 'set' && det && !legacy){
+      var st = null, now = Date.now(); try{ st = det.state(); }catch(e){}
+      if(st){
+        var per = st.period / 1000;
+        if(rp.cur > 0 && per && now - rp.last > Math.max(6000, per * 2400 + 2000)) return rp.auto ? 'Looks like you stopped. Moving on.' : 'Looks like you stopped. Tap Next to save this set.';
+        if(rp.cur === 0 && now - rp.last > 9000 && st.amp < .6) return 'Hardly any movement felt. Move the phone to where it moves with you, or count with +.';
+        if(rp.cur === 0) return 'Counting by motion. Start your first rep.';
+        if(per && rp.cur >= 3) return 'Following your pace, about ' + (Math.round(per * 10) / 10) + ' s a rep. Fix the number with + or −.';
+      }
+    }
+    return 'Counting by motion. Fix the number with + or −.';
+  }
   function panelHtml(S){
     var rp = S.rp, h = '', n = nextUp(rp), x = here(rp);
     if(rp.ph === 'set'){
@@ -6594,7 +6786,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       var big = document.createElement('div'); big.className = 'rp-bigw';
       big.innerHTML = '<div class="rp-big" id="rp-big" aria-live="polite">' + (rp.ph === 'set' ? rp.cur : rp.ph === 'end' ? '&#10003;' : '') + '</div>'
         + '<div class="rp-lab">' + (rp.ph === 'set' ? esc(x.n) + ' · set ' + rp.set + ' of ' + x.sets : rp.ph === 'rest' ? 'Rest' : 'All sets done') + '</div>'
-        + (rp.ph === 'set' ? '<div class="rp-left" id="rp-left">' + esc(leftText(rp)) + '</div>' : '');
+        + (rp.ph === 'set' ? '<div class="rp-left" id="rp-left">' + esc(leftText(rp)) + '</div><div class="rp-sig" id="rp-sig" role="presentation"><i id="rp-sigi"></i></div>' : '');
       main.insertBefore(big, main.firstChild);
     }
     if(side){ var d = document.createElement('div'); d.className = 'rp-pnl'; d.id = 'rp-pnl'; d.innerHTML = panelHtml(S); side.insertBefore(d, side.firstChild); }
@@ -6612,7 +6804,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   H.finish.push(function(res, S){
     detach(); var pk = document.getElementById('rp-pocket'); if(pk) pk.remove();
     if(!S || !S.rp) return; var rp = S.rp;
-    if(rp.ph === 'set' && rp.cur > 0){ rp.sets.push({ x:rp.ex, m:rp.mv, r:rp.cur }); rp.cur = 0; }
+    if(rp.ph === 'set' && rp.cur > 0){ var per = perNow(); rp.sets.push({ x:rp.ex, m:rp.mv, r:rp.cur, p:per ? Math.round(per * 10) / 10 : 0 }); learn(rp.mv, per, rp.cur); rp.cur = 0; }
     var g = group(rp.sets); if(!g.length) return;
     try{
       var pg = getPage(S.date, 'workout'); if(!Array.isArray(pg.exercises)) pg.exercises = [];
@@ -6651,7 +6843,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     h += '<div class="rp-addr"><input id="rp-name" class="rp-in" maxlength="40" placeholder="Or type a move" aria-label="Move name" autocomplete="off"><button type="button" class="rp-addb" data-rep="addtxt">Add</button></div>';
     if(sv && sv.plan.length && JSON.stringify(sv.plan) !== JSON.stringify(pl)) h += '<button type="button" class="rp-lnk" data-rep="last">Use my last plan</button>';
     if(pl.length) h += '<div class="rp-tip"><b>Phone:</b> ' + esc(mov(pl[0].mv).tip) + '</div>';
-    h += '<div class="rp-l">Rest between sets</div><div class="rp-chips">' + [30, 60, 90, 120].map(function(s){ return '<button type="button" class="rp-chip' + (opt.rest === s ? ' on' : '') + '" data-rep="rest" data-v="' + s + '">' + s + ' s</button>'; }).join('') + '<button type="button" class="rp-chip' + (opt.snd ? ' on' : '') + '" data-rep="snd" aria-pressed="' + !!opt.snd + '">Tick sound ' + (opt.snd ? 'on' : 'off') + '</button></div>';
+    h += '<div class="rp-l">Rest between sets</div><div class="rp-chips">' + [30, 60, 90, 120].map(function(s){ return '<button type="button" class="rp-chip' + (opt.rest === s ? ' on' : '') + '" data-rep="rest" data-v="' + s + '">' + s + ' s</button>'; }).join('') + '<button type="button" class="rp-chip' + (opt.snd ? ' on' : '') + '" data-rep="snd" aria-pressed="' + !!opt.snd + '">Tick sound ' + (opt.snd ? 'on' : 'off') + '</button><button type="button" class="rp-chip' + (opt.say ? ' on' : '') + '" data-rep="say" aria-pressed="' + !!opt.say + '">Say the count ' + (opt.say ? 'on' : 'off') + '</button><button type="button" class="rp-chip' + (opt.auto ? ' on' : '') + '" data-rep="auto" aria-pressed="' + !!opt.auto + '">Next set by itself ' + (opt.auto ? 'on' : 'off') + '</button></div>';
     h += '<button type="button" class="rp-go" data-rep="start"' + (pl.length ? '' : ' disabled') + '>' + (pl.length ? 'Start' : 'Add a move to start') + '</button></div></div>';
     return h;
   }
@@ -6667,7 +6859,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     function go(sensor){
       sheet(false); C.begin('workout', ROUTE.date || C.tdy(), false, 0, { kind:'reps', what:'', lax:true });
       var S = C.S(); if(!S) return; reset();
-      S.rp = { plan:plan, pi:0, set:1, mv:plan[0].mv, ex:plan[0].n, cur:0, ph:'set', re:0, last:Date.now(), sets:[], rest:opt.rest, snd:opt.snd, pocket:0, sensor:sensor }; firstEv = Date.now(); detach(); attach(); C.save(); C.paint();
+      S.rp = { plan:plan, pi:0, set:1, mv:plan[0].mv, ex:plan[0].n, cur:0, ph:'set', re:0, last:Date.now(), sets:[], rest:opt.rest, snd:opt.snd, say:opt.say, auto:opt.auto, pocket:0, sensor:sensor }; firstEv = Date.now(); detach(); attach(); C.save(); C.paint();
     }
     try{
       if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().then(function(r){ go(r === 'granted' ? 'wait' : 'none'); }).catch(function(){ go('none'); });
@@ -6684,9 +6876,11 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     else if(a === 'addtxt'){ var el = document.getElementById('rp-name'); if(el){ addMove(el.value); el.value = ''; } sheet(true); }
     else if(a === 'del'){ opt.plan.splice(+b.getAttribute('data-i'), 1); sheet(true); }
     else if(a === 'ps'){ var x = opt.plan[+b.getAttribute('data-i')], k = b.getAttribute('data-k'); if(x){ x[k] = Math.max(1, Math.min(k === 'sets' ? 20 : 200, x[k] + (+b.getAttribute('data-d')))); } sheet(true); }
-    else if(a === 'last'){ var sv = saved(); if(sv){ opt.plan = sv.plan; opt.rest = sv.rest; opt.snd = sv.snd; } sheet(true); }
+    else if(a === 'last'){ var sv = saved(); if(sv){ opt.plan = sv.plan; opt.rest = sv.rest; opt.snd = sv.snd; opt.say = sv.say; opt.auto = sv.auto; } sheet(true); }
     else if(a === 'rest'){ opt.rest = +v; sheet(true); }
     else if(a === 'snd'){ opt.snd = opt.snd ? 0 : 1; sheet(true); }
+    else if(a === 'say'){ opt.say = opt.say ? 0 : 1; if(opt.say) say('One'); sheet(true); }
+    else if(a === 'auto'){ opt.auto = opt.auto ? 0 : 1; sheet(true); }
     else if(a === 'start') start();
     else if(a === 'adj' && S && S.rp){ S.rp.cur = Math.max(0, S.rp.cur + (+v)); S.rp.last = Date.now(); C.save(); C.buzz(8); bump(); }
     else if(a === 'end') endSet();
@@ -6695,7 +6889,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     else if(a === 'pocket') pocket(true);
   });
   H.panel.push(function(id){ return id === 'workout' ? '<button type="button" class="rp-open" data-rep="open">Count reps with motion</button>' : ''; });
-  window.__rep = { feed:feed, state:function(){ var S = C.S(); return S && S.rp ? JSON.parse(JSON.stringify(S.rp)) : null; }, MOV:MOV, opt:opt };
+  window.__rep = { feed:feed, state:function(){ var S = C.S(); return S && S.rp ? JSON.parse(JSON.stringify(S.rp)) : null; }, MOV:MOV, opt:opt, tempo:tempoAll, engine:function(){ return legacy ? 'backup' : det ? 'repdet' : 'idle'; } };
 })();
 /* ===== 2.0 Commitment: Guided sessions. Meditate, Wind down, Breathing and Stretch, with tones and a calm pacer. ===== */
 (function(){
