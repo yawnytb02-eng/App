@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-109";
+window.LB_BUILD="lb-110";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -6776,6 +6776,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   /* ---------- the screen while counting ---------- */
   function paintHint(){ var h = document.getElementById('rp-hint'), S = C.S(); if(h && S && S.rp){ var tx = hintText(S.rp); if(h.textContent !== tx) h.textContent = tx; } }
   function hintText(rp){
+    if(rp.sensor === 'denied') return 'Motion access was refused. Count with +, or allow it in your browser\'s settings for this site.';
     if(rp.sensor === 'none') return 'No motion sensor found. Count with + and the sets still go in your log.';
     if(rp.sensor === 'wait') return 'Looking for the motion sensor…';
     if(rp.ph === 'set' && det && !legacy){
@@ -6886,6 +6887,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   }
   function start(){
     if(!opt.plan || !opt.plan.length) return; keep();
+    if(opt.say){ try{ var u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; window.speechSynthesis.speak(u0); }catch(e){} }
     var plan = opt.plan.map(function(x){ return { n:x.n, mv:x.mv, sets:x.sets, reps:x.reps }; });
     function go(sensor){
       sheet(false); C.begin('workout', ROUTE.date || C.tdy(), false, 0, { kind:'reps', what:'', lax:true });
@@ -6893,7 +6895,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       S.rp = { plan:plan, pi:0, set:1, mv:plan[0].mv, ex:plan[0].n, cur:0, ph:'set', re:0, last:Date.now(), sets:[], rest:opt.rest, snd:opt.snd, say:opt.say, auto:opt.auto, log:opt.log, pocket:0, sensor:sensor }; firstEv = Date.now(); logs = []; logStart(S.rp); detach(); attach(); C.save(); C.paint();
     }
     try{
-      if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().then(function(r){ go(r === 'granted' ? 'wait' : 'none'); }).catch(function(){ go('none'); });
+      if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().then(function(r){ go(r === 'granted' ? 'wait' : 'denied'); }).catch(function(){ go('denied'); });
       else go(typeof DeviceMotionEvent === 'undefined' ? 'none' : 'wait');
     }catch(e){ go('none'); }
   }
