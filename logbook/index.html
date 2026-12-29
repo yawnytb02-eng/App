@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-108";
+window.LB_BUILD="lb-109";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -6639,7 +6639,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     document.head.appendChild(st2); } }catch(e){}
   function mov(id){ return MOV.filter(function(m){ return m.id === id; })[0] || MOV[6]; }
   function guess(name){ var n = String(name || '').toLowerCase(); return /push/.test(n) ? 'pu' : /squat/.test(n) ? 'sq' : /sit|crunch/.test(n) ? 'su' : /jump|jack/.test(n) ? 'jj' : /curl/.test(n) ? 'cu' : /pull|chin/.test(n) ? 'pl' : 'ot'; }
-  var opt = { plan:null, rest:60, snd:0, say:0, auto:0 }, D = { init:0, bl:9.81, sm:0, env:0, hi:false, pk:0, t0:0, lastRep:0 }, on = false, firstEv = 0;
+  var opt = { plan:null, rest:60, snd:0, say:0, auto:0, log:0 }, D = { init:0, bl:9.81, sm:0, env:0, hi:false, pk:0, t0:0, lastRep:0 }, on = false, firstEv = 0;
 
   /* ---------- the plan: moves with sets and reps ---------- */
   function item(n, sets, reps){ n = String(n || '').trim().slice(0, 40); return { n:n, mv:guess(n), sets:Math.max(1, Math.min(20, sets | 0 || 3)), reps:Math.max(1, Math.min(200, reps | 0 || 10)) }; }
@@ -6649,10 +6649,10 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       return (pg.exercises || []).filter(function(r){ return r && r.name && !r.done && (!r.kind || r.kind === 'str'); }).slice(0, 8).map(function(r){ return item(r.name, parseInt(r.sets, 10), parseInt(r.reps, 10)); });
     }catch(e){ return []; }
   }
-  function saved(){ try{ var o = JSON.parse(C.ls(PLAN) || 'null'); if(o && Array.isArray(o.plan)){ return { plan:o.plan.filter(function(x){ return x && x.n; }).map(function(x){ return item(x.n, x.sets, x.reps); }).slice(0, 12), rest:+o.rest || 60, snd:o.snd ? 1 : 0, say:o.say ? 1 : 0, auto:o.auto ? 1 : 0 }; } }catch(e){} return null; }
-  function keep(){ try{ C.ls(PLAN, JSON.stringify({ plan:opt.plan, rest:opt.rest, snd:opt.snd, say:opt.say, auto:opt.auto })); }catch(e){} }
+  function saved(){ try{ var o = JSON.parse(C.ls(PLAN) || 'null'); if(o && Array.isArray(o.plan)){ return { plan:o.plan.filter(function(x){ return x && x.n; }).map(function(x){ return item(x.n, x.sets, x.reps); }).slice(0, 12), rest:+o.rest || 60, snd:o.snd ? 1 : 0, say:o.say ? 1 : 0, auto:o.auto ? 1 : 0, log:o.log ? 1 : 0 }; } }catch(e){} return null; }
+  function keep(){ try{ C.ls(PLAN, JSON.stringify({ plan:opt.plan, rest:opt.rest, snd:opt.snd, say:opt.say, auto:opt.auto, log:opt.log })); }catch(e){} }
   function load(){
-    var sv = saved(); if(sv){ opt.rest = sv.rest; opt.snd = sv.snd; opt.say = sv.say; opt.auto = sv.auto; }
+    var sv = saved(); if(sv){ opt.rest = sv.rest; opt.snd = sv.snd; opt.say = sv.say; opt.auto = sv.auto; opt.log = sv.log; }
     var td = rowsToday(); opt.plan = td.length ? td : (sv ? sv.plan : []);
   }
   function norm(rp){ if(!rp.plan || !rp.plan.length){ rp.plan = [{ n:rp.ex || 'Reps', mv:rp.mv || 'ot', sets:99, reps:0 }]; rp.pi = 0; } return rp; }
@@ -6680,9 +6680,34 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     try{ el.style.transform = 'scaleX(' + Math.max(.03, Math.min(1, det.state().amp / 3)).toFixed(2) + ')'; }catch(e){}
   }
   function say(n){ try{ var ss = window.speechSynthesis; if(!ss || !window.SpeechSynthesisUtterance) return; ss.cancel(); var u = new SpeechSynthesisUtterance(String(n)); u.rate = 1.1; ss.speak(u); }catch(e){} }
+  /* ---------- motion file, opt-in: kept in memory on this phone only. It becomes a file only if you tap Save, and it goes nowhere unless you send it ---------- */
+  var logs = [], lg = null, LOGCAP = 90000;
+  function logStart(rp){
+    if(!rp.log){ lg = null; return; }
+    lg = { move:rp.mv, name:rp.ex, set:rp.set, t0:Date.now(), prior:{ gap:mov(rp.mv).g2, typ:tempoOf(rp.mv) }, ev:[], counts:[], taps:[], final:null, engine:'', end:0 };
+  }
+  function logEv(t, x, y, z){ if(lg) lg.ev.push([t - lg.t0, Math.round(x * 100) / 100, Math.round(y * 100) / 100, Math.round(z * 100) / 100]); }
+  function logEnd(rp){
+    if(!lg) return; lg.final = rp.cur; lg.engine = legacy ? 'backup' : 'repdet'; lg.end = Date.now() - lg.t0;
+    if(lg.ev.length > 30) logs.push(lg); lg = null;
+    var n = 0, i; for(i = logs.length - 1; i >= 0; i--){ n += logs[i].ev.length; if(n > LOGCAP){ if(i < logs.length - 1) logs.splice(0, i + 1); break; } }
+  }
+  function saveLog(){
+    if(!logs.length) return;
+    var d = new Date(), pd = function(n){ return (n < 10 ? '0' : '') + n; };
+    var body = JSON.stringify({ v:1, app:window.LB_BUILD || '', ua:navigator.userAgent, saved:d.toISOString(), sets:logs.map(function(l){ var o = {}; for(var k in l) o[k] = l[k]; o.hz = l.end > 0 ? Math.round(l.ev.length / (l.end / 1000)) : 0; return o; }) });
+    var name = 'motion-' + d.getFullYear() + pd(d.getMonth() + 1) + pd(d.getDate()) + '-' + pd(d.getHours()) + pd(d.getMinutes()) + '.json';
+    try{
+      var f = new File([body], name, { type:'application/json' });
+      if(navigator.canShare && navigator.canShare({ files:[f] })){ navigator.share({ files:[f], title:'Motion file' }).catch(function(){}); return; }
+    }catch(e){}
+    try{ var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type:'application/json' })); a.download = name; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} a.remove(); }, 4000); }catch(e){}
+  }
+  function logBtn(){ return logs.length ? '<button type="button" class="rp-b rp-sm" data-rep="savelog">Save motion file (' + logs.length + (logs.length > 1 ? ' sets' : ' set') + ')</button>' : ''; }
   function feed(x, y, z, t){
     var S = C.S(); if(!S || !S.rp) return; var rp = S.rp; if(rp.sensor !== 'ok') { rp.sensor = 'ok'; paintHint(); }
     if(S.state !== 'run' || rp.ph !== 'set') { D.t0 = t; return; }
+    if(lg) logEv(t, x, y, z);
     if(!legacy && window.RepDet){
       var n = 0, good = true;
       try{ if(!det || detMv !== rp.mv) det = makeDet(rp); n = det.feed(x, y, z, t); }catch(e){ good = false; legacy = 1; det = null; }
@@ -6709,6 +6734,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var S = C.S(); if(!S || !S.rp) return; var rp = S.rp; n = n > 1 ? n : 1; var was = rp.cur; rp.cur += n; rp.last = Date.now(); var a = aim(rp);
     if(a && was < a && rp.cur >= a){ C.buzz([30, 50, 30]); if(rp.snd || rp.pocket) tickSnd(true); } else { C.buzz(n > 1 ? [14, 50, 14] : 14); if(rp.snd || rp.pocket) tickSnd(false); }
     if(rp.say) say(rp.cur);
+    if(lg) lg.counts.push([Date.now() - lg.t0, n]);
     bump(true);
   }
   function bump(pop){
@@ -6719,6 +6745,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   /* Next: log this set, then rest and say what comes next */
   function endSet(){
     var S = C.S(); if(!S || !S.rp || S.rp.ph !== 'set') return; var rp = S.rp, now = Date.now();
+    logEnd(rp);
     if(rp.cur > 0){ var per = perNow(); rp.sets.push({ x:rp.ex, m:rp.mv, r:rp.cur, p:per ? Math.round(per * 10) / 10 : 0 }); learn(rp.mv, per, rp.cur); }
     var nx = nextUp(rp); rp.cur = 0;
     if(!nx){ rp.ph = 'end'; C.buzz([30, 60, 30, 60, 30]); }
@@ -6730,7 +6757,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     var S = C.S(); if(!S || !S.rp || S.rp.ph !== 'rest') return; var rp = S.rp;
     if(rp.pi + 1 < rp.plan.length){ rp.pi++; rp.set = 1; setHere(rp); startSet(); } else { rp.ph = 'end'; C.save(); C.paint(); }
   }
-  function startSet(){ var S = C.S(); if(!S || !S.rp) return; var rp = S.rp; rp.ph = 'set'; rp.cur = 0; rp.last = Date.now(); reset(); C.save(); C.paint(); }
+  function startSet(){ var S = C.S(); if(!S || !S.rp) return; var rp = S.rp; rp.ph = 'set'; rp.cur = 0; rp.last = Date.now(); reset(); logStart(rp); C.save(); C.paint(); }
   H.tick.push(function(now, S){
     if(!S || !S.rp || S.state !== 'run') return; var rp = S.rp;
     if(!on) attach();
@@ -6775,6 +6802,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
       h += '<div class="rp-up">That was the last set. Tap Done to save it to your Movement log.</div>';
     }
     if(rp.sets.length) h += '<div class="rp-sets">' + rp.sets.map(function(s){ return '<span>' + esc(s.x) + ' ' + s.r + '</span>'; }).join('') + '</div>';
+    if(rp.ph !== 'set') h += logBtn();
     h += '<div class="rp-foot"><span id="rp-hint">' + esc(hintText(rp)) + '</span><button type="button" class="rp-pk" data-rep="pocket">Pocket mode</button></div>';
     return h;
   }
@@ -6795,7 +6823,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   });
   function doneView(inn, S){
     var fin = inn.querySelector('.tm-fin'); if(!fin || fin.querySelector('.rp-sum')) return; var g = group(S.rp.sets);
-    if(!g.length) return; fin.insertAdjacentHTML('beforeend', '<div class="rp-sum">' + g.map(function(x){ return '<div><b>' + esc(x.n) + '</b><span>' + x.sets + ' × ' + x.reps + (x.total ? ' · ' + x.total + ' reps' : '') + '</span></div>'; }).join('') + '<p>Saved to your Movement log.</p></div>');
+    if(!g.length) return; fin.insertAdjacentHTML('beforeend', '<div class="rp-sum">' + g.map(function(x){ return '<div><b>' + esc(x.n) + '</b><span>' + x.sets + ' × ' + x.reps + (x.total ? ' · ' + x.total + ' reps' : '') + '</span></div>'; }).join('') + '<p>Saved to your Movement log.</p>' + logBtn() + '</div>');
   }
   function group(sets){
     var m = {}, order = []; sets.forEach(function(s){ if(!m[s.x]){ m[s.x] = { n:s.x, sets:0, tot:0 }; order.push(s.x); } m[s.x].sets++; m[s.x].tot += s.r; });
@@ -6804,6 +6832,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
   H.finish.push(function(res, S){
     detach(); var pk = document.getElementById('rp-pocket'); if(pk) pk.remove();
     if(!S || !S.rp) return; var rp = S.rp;
+    if(rp.ph === 'set') logEnd(rp);
     if(rp.ph === 'set' && rp.cur > 0){ var per = perNow(); rp.sets.push({ x:rp.ex, m:rp.mv, r:rp.cur, p:per ? Math.round(per * 10) / 10 : 0 }); learn(rp.mv, per, rp.cur); rp.cur = 0; }
     var g = group(rp.sets); if(!g.length) return;
     try{
@@ -6844,6 +6873,8 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     if(sv && sv.plan.length && JSON.stringify(sv.plan) !== JSON.stringify(pl)) h += '<button type="button" class="rp-lnk" data-rep="last">Use my last plan</button>';
     if(pl.length) h += '<div class="rp-tip"><b>Phone:</b> ' + esc(mov(pl[0].mv).tip) + '</div>';
     h += '<div class="rp-l">Rest between sets</div><div class="rp-chips">' + [30, 60, 90, 120].map(function(s){ return '<button type="button" class="rp-chip' + (opt.rest === s ? ' on' : '') + '" data-rep="rest" data-v="' + s + '">' + s + ' s</button>'; }).join('') + '<button type="button" class="rp-chip' + (opt.snd ? ' on' : '') + '" data-rep="snd" aria-pressed="' + !!opt.snd + '">Tick sound ' + (opt.snd ? 'on' : 'off') + '</button><button type="button" class="rp-chip' + (opt.say ? ' on' : '') + '" data-rep="say" aria-pressed="' + !!opt.say + '">Say the count ' + (opt.say ? 'on' : 'off') + '</button><button type="button" class="rp-chip' + (opt.auto ? ' on' : '') + '" data-rep="auto" aria-pressed="' + !!opt.auto + '">Next set by itself ' + (opt.auto ? 'on' : 'off') + '</button></div>';
+    h += '<div class="rp-l">For tuning</div><div class="rp-chips"><button type="button" class="rp-chip' + (opt.log ? ' on' : '') + '" data-rep="log" aria-pressed="' + !!opt.log + '">Motion file ' + (opt.log ? 'on' : 'off') + '</button></div>';
+    if(opt.log) h += '<div class="rp-tip">Keeps your phone\'s motion data on this phone while you work out. After a set, fix the number with + or − so it is the true count, then tap Save motion file. Nothing leaves the phone unless you send the file yourself.</div>';
     h += '<button type="button" class="rp-go" data-rep="start"' + (pl.length ? '' : ' disabled') + '>' + (pl.length ? 'Start' : 'Add a move to start') + '</button></div></div>';
     return h;
   }
@@ -6859,7 +6890,7 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     function go(sensor){
       sheet(false); C.begin('workout', ROUTE.date || C.tdy(), false, 0, { kind:'reps', what:'', lax:true });
       var S = C.S(); if(!S) return; reset();
-      S.rp = { plan:plan, pi:0, set:1, mv:plan[0].mv, ex:plan[0].n, cur:0, ph:'set', re:0, last:Date.now(), sets:[], rest:opt.rest, snd:opt.snd, say:opt.say, auto:opt.auto, pocket:0, sensor:sensor }; firstEv = Date.now(); detach(); attach(); C.save(); C.paint();
+      S.rp = { plan:plan, pi:0, set:1, mv:plan[0].mv, ex:plan[0].n, cur:0, ph:'set', re:0, last:Date.now(), sets:[], rest:opt.rest, snd:opt.snd, say:opt.say, auto:opt.auto, log:opt.log, pocket:0, sensor:sensor }; firstEv = Date.now(); logs = []; logStart(S.rp); detach(); attach(); C.save(); C.paint();
     }
     try{
       if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().then(function(r){ go(r === 'granted' ? 'wait' : 'none'); }).catch(function(){ go('none'); });
@@ -6876,20 +6907,22 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     else if(a === 'addtxt'){ var el = document.getElementById('rp-name'); if(el){ addMove(el.value); el.value = ''; } sheet(true); }
     else if(a === 'del'){ opt.plan.splice(+b.getAttribute('data-i'), 1); sheet(true); }
     else if(a === 'ps'){ var x = opt.plan[+b.getAttribute('data-i')], k = b.getAttribute('data-k'); if(x){ x[k] = Math.max(1, Math.min(k === 'sets' ? 20 : 200, x[k] + (+b.getAttribute('data-d')))); } sheet(true); }
-    else if(a === 'last'){ var sv = saved(); if(sv){ opt.plan = sv.plan; opt.rest = sv.rest; opt.snd = sv.snd; opt.say = sv.say; opt.auto = sv.auto; } sheet(true); }
+    else if(a === 'last'){ var sv = saved(); if(sv){ opt.plan = sv.plan; opt.rest = sv.rest; opt.snd = sv.snd; opt.say = sv.say; opt.auto = sv.auto; opt.log = sv.log; } sheet(true); }
     else if(a === 'rest'){ opt.rest = +v; sheet(true); }
     else if(a === 'snd'){ opt.snd = opt.snd ? 0 : 1; sheet(true); }
     else if(a === 'say'){ opt.say = opt.say ? 0 : 1; if(opt.say) say('One'); sheet(true); }
     else if(a === 'auto'){ opt.auto = opt.auto ? 0 : 1; sheet(true); }
+    else if(a === 'log'){ opt.log = opt.log ? 0 : 1; sheet(true); }
+    else if(a === 'savelog') saveLog();
     else if(a === 'start') start();
-    else if(a === 'adj' && S && S.rp){ S.rp.cur = Math.max(0, S.rp.cur + (+v)); S.rp.last = Date.now(); C.save(); C.buzz(8); bump(); }
+    else if(a === 'adj' && S && S.rp){ S.rp.cur = Math.max(0, S.rp.cur + (+v)); S.rp.last = Date.now(); if(lg) lg.taps.push([S.rp.last - lg.t0, +v]); C.save(); C.buzz(8); bump(); }
     else if(a === 'end') endSet();
     else if(a === 'skip') startSet();
     else if(a === 'move') skipMove();
     else if(a === 'pocket') pocket(true);
   });
   H.panel.push(function(id){ return id === 'workout' ? '<button type="button" class="rp-open" data-rep="open">Count reps with motion</button>' : ''; });
-  window.__rep = { feed:feed, state:function(){ var S = C.S(); return S && S.rp ? JSON.parse(JSON.stringify(S.rp)) : null; }, MOV:MOV, opt:opt, tempo:tempoAll, engine:function(){ return legacy ? 'backup' : det ? 'repdet' : 'idle'; } };
+  window.__rep = { feed:feed, state:function(){ var S = C.S(); return S && S.rp ? JSON.parse(JSON.stringify(S.rp)) : null; }, MOV:MOV, opt:opt, tempo:tempoAll, logs:function(){ return logs; }, engine:function(){ return legacy ? 'backup' : det ? 'repdet' : 'idle'; } };
 })();
 /* ===== 2.0 Commitment: Guided sessions. Meditate, Wind down, Breathing and Stretch, with tones and a calm pacer. ===== */
 (function(){
