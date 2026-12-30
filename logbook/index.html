@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-110";
+window.LB_BUILD="lb-111";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -7011,8 +7011,8 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     } else if(g.k === 'med'){
       o.cue = e < 10 ? 'Settle in' : ''; o.sub = e < 10 ? 'Let your breath find its own pace' : ''; o.key = 'm'; o.s = .68 + .2 * Math.sin(e * 2 * Math.PI / 10);
     } else {
-      var n = Math.max(1, Math.floor(tg / MOVE_S)), mi = Math.min(MOVES.length - 1, Math.min(n - 1, Math.floor(e / MOVE_S))), left = MOVE_S - (e - mi * MOVE_S);
-      o.cue = MOVES[mi][0]; o.sub = MOVES[mi][1] + '  ·  ' + Math.max(0, Math.ceil(left)) + ' s'; o.key = 's' + mi; o.s = .6 + .4 * (1 - left / MOVE_S); o.tone = [392, 392, .9];
+      var n = Math.max(1, Math.min(MOVES.length, Math.floor(tg / MOVE_S))), per = tg / n, mi = Math.min(n - 1, Math.floor(e / per)), left = per - (e - mi * per);
+      o.cue = MOVES[mi][0]; o.sub = MOVES[mi][1] + '  ·  ' + Math.max(0, Math.ceil(left)) + ' s'; o.key = 's' + mi; o.s = .6 + .4 * Math.max(0, Math.min(1, 1 - left / per)); o.tone = [392, 392, .9];
     }
     return o;
   }
