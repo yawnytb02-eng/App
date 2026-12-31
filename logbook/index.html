@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-112";
+window.LB_BUILD="lb-113";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -7380,6 +7380,532 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     },500);
   },true);
 }catch(e){}})();
+</script>
+<script id="lb-objective">
+/* ===== 2.16 Monthly objective: one goal, things that count, a bar that fills ===== */
+/* OBJ:BEGIN */
+(function(){
+  try{
+    if(document.documentElement.hasAttribute('data-pv')) return;
+    var BOX_ORDER = ['workout', 'reading', 'mindfocus', 'guided', 'night', 'journal', 'shower'];
+    var PRESETS = [
+      { n: 'Get stronger', g: 100, l: [['workout', 10]], m: [['An extra workout', 15], ['Stretch', 5]] },
+      { n: 'Read more', g: 100, l: [['reading', 10]], m: [['Read 20 pages', 5], ['Finish a chapter', 10]] },
+      { n: 'Stay consistent', g: 150, l: [['workout', 5], ['reading', 5], ['journal', 5]], m: [['Early night', 5]] }
+    ];
+    var draft = null, shown = {}, celebrating = false, sq3 = null, sq3p = null, winTimer = 0;
+
+    function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function tdy(){ return todayStr(); }
+    function mkey(d){ return String(d).slice(0, 7); }
+    function mname(k){ try{ return new Date(k + '-01T00:00:00').toLocaleDateString(undefined, { month: 'long' }); }catch(e){ return k; } }
+    function reduced(){ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+    function uid(){ return 'o' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+    function store(){ if(!DB.objv || typeof DB.objv !== 'object') DB.objv = { cur: null, hist: [] }; if(!Array.isArray(DB.objv.hist)) DB.objv.hist = []; return DB.objv; }
+    function cur(){ var s = DB.objv; return s && s.cur && s.cur.id && Array.isArray(s.cur.items) ? s.cur : null; }
+    function boxName(id){ try{ var p = (CORE_PAGES || []).filter(function(x){ return x.id === id; })[0]; return p ? p.name : id; }catch(e){ return id; } }
+    function activeBoxes(){
+      var out = [];
+      try{
+        var list = typeof pagesList === 'function' ? pagesList(tdy()) : CORE_PAGES;
+        (list || []).forEach(function(p){ if(p && p.id && BOX_ORDER.indexOf(p.id) > -1 && out.indexOf(p.id) < 0) out.push(p.id); });
+      }catch(e){}
+      out.sort(function(a, b){ return BOX_ORDER.indexOf(a) - BOX_ORDER.indexOf(b); });
+      return out;
+    }
+    function lastOfMonth(m){ var p = m.split('-'); return localDateStr(new Date(+p[0], +p[1], 0)); }
+    function endDay(o){ return mkey(tdy()) === o.m ? tdy() : lastOfMonth(o.m); }
+    function linkedDays(o, box){
+      var n = 0, d = new Date(o.start + 'T00:00:00'), end = endDay(o), g = 0;
+      while(g++ < 400){ var k = localDateStr(d); if(k > end) break; if(pageIsDone(k, box)) n++; d.setDate(d.getDate() + 1); }
+      return n;
+    }
+    function lines(o){
+      return (o.items || []).map(function(it){
+        var c = 0, p = 0;
+        if(it.box){ c = linkedDays(o, it.box); p = c * it.worth; }
+        else (o.taps || []).forEach(function(t){ if(t.i === it.id){ c++; p += t.n || 0; } });
+        return { it: it, count: c, pts: p };
+      });
+    }
+    function got(o){
+      var n = 0;
+      (o.taps || []).forEach(function(t){ n += t.n || 0; });
+      (o.items || []).forEach(function(it){ if(it.box) n += linkedDays(o, it.box) * (it.worth || 0); });
+      return n;
+    }
+    function pct(o, g){ return Math.max(0, Math.min(100, Math.round(g / Math.max(1, o.goal) * 100))); }
+    function daysLeft(o){ if(mkey(tdy()) !== o.m) return 0; var p = o.m.split('-'), n = new Date(+p[0], +p[1], 0).getDate(); return Math.max(0, n - (+tdy().slice(8, 10))); }
+    function ended(o){ return mkey(tdy()) !== o.m; }
+
+    /* ---------- styles ---------- */
+    function css(){
+      if(document.getElementById('ob-css')) return;
+      var st = document.createElement('style'); st.id = 'ob-css';
+      st.textContent = [
+        '.ob-card{position:relative;margin:0 0 12px;padding:14px 16px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--line);overflow:hidden}',
+        '.ob-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit}',
+        '.ob-k{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--muted)}',
+        '.ob-t{display:block;font-weight:700;font-size:16px;margin:1px 0 0;overflow-wrap:anywhere}',
+        '.ob-n{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}.ob-n b{font-size:18px;color:var(--ink)}',
+        '.ob-bar{height:10px;border-radius:6px;background:var(--surface-2,var(--line));margin:12px 0 0;overflow:hidden}',
+        '.ob-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:6px;transition:width .9s cubic-bezier(.2,.8,.2,1)}',
+        '.ob-bar.big{height:16px;border-radius:9px;margin-top:16px}.ob-bar.big i{border-radius:9px}',
+        '.ob-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}',
+        '.ob-chip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface-2,var(--surface));color:var(--ink);font:inherit;font-size:14px;font-weight:600;max-width:100%;transition:transform .12s,background .2s,border-color .2s}',
+        '.ob-chip:active{transform:scale(.95)}.ob-chip b{color:var(--accent);font-variant-numeric:tabular-nums}.ob-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}',
+        '.ob-sub{margin:10px 0 0;font-size:12.5px;color:var(--muted);line-height:1.4}',
+        '.ob-sub button{border:0;background:none;padding:0;margin-left:6px;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline}',
+        '.ob-card.ob-done{border-color:var(--accent);background:var(--accent-soft)}.ob-card.ob-done .ob-bar i{background:var(--accent)}',
+        '.ob-card.ob-ended{border-style:dashed}',
+        '.ob-acts{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}',
+        '.ob-b{min-height:42px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2,var(--surface));color:var(--ink);font:inherit;font-weight:700;font-size:14px}',
+        '.ob-b.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}',
+        '.ob-fly{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-weight:800;font-size:15px;color:var(--accent);pointer-events:none;animation:obFly .9s cubic-bezier(.2,.7,.3,1) forwards}',
+        '@keyframes obFly{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px) scale(1.1)}}',
+        '.ob-card.ob-pulse{animation:obPulse .7s ease-out}@keyframes obPulse{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 14px transparent}}',
+        '.ob-pchip{margin:0 0 12px;padding:9px 14px;border-radius:14px;background:var(--accent-soft);color:var(--ink);font-size:13px;line-height:1.4;display:flex;gap:8px;align-items:center}',
+        '.ob-pchip b{color:var(--accent)}',
+        '.ob-tile{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}',
+        '.ob-tile b{display:block;font-size:15px}.ob-tile span{font-size:12.5px;color:var(--muted)}.ob-tile em{font-style:normal;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}',
+        /* screen */
+        '.ob-screen{position:fixed;inset:0;z-index:2100;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}',
+        '.ob-top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;flex:none}',
+        '.ob-top h2{margin:0;font-size:22px;font-weight:700;flex:1}',
+        '.ob-back{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-grid;place-items:center;flex:none;padding:0}',
+        '.ob-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px calc(40px + env(safe-area-inset-bottom,0px))}',
+        '.ob-hero{padding:18px 16px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}',
+        '.ob-hero .ob-t{font-size:22px}.ob-big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:10px 0 0}.ob-big small{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}',
+        '.ob-h{margin:24px 2px 10px;font-size:15px;font-weight:700}.ob-h em{font-style:normal;color:var(--muted);font-weight:600;margin-left:4px}',
+        '.ob-item{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;position:relative}',
+        'button.ob-item:active{transform:scale(.985)}',
+        '.ob-pts{flex:none;min-width:52px;height:40px;padding:0 10px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:inline-grid;place-items:center;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}',
+        '.ob-item.auto .ob-pts{background:var(--surface-2,var(--line));color:var(--muted)}',
+        '.ob-it{min-width:0;flex:1}.ob-it b{display:block;font-size:15px;overflow-wrap:anywhere}.ob-it span{font-size:12.5px;color:var(--muted)}',
+        '.ob-cnt{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}',
+        '.ob-log{list-style:none;margin:0;padding:0}.ob-log li{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-top:1px solid var(--line);font-size:14px}.ob-log li span{color:var(--muted);flex:none}',
+        '.ob-note{margin:0 2px 8px;color:var(--muted);font-size:14px;line-height:1.5}',
+        '.ob-foot{display:flex;gap:10px;margin:22px 0 0;flex-wrap:wrap}.ob-foot .ob-b{flex:1 1 auto}',
+        '.ob-screen-open .sheet-backdrop{z-index:2250!important}.ob-screen-open .sheet{z-index:2251!important}',
+        /* sheet */
+        '.ob-sheet{padding:2px 2px 8px}.ob-lead{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}',
+        '.ob-l{display:block;margin:16px 0 8px;font-size:13px;font-weight:700;color:var(--muted)}',
+        '.ob-in{width:100%;box-sizing:border-box;height:46px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2,var(--surface));color:var(--ink);font:inherit;font-size:16px;outline:none}',
+        '.ob-in:focus{border-color:var(--accent)}',
+        '.ob-pre{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}',
+        '.ob-gc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ob-gc .ob-chip{min-height:38px;padding:0 14px}.ob-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}.ob-chip.on b{color:inherit}',
+        '.ob-num{width:96px;text-align:center;font-weight:700}',
+        '.ob-row{display:flex;align-items:center;gap:8px;margin:0 0 8px}',
+        '.ob-row .ob-in{flex:1;min-width:0}.ob-rl{flex:1;min-width:0;padding:6px 2px}.ob-rl b{display:block;font-size:15px}.ob-rl span{font-size:12.5px;color:var(--muted)}',
+        '.ob-step{display:inline-flex;align-items:center;gap:2px;flex:none;border:1.5px solid var(--line);border-radius:14px;background:var(--surface-2,var(--surface));height:46px}',
+        '.ob-step button{width:34px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;font-weight:700;padding:0}.ob-step b{min-width:38px;text-align:center;font-size:15px;color:var(--accent);font-variant-numeric:tabular-nums}',
+        '.ob-x{flex:none;width:36px;height:46px;border:0;background:none;color:var(--muted);font-size:22px;padding:0}',
+        '.ob-add{width:100%;min-height:44px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px}',
+        '.ob-err{min-height:18px;margin:10px 2px 0;color:#c0392b;font-size:13.5px}',
+        '.ob-go{width:100%;min-height:50px;margin-top:6px;border-radius:16px;border:0;background:var(--accent);color:var(--on-accent,#fff);font:inherit;font-weight:700;font-size:16px}',
+        '.ob-del{display:block;margin:14px auto 0;border:0;background:none;color:#c0392b;font:inherit;font-weight:600;font-size:14px;padding:8px}',
+        /* congratulation */
+        '.ob-win{position:fixed;inset:0;z-index:2300;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));overflow:hidden}',
+        '.ob-wring{position:relative;width:clamp(150px,40vmin,210px);height:clamp(150px,40vmin,210px)}',
+        '.ob-wring svg{display:block;width:100%;height:100%;overflow:visible}',
+        '.ob-wring circle,.ob-wring path{fill:none;stroke-linecap:round;stroke-linejoin:round}',
+        '.ob-rg0{stroke:var(--line);stroke-width:7}.ob-rg1{stroke:var(--accent);stroke-width:7;stroke-dasharray:100;stroke-dashoffset:0;transform:rotate(-90deg);transform-origin:60px 60px}',
+        '.ob-wck{stroke:var(--accent);stroke-width:8;stroke-dasharray:100;stroke-dashoffset:0}',
+        '.ob-wnum{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(34px,10vmin,52px);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}',
+        '.ob-wmed{position:absolute;inset:-8%;display:grid;place-items:center;opacity:0}.ob-wmed img{width:100%;height:100%;object-fit:contain}',
+        '.ob-wk{margin-top:22px;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}',
+        '.ob-wt{margin-top:6px;font-size:clamp(24px,6.4vmin,34px);font-weight:800;letter-spacing:-.02em;line-height:1.15;max-width:min(88vw,460px);overflow-wrap:anywhere}',
+        '.ob-wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(92vw,420px);margin-top:22px}',
+        '.ob-wtile{padding:12px 6px;border-radius:18px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:2px;align-items:center;min-width:0}.ob-wtile b{font-size:20px;font-variant-numeric:tabular-nums}.ob-wtile span{font-size:12px;color:var(--muted)}',
+        '.ob-wmsg{margin-top:14px;font-size:14px;color:var(--muted);max-width:min(86vw,380px);line-height:1.45}',
+        '.ob-wgo{margin-top:22px;min-height:50px;padding:0 40px;border-radius:16px;border:0;background:var(--accent);color:var(--on-accent,#fff);font:inherit;font-weight:700;font-size:16px}',
+        '.ob-conf{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}',
+        '.ob-conf i{position:absolute;left:-4px;top:-4px;width:8px;height:12px;border-radius:2px;opacity:0;background:var(--accent)}',
+        '.ob-conf i.c1{background:var(--accent-soft,#bbb);border:1px solid var(--accent)}.ob-conf i.c2{background:var(--muted);border-radius:50%;width:8px;height:8px}.ob-conf i.c3{background:var(--accent);border-radius:50%;width:6px;height:6px}',
+        '.ob-anim .ob-rg1{animation:obDraw 1.1s cubic-bezier(.4,.1,.2,1) both}',
+        '.ob-anim .ob-wnum{animation:obNum .35s 1.05s ease-in forwards}',
+        '.ob-anim .ob-wck{animation:obDraw .4s 1.1s cubic-bezier(.4,.1,.2,1) both}',
+        '.ob-anim .ob-wring{animation:obBump .7s 1.2s cubic-bezier(.2,.9,.3,1.25) both}',
+        '.ob-anim .ob-wring::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:repeating-conic-gradient(var(--accent) 0 4deg,transparent 4deg 30deg);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54% 64%,transparent 66%);mask:radial-gradient(circle,transparent 52%,#000 54% 64%,transparent 66%);opacity:0;animation:obRays .9s 1.25s cubic-bezier(.2,.7,.3,1) forwards;pointer-events:none}',
+        '.ob-anim .ob-wring::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid var(--accent);opacity:0;animation:obShock 1.1s 1.25s cubic-bezier(.1,.6,.3,1) forwards;pointer-events:none}',
+        '.ob-anim .ob-wmed{animation:obMed .5s 1.35s ease-out forwards}.has-med .ob-wck{display:none}',
+        '.ob-anim .ob-wk,.ob-anim .ob-wt,.ob-anim .ob-wmsg,.ob-anim .ob-wgo,.ob-anim .ob-wtile{animation:obPop .75s cubic-bezier(.2,.8,.3,1) both}',
+        '.ob-anim .ob-wk{animation-delay:1.2s}.ob-anim .ob-wt{animation-delay:1.3s}.ob-anim .ob-wtile:nth-child(1){animation-delay:1.45s}.ob-anim .ob-wtile:nth-child(2){animation-delay:1.57s}.ob-anim .ob-wtile:nth-child(3){animation-delay:1.69s}.ob-anim .ob-wmsg{animation-delay:1.9s}.ob-anim .ob-wgo{animation-delay:2.1s}',
+        '.ob-anim .ob-conf i{animation:obConf 1.7s cubic-bezier(.15,.7,.3,1) forwards;animation-delay:calc(1.2s + var(--d))}',
+        '@keyframes obDraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}',
+        '@keyframes obNum{to{opacity:0;transform:scale(.7)}}',
+        '@keyframes obBump{0%{transform:scale(1)}55%{transform:scale(1.18)}80%{transform:scale(.97)}100%{transform:scale(1)}}',
+        '@keyframes obRays{0%{opacity:.9;transform:scale(.55) rotate(0)}100%{opacity:0;transform:scale(1.7) rotate(40deg)}}',
+        '@keyframes obShock{0%{opacity:.7;transform:scale(1);border-width:4px}100%{opacity:0;transform:scale(2.6);border-width:1px}}',
+        '@keyframes obMed{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}',
+        '@keyframes obPop{0%{opacity:0;transform:translateY(24px) scale(.9)}60%{opacity:1;transform:translateY(-5px) scale(1.03)}100%{opacity:1;transform:none}}',
+        '@keyframes obConf{0%{opacity:1;transform:translate(0,0) rotate(0)}55%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 120px)) rotate(calc(var(--r) * 1.6))}}',
+        '@media (prefers-reduced-motion:reduce){.ob-bar i{transition:none}.ob-fly{display:none}.ob-card.ob-pulse{animation:none}.ob-anim *,.ob-anim *::before,.ob-anim *::after{animation:none!important}.ob-anim .ob-wnum{display:none}.ob-anim .ob-wmed{opacity:1}.ob-conf{display:none}}'
+      ].join('\n');
+      document.head.appendChild(st);
+    }
+    /* ---------- small helpers ---------- */
+    function tmOn(){ return document.documentElement.classList.contains('tm-on'); }
+    function item(o, id){ return (o.items || []).filter(function(x){ return x.id === id; })[0] || null; }
+    function archive(o){
+      var s = store(), g = got(o);
+      s.hist.unshift({ m: o.m, title: o.title, goal: o.goal, got: g, done: o.done || 0, at: Date.now() });
+      if(s.hist.length > 24) s.hist.length = 24;
+    }
+    function countTo(el, a, b, ms){
+      if(!el) return;
+      if(reduced() || a === b){ el.textContent = b; return; }
+      var t0 = 0;
+      function f(ts){ if(!t0) t0 = ts; var p = Math.min(1, (ts - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(a + (b - a) * e); if(p < 1) requestAnimationFrame(f); else el.textContent = b; }
+      requestAnimationFrame(f);
+    }
+    function dayShort(d){ try{ return new Date(d + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }catch(e){ return d; } }
+    function daysBetween(a, b){ return Math.max(0, Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5)); }
+    function ymd(ts){ var d = new Date(ts || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function doneDays(o){ return daysBetween(o.start, ymd(o.done)) + 1; }
+    function lastTapToday(o){ var t = (o.taps || [])[(o.taps || []).length - 1]; return t && t.d === tdy() ? t : null; }
+
+    /* ---------- the card on Today ---------- */
+    function chipsHtml(o){
+      var man = (o.items || []).filter(function(i){ return !i.box; }), h = '';
+      if(o.done || ended(o)) return '';
+      man.slice(0, 4).forEach(function(i){ h += '<button type="button" class="ob-chip" data-ob="tap" data-i="' + E(i.id) + '" aria-label="Add ' + i.worth + ' points: ' + E(i.name) + '"><span>' + E(i.name) + '</span><b>+' + i.worth + '</b></button>'; });
+      if(man.length > 4) h += '<button type="button" class="ob-chip" data-ob="open"><span>More</span></button>';
+      return h ? '<div class="ob-chips">' + h + '</div>' : '';
+    }
+    function subHtml(o){
+      var g = got(o), t = tdy();
+      if(o.done){ var nd = doneDays(o); return 'Complete. ' + g + ' points in ' + nd + (nd === 1 ? ' day' : ' days') + '.'; }
+      if(ended(o)) return mname(o.m) + ' has ended. You got ' + g + ' of ' + o.goal + '.';
+      var today = (o.items || []).filter(function(i){ return i.box && pageIsDone(t, i.box); }).map(function(i){ return E(boxName(i.box)) + ' +' + i.worth; });
+      var lt = lastTapToday(o), s = '';
+      if(today.length) s += 'Today: ' + today.join(', ') + '. ';
+      if(lt) s += 'Last: +' + lt.n + ' ' + E(lt.nm || '') + '<button type="button" data-ob="undo">Undo</button>';
+      if(!s) s = Math.max(0, o.goal - g) + ' to go' + (daysLeft(o) ? ' · ' + daysLeft(o) + (daysLeft(o) === 1 ? ' day' : ' days') + ' left in ' + mname(o.m) : '');
+      return s;
+    }
+    function drawCard(){
+      var app = document.getElementById('app'); if(!app) return;
+      var old = document.getElementById('ob-card'); if(old) old.remove();
+      var o = cur(), host = app.querySelector('.f5-today'); if(!o || !host) return;
+      css();
+      var g = got(o), p = pct(o, g), from = shown[o.id] == null ? g : shown[o.id];
+      var el = document.createElement('div'); el.id = 'ob-card'; el.className = 'ob-card' + (o.done ? ' ob-done' : '') + (ended(o) ? ' ob-ended' : '');
+      el.innerHTML = '<button type="button" class="ob-head" data-ob="open" aria-label="Open the objective: ' + E(o.title) + '"><span><span class="ob-k">Objective · ' + E(mname(o.m)) + '</span><span class="ob-t">' + E(o.title) + '</span></span><span class="ob-n"><b data-ob-num>' + from + '</b> / ' + o.goal + '</span></button>'
+        + '<div class="ob-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + o.goal + '" aria-valuenow="' + Math.min(g, o.goal) + '" aria-label="Objective progress"><i data-ob-bar style="width:' + pct(o, from) + '%"></i></div>'
+        + chipsHtml(o) + '<p class="ob-sub" aria-live="polite">' + subHtml(o) + '</p>'
+        + (o.done || ended(o) ? '<div class="ob-acts"><button type="button" class="ob-b pri" data-ob="new">New objective</button><button type="button" class="ob-b" data-ob="close">Close</button></div>' : '');
+      host.insertAdjacentElement('beforebegin', el);
+      if(from !== g && !tmOn()){
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){
+          var bar = el.querySelector('[data-ob-bar]'); if(bar) bar.style.width = p + '%';
+          countTo(el.querySelector('[data-ob-num]'), from, g, 800);
+          var pop = g - from; if(pop > 0 && !reduced()){ var n = el.querySelector('.ob-n'); if(n){ var f = document.createElement('span'); f.className = 'ob-fly'; f.style.left = 'auto'; f.style.right = '8px'; f.style.top = '2px'; f.textContent = '+' + pop; el.appendChild(f); setTimeout(function(){ f.remove(); }, 950); } }
+          if(pop > 0) el.classList.add('ob-pulse'), setTimeout(function(){ el.classList.remove('ob-pulse'); }, 800);
+        }); });
+      }
+      if(!tmOn()) shown[o.id] = g;
+    }
+
+    /* ---------- taps ---------- */
+    function refresh(){
+      var o = cur(); if(!o) return;
+      var g = got(o), p = pct(o, g), from = shown[o.id] == null ? g : shown[o.id];
+      [].forEach.call(document.querySelectorAll('[data-ob-bar]'), function(b){ b.style.width = p + '%'; });
+      [].forEach.call(document.querySelectorAll('[data-ob-num]'), function(n){ countTo(n, from, g, 700); });
+      [].forEach.call(document.querySelectorAll('.ob-bar'), function(b){ b.setAttribute('aria-valuenow', Math.min(g, o.goal)); });
+      var c = document.getElementById('ob-card'); if(c){ var s = c.querySelector('.ob-sub'); if(s) s.innerHTML = subHtml(o); c.classList.add('ob-pulse'); setTimeout(function(){ c.classList.remove('ob-pulse'); }, 800); }
+      if(document.getElementById('ob-screen')) scrFill(o);
+      shown[o.id] = g;
+      checkDone();
+    }
+    function doTap(id, src){
+      var o = cur(); if(!o || o.done || ended(o)) return;
+      var it = item(o, id); if(!it || it.box) return;
+      if(!Array.isArray(o.taps)) o.taps = [];
+      o.taps.push({ i: id, n: it.worth, nm: it.name, d: tdy(), t: Date.now() });
+      if(o.taps.length > 3000) o.taps.splice(0, o.taps.length - 3000);
+      saveDB(); buzz(10);
+      if(src && !reduced()){ var f = document.createElement('span'); f.className = 'ob-fly'; f.textContent = '+' + it.worth; src.appendChild(f); setTimeout(function(){ f.remove(); }, 950); }
+      refresh();
+    }
+    function doUndo(){
+      var o = cur(); if(!o || o.done || !(o.taps || []).length) return;
+      var t = o.taps.pop(); saveDB(); buzz(6);
+      try{ flashSaved('Took off ' + t.n + ' points'); }catch(e){}
+      refresh();
+    }
+
+    /* ---------- finishing ---------- */
+    function checkDone(){
+      var o = cur(); if(!o || o.done || ended(o)) return;
+      var g = got(o); if(g < o.goal) return;
+      o.done = Date.now(); o.got = g; saveDB();
+      scheduleWin(o, 950);
+    }
+    function scheduleWin(o, ms){
+      clearTimeout(winTimer); var tries = 0;
+      (function go(){
+        winTimer = setTimeout(function(){
+          if(tmOn() && tries++ < 40) return go();
+          if(document.getElementById('ob-win')) return;
+          showWin(o);
+        }, tries ? 500 : ms);
+      })();
+    }
+    function loadMedal(){ return sq3p || (sq3p = import('./badge3d.js').then(function(m){ sq3 = m; return m; }).catch(function(e){ sq3p = null; return null; })); }
+    function showWin(o){
+      if(celebrating) return; celebrating = true; css();
+      var g = Math.max(o.goal, o.got || got(o)), doneD = ymd(o.done);
+      var days = doneDays(o), things = (o.taps || []).length + (o.items || []).reduce(function(a, i){ return a + (i.box ? linkedDays(o, i.box) : 0); }, 0);
+      var left = daysLeft(o), el = document.createElement('div'); el.id = 'ob-win'; el.className = 'ob-win' + (reduced() ? '' : ' ob-anim');
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Objective complete');
+      var conf = '', i;
+      if(!reduced()) for(i = 0; i < 56; i++){ var a = Math.random() * Math.PI * 2, dist = 110 + Math.random() * 160; conf += '<i class="c' + (i % 4) + '" style="--dx:' + Math.round(Math.cos(a) * dist) + 'px;--dy:' + Math.round(Math.sin(a) * dist - 50) + 'px;--r:' + Math.round(Math.random() * 720 - 360) + 'deg;--d:' + (Math.random() * .3).toFixed(2) + 's"></i>'; }
+      el.innerHTML = '<div class="ob-wring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ob-rg0" cx="60" cy="60" r="52"/><circle class="ob-rg1" cx="60" cy="60" r="52" pathLength="100"/><path class="ob-wck" d="M39 62l14 14 29-33" pathLength="100"/></svg><div class="ob-wnum" id="ob-wnum" aria-hidden="true">' + (reduced() ? g : 0) + '</div><div class="ob-wmed" id="ob-wmed"></div><div class="ob-conf" id="ob-conf">' + conf + '</div></div>'
+        + '<div class="ob-wk">Objective complete</div><div class="ob-wt">' + E(o.title) + '</div>'
+        + '<div class="ob-wgrid"><div class="ob-wtile"><b>' + g + '</b><span>points</span></div><div class="ob-wtile"><b>' + days + '</b><span>' + (days === 1 ? 'day' : 'days') + '</span></div><div class="ob-wtile"><b>' + things + '</b><span>things done</span></div></div>'
+        + '<p class="ob-wmsg">' + (days >= 20 ? 'A month of showing up. That is the real result.' : left >= 2 ? 'With ' + left + ' days left in ' + E(mname(o.m)) + '. Set another one if you want to keep going.' : days === 1 ? 'Done in a single day. Strong start.' : 'Done in ' + days + ' days. Nicely done.') + '</p>'
+        + '<button type="button" class="ob-wgo" data-ob="wclose">Done</button>';
+      document.body.appendChild(el);
+      try{ document.documentElement.style.overflow = 'hidden'; }catch(e){}
+      var ring = el.querySelector('.ob-wring');
+      if(sq3){ try{ var url = sq3.thumb({ title: o.title, days: days, cat: 'own', progress: 1, date: dayShort(doneD) }, 320); if(url){ document.getElementById('ob-wmed').innerHTML = '<img alt="" src="' + url + '">'; ring.classList.add('has-med'); } try{ sq3.endThumbs(); }catch(e){} }catch(e){} }
+      if(!reduced()){ countTo(document.getElementById('ob-wnum'), 0, g, 1000); setTimeout(function(){ if(document.getElementById('ob-win') === el) buzz([30, 60, 30, 60, 140]); }, 1200); }
+      else buzz([30, 60, 30]);
+      var go = el.querySelector('.ob-wgo'); if(go) setTimeout(function(){ try{ go.focus({ preventScroll: true }); }catch(e){} }, reduced() ? 50 : 2300);
+    }
+    function closeWin(){
+      var w = document.getElementById('ob-win'); if(w) w.remove(); celebrating = false;
+      if(!document.getElementById('ob-screen')) try{ document.documentElement.style.overflow = ''; }catch(e){}
+      try{ render(); }catch(e){}
+    }
+
+    /* ---------- the full screen ---------- */
+    function scrFill(o){
+      var h = document.getElementById('ob-hero'); if(!h) return;
+      var g = got(o), p = pct(o, g);
+      var sub = document.getElementById('ob-hsub'); if(sub) sub.textContent = o.done ? 'Complete' : ended(o) ? mname(o.m) + ' has ended' : Math.max(0, o.goal - g) + ' to go' + (daysLeft(o) ? ' · ' + daysLeft(o) + (daysLeft(o) === 1 ? ' day' : ' days') + ' left in ' + mname(o.m) : '');
+      var l = document.getElementById('ob-list'); if(l) l.innerHTML = listHtml(o);
+    }
+    function listHtml(o){
+      var ls = lines(o), act = !o.done && !ended(o), h = '', man = ls.filter(function(x){ return !x.it.box; }), lnk = ls.filter(function(x){ return x.it.box; });
+      if(man.length){
+        h += '<h3 class="ob-h">Tap to add</h3>';
+        man.forEach(function(x){
+          var inner = '<span class="ob-pts">+' + x.it.worth + '</span><span class="ob-it"><b>' + E(x.it.name) + '</b><span>' + (act ? 'Tap each time you do it' : 'Done ' + x.count + ' times') + '</span></span><span class="ob-cnt">×' + x.count + '</span>';
+          h += act ? '<button type="button" class="ob-item" data-ob="tap" data-i="' + E(x.it.id) + '" aria-label="Add ' + x.it.worth + ' points: ' + E(x.it.name) + '">' + inner + '</button>' : '<div class="ob-item">' + inner + '</div>';
+        });
+      }
+      if(lnk.length){
+        h += '<h3 class="ob-h">Counts by itself<em>linked to your daily boxes</em></h3>';
+        lnk.forEach(function(x){
+          h += '<button type="button" class="ob-item auto" data-ob="box" data-b="' + E(x.it.box) + '"><span class="ob-pts">+' + x.it.worth + '</span><span class="ob-it"><b>Finish ' + E(boxName(x.it.box)) + '</b><span>Each day you finish this box</span></span><span class="ob-cnt">×' + x.count + ' days<br>' + x.pts + ' pts</span></button>';
+        });
+      }
+      if(!man.length && !lnk.length) h += '<p class="ob-note">Nothing counts yet. Tap Edit to add things.</p>';
+      var tp = (o.taps || []).slice(-6).reverse();
+      if(tp.length){
+        h += '<h3 class="ob-h">Recent taps</h3><ul class="ob-log">' + tp.map(function(t){ return '<li><span>' + E(dayShort(t.d)) + '</span><b>' + E(t.nm || 'Added') + '</b><span>+' + t.n + '</span></li>'; }).join('') + '</ul>';
+        if(act) h += '<div class="ob-foot"><button type="button" class="ob-b" data-ob="undo">Undo last tap</button></div>';
+      }
+      var hist = (DB.objv && DB.objv.hist) || [];
+      if(hist.length){
+        h += '<h3 class="ob-h">Earlier objectives</h3><ul class="ob-log">' + hist.slice(0, 8).map(function(x){ return '<li><b>' + E(x.title) + '</b><span>' + (x.done ? 'Complete' : x.got + ' / ' + x.goal) + ' · ' + E(mname(x.m)) + '</span></li>'; }).join('') + '</ul>';
+      }
+      h += '<div class="ob-foot"><button type="button" class="ob-b" data-ob="edit">Edit objective</button><button type="button" class="ob-b" id="ob-newb" data-ob="new">New objective</button></div>';
+      return h;
+    }
+    function scrOpen(){
+      css();
+      var o = cur(); if(!o){ return openSetup(false); }
+      if(document.getElementById('ob-screen')) return;
+      var s = document.createElement('div'); s.id = 'ob-screen'; s.className = 'ob-screen'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', 'Monthly objective');
+      var g = got(o), p = pct(o, g), from = shown[o.id] == null ? g : shown[o.id];
+      s.innerHTML = '<div class="ob-top"><button type="button" class="ob-back" data-ob="back" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Objective</h2></div>'
+        + '<div class="ob-body"><section class="ob-hero" id="ob-hero"><div class="ob-k">' + E(mname(o.m)) + ' objective</div><span class="ob-t">' + E(o.title) + '</span><div class="ob-big"><span data-ob-num>' + from + '</span> <small>of ' + o.goal + ' points</small></div>'
+        + '<div class="ob-bar big" role="progressbar" aria-valuemin="0" aria-valuemax="' + o.goal + '" aria-valuenow="' + Math.min(g, o.goal) + '" aria-label="Objective progress"><i data-ob-bar style="width:' + pct(o, from) + '%"></i></div><p class="ob-sub" id="ob-hsub"></p></section><div id="ob-list"></div></div>';
+      document.body.appendChild(s); document.documentElement.classList.add('ob-screen-open');
+      try{ document.documentElement.style.overflow = 'hidden'; }catch(e){}
+      scrFill(o);
+      var back = s.querySelector('.ob-back'); if(back) try{ back.focus({ preventScroll: true }); }catch(e){}
+      if(from !== g) requestAnimationFrame(function(){ requestAnimationFrame(function(){ refresh(); }); });
+    }
+    function scrClose(){
+      var s = document.getElementById('ob-screen'); if(s) s.remove(); document.documentElement.classList.remove('ob-screen-open');
+      if(!document.getElementById('ob-win')) try{ document.documentElement.style.overflow = ''; }catch(e){}
+      var c = document.getElementById('ob-card'); if(c){ drawCard(); }
+    }
+
+    /* ---------- setting it up ---------- */
+    function sheetBox(id){ return '<b>Finish ' + E(boxName(id)) + '</b><span>Counts by itself, each day you finish it</span>'; }
+    function stepHtml(it){ return '<div class="ob-step"><button type="button" data-ob="w-" data-r="' + E(it.id) + '" aria-label="Worth less">−</button><b>+' + it.worth + '</b><button type="button" data-ob="w+" data-r="' + E(it.id) + '" aria-label="Worth more">+</button></div>'; }
+    function rowsHtml(){
+      return draft.items.map(function(it){
+        return '<div class="ob-row" data-r="' + E(it.id) + '">' + (it.box ? '<div class="ob-rl">' + sheetBox(it.box) + '</div>' : '<input class="ob-in" data-f="name" data-r="' + E(it.id) + '" maxlength="40" placeholder="e.g. Easy run" aria-label="Thing that counts" value="' + E(it.name) + '">') + stepHtml(it) + '<button type="button" class="ob-x" data-ob="del" data-r="' + E(it.id) + '" aria-label="Remove">×</button></div>';
+      }).join('');
+    }
+    function chipsGoal(){ return [50, 100, 200, 300].map(function(n){ return '<button type="button" class="ob-chip' + (draft.goal === n ? ' on' : '') + '" data-ob="goal" data-g="' + n + '"><b>' + n + '</b></button>'; }).join(''); }
+    function sheetHtml(){
+      var o = cur(), month = mname(draft.edit && o ? o.m : mkey(tdy()));
+      return '<div class="sheet-title"><span>' + (draft.edit ? 'Edit objective' : 'Objective for ' + E(month)) + '</span><button class="sheet-close" onclick="closeSheet()" aria-label="Close">&times;</button></div><div class="ob-sheet" id="ob-sheet">'
+        + '<p class="ob-lead">One goal for the month. Finish daily boxes and tap the things you do, and the bar fills.</p>'
+        + '<label class="ob-l" for="ob-t">What is the objective?</label><input class="ob-in" id="ob-t" maxlength="60" placeholder="e.g. Get fitter, Read 2 books" value="' + E(draft.title) + '">'
+        + (draft.edit ? '' : '<div class="ob-pre" id="ob-pre">' + PRESETS.map(function(p, i){ return '<button type="button" class="ob-chip" data-ob="preset" data-p="' + i + '"><span>' + E(p.n) + '</span></button>'; }).join('') + '</div>')
+        + '<span class="ob-l">Points to fill the bar</span><div class="ob-gc" id="ob-gc">' + chipsGoal() + '<input class="ob-in ob-num" id="ob-g" type="number" inputmode="numeric" min="1" max="9999" value="' + draft.goal + '" aria-label="Points to fill the bar"></div>'
+        + '<span class="ob-l">What counts, and what each is worth</span><div id="ob-rows">' + rowsHtml() + '</div>'
+        + '<button type="button" class="ob-add" data-ob="addrow">+ Add a thing you tap</button>'
+        + '<div class="ob-gc" id="ob-addbox" style="margin-top:10px">' + addBoxChips() + '</div>'
+        + '<p class="ob-err" id="ob-err" role="alert"></p><button type="button" class="ob-go" data-ob="save">' + (draft.edit ? 'Save changes' : 'Start the objective') + '</button>'
+        + (draft.edit ? '<button type="button" class="ob-del" data-ob="remove">Remove this objective</button>' : '') + '</div>';
+    }
+    function addBoxChips(){
+      var used = draft.items.filter(function(i){ return i.box; }).map(function(i){ return i.box; });
+      var free = activeBoxes().filter(function(b){ return used.indexOf(b) < 0; });
+      if(!free.length) return '';
+      return '<span class="ob-l" style="margin:6px 0 0;width:100%">Or link a daily box</span>' + free.map(function(b){ return '<button type="button" class="ob-chip" data-ob="addbox" data-b="' + E(b) + '"><span>' + E(boxName(b)) + '</span></button>'; }).join('');
+    }
+    function redrawSheet(){
+      var r = document.getElementById('ob-rows'); if(r) r.innerHTML = rowsHtml();
+      var a = document.getElementById('ob-addbox'); if(a) a.innerHTML = addBoxChips();
+      var g = document.getElementById('ob-gc'); if(g){ var inp = document.getElementById('ob-g'); [].forEach.call(g.querySelectorAll('[data-g]'), function(c){ c.classList.toggle('on', +c.getAttribute('data-g') === draft.goal); }); if(inp && +inp.value !== draft.goal) inp.value = draft.goal; }
+    }
+    function defaultItems(){
+      var items = [];
+      activeBoxes().slice(0, 2).forEach(function(b){ items.push({ id: uid(), name: 'Finish ' + boxName(b), worth: 10, box: b }); });
+      items.push({ id: uid(), name: '', worth: 5, box: '' });
+      return items;
+    }
+    function openSetup(edit){
+      css(); var o = cur();
+      if(edit && o) draft = { edit: 1, title: o.title, goal: o.goal, items: o.items.map(function(i){ return { id: i.id, name: i.name, worth: i.worth, box: i.box || '' }; }) };
+      else draft = { edit: 0, title: '', goal: 100, items: defaultItems() };
+      openSheet(sheetHtml());
+      setTimeout(function(){ var t = document.getElementById('ob-t'); if(t && !draft.title) try{ t.focus({ preventScroll: true }); }catch(e){} }, 350);
+    }
+    function applyPreset(i){
+      var p = PRESETS[i]; if(!p) return;
+      var act = activeBoxes(), items = [];
+      p.l.forEach(function(x){ if(act.indexOf(x[0]) > -1) items.push({ id: uid(), name: 'Finish ' + boxName(x[0]), worth: x[1], box: x[0] }); });
+      p.m.forEach(function(x){ items.push({ id: uid(), name: x[0], worth: x[1], box: '' }); });
+      draft.title = p.n; draft.goal = p.g; draft.items = items;
+      var t = document.getElementById('ob-t'); if(t) t.value = p.n;
+      redrawSheet();
+    }
+    function bumpWorth(id, d){
+      var it = draft.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      var w = it.worth; w = d > 0 ? (w >= 10 ? w + 5 : w + 1) : (w > 10 ? w - 5 : w - 1);
+      it.worth = Math.max(1, Math.min(100, w)); redrawSheet();
+    }
+    function saveSetup(){
+      var err = document.getElementById('ob-err'), say = function(m){ if(err) err.textContent = m; };
+      var title = String(draft.title || '').trim(), goal = Math.round(+draft.goal);
+      var items = draft.items.filter(function(i){ return i.box || String(i.name || '').trim(); }).map(function(i){ return { id: i.id, name: i.box ? 'Finish ' + boxName(i.box) : String(i.name).trim().slice(0, 40), worth: Math.max(1, Math.min(100, Math.round(+i.worth) || 1)), box: i.box || '' }; });
+      if(!title) return say('Give the objective a name.');
+      if(!(goal >= 1 && goal <= 9999)) return say('Pick a number of points between 1 and 9999.');
+      if(!items.length) return say('Add at least one thing that counts.');
+      var s = store(), o = cur();
+      if(draft.edit && o){ o.title = title.slice(0, 60); o.goal = goal; o.items = items; }
+      else { if(o) archive(o); s.cur = { id: uid(), m: mkey(tdy()), title: title.slice(0, 60), goal: goal, start: tdy(), items: items, taps: [], done: 0, at: Date.now() }; }
+      var wasEdit = !!draft.edit; saveDB(); closeSheet(); draft = null;
+      try{ flashSaved(wasEdit ? 'Saved' : 'Objective set'); }catch(e){}
+      var sc = document.getElementById('ob-screen'); if(sc){ sc.remove(); document.documentElement.classList.remove('ob-screen-open'); try{ document.documentElement.style.overflow = ''; }catch(e){} }
+      shown = {}; try{ render(); }catch(e){}
+      if(sc) scrOpen();
+      checkDone();
+    }
+
+    /* ---------- places it shows up ---------- */
+    function foldTile(){
+      var grid = document.querySelector('.f5-fold[data-fold="setup"] .page-grid');
+      if(!grid || document.getElementById('ob-tile')) return;
+      var o = cur(), st = !o ? 'Not set yet' : o.done ? 'Complete' : ended(o) ? 'Ended: ' + got(o) + ' of ' + o.goal : got(o) + ' of ' + o.goal + ' points';
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'ob-tile'; b.className = 'page-tile setup-tile'; b.setAttribute('data-ob', 'open');
+      var ic = ''; try{ ic = icon('target', 22); }catch(e){}
+      b.innerHTML = '<div class="tile-top"><div class="tile-icon">' + ic + '</div></div><div><div class="tile-name">Monthly objective</div><div class="tile-status">' + E(st) + '</div></div>';
+      grid.insertBefore(b, grid.firstChild);
+    }
+    function pageChip(){
+      var o = cur(); if(!o || o.done || ended(o) || !ROUTE || ROUTE.view !== 'page') return;
+      var it = (o.items || []).filter(function(i){ return i.box === ROUTE.pageId; })[0]; if(!it || document.getElementById('ob-pchip')) return;
+      var host = document.querySelector('#app .page-body'); if(!host) return; css();
+      var c = document.createElement('div'); c.id = 'ob-pchip'; c.className = 'ob-pchip';
+      c.innerHTML = '<span aria-hidden="true">★</span><span>Counts toward your objective: <b>+' + it.worth + '</b> when you finish this box. ' + (pageIsDone(ROUTE.date || tdy(), it.box) ? 'Done for this day.' : '') + '</span>';
+      var after = host.querySelector('.tm-bar'); if(after) after.insertAdjacentElement('afterend', c); else host.insertBefore(c, host.firstChild);
+    }
+    var toasted = {};
+    function toastGain(o){
+      if(tmOn()) return;
+      var g = got(o);
+      if(toasted[o.id] == null){ toasted[o.id] = g; return; }
+      if(g > toasted[o.id] && ROUTE && ROUTE.view !== 'home' && !tmOn() && !o.done){ try{ flashSaved('Objective +' + (g - toasted[o.id]) + '. ' + Math.min(g, o.goal) + ' of ' + o.goal); }catch(e){} }
+      toasted[o.id] = g;
+    }
+    function afterRender(){
+      var o = cur(); if(o && !ended(o)) toastGain(o);
+      if(ROUTE && ROUTE.view === 'home'){ drawCard(); foldTile(); }
+      else if(ROUTE && ROUTE.view === 'page') pageChip();
+      if(o && !o.done && !ended(o)) checkDone();
+      if(o && !o.done && !ended(o) && pct(o, got(o)) >= 60) loadMedal();
+    }
+
+    /* ---------- events ---------- */
+    document.addEventListener('click', function(e){
+      var b = e.target.closest && e.target.closest('[data-ob]'); if(!b) return;
+      var a = b.getAttribute('data-ob');
+      if(a === 'open'){ e.preventDefault(); return scrOpen(); }
+      if(a === 'tap') return doTap(b.getAttribute('data-i'), b);
+      if(a === 'undo') return doUndo();
+      if(a === 'back') return scrClose();
+      if(a === 'wclose') return closeWin();
+      if(a === 'edit') return openSetup(true);
+      if(a === 'box'){ var id = b.getAttribute('data-b'); scrClose(); try{ openPage(id); }catch(x){} return; }
+      if(a === 'new'){
+        var o = cur();
+        if(o && !o.done && !ended(o) && b.id === 'ob-newb' && !b.__arm){ b.__arm = 1; b.textContent = 'Tap again to replace'; setTimeout(function(){ b.__arm = 0; b.textContent = 'New objective'; }, 3500); return; }
+        return openSetup(false);
+      }
+      if(a === 'close'){ var c = cur(); if(c){ archive(c); store().cur = null; saveDB(); shown = {}; try{ render(); }catch(x){} } return; }
+      if(!draft) return;
+      if(a === 'preset') return applyPreset(+b.getAttribute('data-p'));
+      if(a === 'goal'){ draft.goal = +b.getAttribute('data-g'); return redrawSheet(); }
+      if(a === 'w+') return bumpWorth(b.getAttribute('data-r'), 1);
+      if(a === 'w-') return bumpWorth(b.getAttribute('data-r'), -1);
+      if(a === 'del'){ draft.items = draft.items.filter(function(i){ return i.id !== b.getAttribute('data-r'); }); return redrawSheet(); }
+      if(a === 'addrow'){ draft.items.push({ id: uid(), name: '', worth: 5, box: '' }); redrawSheet(); var ins = document.querySelectorAll('#ob-rows input[data-f=name]'); if(ins.length) try{ ins[ins.length - 1].focus(); }catch(x){} return; }
+      if(a === 'addbox'){ var bx = b.getAttribute('data-b'); draft.items.push({ id: uid(), name: 'Finish ' + boxName(bx), worth: 10, box: bx }); return redrawSheet(); }
+      if(a === 'save') return saveSetup();
+      if(a === 'remove'){
+        if(!b.__arm){ b.__arm = 1; b.textContent = 'Tap again to remove it'; setTimeout(function(){ b.__arm = 0; b.textContent = 'Remove this objective'; }, 3500); return; }
+        var cc = cur(); if(cc){ archive(cc); store().cur = null; saveDB(); } closeSheet(); draft = null;
+        var sc = document.getElementById('ob-screen'); if(sc) scrClose(); shown = {}; try{ render(); }catch(x){} return;
+      }
+    });
+    document.addEventListener('input', function(e){
+      if(!draft) return; var t = e.target;
+      if(t.id === 'ob-t') draft.title = t.value;
+      else if(t.id === 'ob-g'){ draft.goal = Math.round(+t.value) || 0; var gc = document.getElementById('ob-gc'); if(gc) [].forEach.call(gc.querySelectorAll('[data-g]'), function(c){ c.classList.toggle('on', +c.getAttribute('data-g') === draft.goal); }); }
+      else if(t.getAttribute && t.getAttribute('data-f') === 'name'){ var it = draft.items.filter(function(x){ return x.id === t.getAttribute('data-r'); })[0]; if(it) it.name = t.value; }
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key !== 'Escape') return;
+      if(document.getElementById('ob-win')) return closeWin();
+      if(document.getElementById('ob-screen') && !document.querySelector('.sheet-title')) scrClose();
+    });
+
+    /* ---------- hook into render ---------- */
+    var r0 = window.render;
+    if(typeof r0 === 'function' && !r0.__ob){
+      var r1 = function(){ var out = r0.apply(this, arguments); try{ afterRender(); }catch(e){ try{ console.warn('objective', e); }catch(x){} } return out; };
+      r1.__ob = 1; window.render = r1;
+    }
+    [0, 700, 2000].forEach(function(ms){ setTimeout(function(){ try{ if(document.getElementById('app') && ROUTE && ROUTE.view === 'home' && !document.getElementById('ob-card') || (ROUTE && ROUTE.view === 'home' && !document.getElementById('ob-tile'))) afterRender(); }catch(e){} }, ms); });
+    window.__obj = { cur: cur, got: got, lines: lines, open: scrOpen, setup: openSetup, tap: doTap, win: function(){ var o = cur(); if(o) showWin(o); }, shown: function(){ return shown; } };
+  }catch(e){ try{ console.warn('objective module', e); }catch(x){} }
+})();
+/* OBJ:END */
+
 </script>
 </body>
 </html>
