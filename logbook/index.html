@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-114";
+window.LB_BUILD="lb-115";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -7402,8 +7402,41 @@ function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucke
     function reduced(){ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
     function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
     function uid(){ return 'o' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
-    function store(){ if(!DB.objv || typeof DB.objv !== 'object') DB.objv = { cur: null, hist: [] }; if(!Array.isArray(DB.objv.hist)) DB.objv.hist = []; return DB.objv; }
-    function cur(){ var s = DB.objv; return s && s.cur && s.cur.id && Array.isArray(s.cur.items) ? s.cur : null; }
+    /* Saved data can arrive damaged (an old or hand-edited backup, a bad sync). tidy() puts every part of the objective into a safe shape once per loaded copy, so one bad entry can never hide the card or show NaN. Good data is left as it is. */
+    var oSeen = typeof WeakSet === 'function' ? new WeakSet() : null;
+    function oIsObj(x){ return x !== null && typeof x === 'object' && !Array.isArray(x); }
+    function oFin(x, d, lo, hi){ x = +x; if(!isFinite(x)) return d; return Math.max(lo, Math.min(hi, x)); }
+    function oStr(x, d, n){ if(typeof x === 'number') x = String(x); if(typeof x !== 'string') return d; x = x.trim().slice(0, n); return x || d; }
+    var oMonth = /^\d{4}-(0[1-9]|1[0-2])$/, oDay = /^\d{4}-\d\d-\d\d$/;
+    function tidy(){
+      var s = DB.objv;
+      if(!oIsObj(s)) s = DB.objv = { cur: null, hist: [] };
+      if(oSeen && oSeen.has(s)) return s;
+      s.hist = (Array.isArray(s.hist) ? s.hist : []).filter(function(h){ return oIsObj(h) && oMonth.test(h.m); }).map(function(h){
+        h.title = oStr(h.title, 'Objective', 60); h.goal = oFin(h.goal, 0, 0, 1e6); h.got = oFin(h.got, 0, 0, 1e9); h.done = oFin(h.done, 0, 0, 1e15); h.at = oFin(h.at, 0, 0, 1e15); return h; }).slice(0, 24);
+      var o = s.cur;
+      if(o != null){
+        if(!oIsObj(o) || (typeof o.id !== 'string' && typeof o.id !== 'number') || !o.id || !Array.isArray(o.items)) o = null;
+        else {
+          o.id = String(o.id);
+          if(typeof o.m !== 'string' || !oMonth.test(o.m)) o.m = mkey(tdy());
+          if(typeof o.start !== 'string' || !oDay.test(o.start)) o.start = o.m + '-01';
+          o.title = oStr(o.title, 'Objective', 60);
+          o.goal = Math.round(oFin(o.goal, 100, 1, 1e6));
+          o.items = o.items.filter(oIsObj).map(function(it, n){
+            it.id = oStr(it.id, 'i' + n, 30); it.name = oStr(it.name, 'Item', 60); it.worth = Math.round(oFin(it.worth, 1, 0, 1e5)); it.box = typeof it.box === 'string' ? it.box : ''; return it; });
+          o.taps = (Array.isArray(o.taps) ? o.taps : []).filter(function(t){ return oIsObj(t) && isFinite(+t.n) && +t.t > 0 && isFinite(+t.t); }).map(function(t){
+            t.n = +t.n; t.t = +t.t; t.i = oStr(t.i, '', 30); return t; });
+          o.done = oFin(o.done, 0, 0, 1e15); o.at = oFin(o.at, 0, 0, 1e15);
+          if(!o.items.length) o = null;
+        }
+      }
+      s.cur = o || null;
+      if(oSeen) oSeen.add(s);
+      return s;
+    }
+    function store(){ return tidy(); }
+    function cur(){ return tidy().cur; }
     function boxName(id){ try{ var p = (CORE_PAGES || []).filter(function(x){ return x.id === id; })[0]; return p ? p.name : id; }catch(e){ return id; } }
     function activeBoxes(){
       var out = [];
