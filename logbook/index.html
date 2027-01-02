@@ -915,7 +915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <script>!function(){var t=null;function today(){try{return todayStr()}catch(t){return""}}function draw(){try{render()}catch(t){window.console&&console.error("boot render",t)}try{"undefined"!=typeof LAYOUT_MQ&&LAYOUT_MQ&&"function"==typeof applyLayoutMode&&applyLayoutMode(LAYOUT_MQ.matches)}catch(t){}t=today()}draw(),window.__booted=!0;var e=0;function back(n){var o;if((!(o=document.activeElement)||!/^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))&&(n||today()!==t||e&&Date.now()-e>6e4)){try{"undefined"!=typeof SELECTED_DATE&&t&&today()!==t&&SELECTED_DATE===t&&(SELECTED_DATE=today())}catch(t){}draw()}}document.addEventListener("visibilitychange",function(){document.hidden?e=Date.now():(back(!1),e=0)}),window.addEventListener("pageshow",function(t){t&&t.persisted&&back(!0)})}();</script>
 <script>"serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
 <script id="lb-upd">/* Picks up a new release when the app comes back after a long time in the background. LB_BUILD must equal CACHE in sw.js (the release steps bump both). */
-window.LB_BUILD="lb-118";
+window.LB_BUILD="lb-119";
 (function(){try{
 if(!("serviceWorker"in navigator)||!/^https?:$/.test(location.protocol))return;
 if(window.self!==window.top||/[?&]pv=1(&|$)/.test(location.search))return;
@@ -3168,7 +3168,7 @@ function renderDashboard(e){app.innerHTML=`\n    ${renderTopbar("Daily Dashboard
 function scaleRow10(e,t,n,o){let a="";for(let i=1;i<=10;i++){a+=`<div class="scale-dot ${o>=i?"active red":""}" style="flex:1;height:30px;font-size:10.5px;" onclick="setScale('${e}','${t}','${n}',${i},10)">${i}</div>`}return`<div class="scale-row" style="gap:3px;">${a}</div>`}
 function incomeBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("income",t),o=getMonthlyPage("income",t);o.streams||(o.streams=[]);const a=o.streams,i=a.reduce((e,t)=>e+(+t.current||0),0),s=a.reduce((e,t)=>e+(+t.target||0),0),r=["Active","Testing","Paused"];if(n){return monthlyLockedBody(a.length?`<div class="two-col" style="margin-bottom:16px;">\n          <div class="stat-mini"><div class="sv">$${i.toLocaleString()}</div><div class="sl">Total monthly rev</div></div>\n          <div class="stat-mini"><div class="sv">$${s.toLocaleString()}</div><div class="sl">Combined target</div></div>\n        </div>\n        <div class="field-card">${a.map(e=>`\n          <div class="locked-item-row">\n            <span style="font-weight:700;">${esc(e.name||"Unnamed stream")}</span>\n            <span class="muted-inline">$${(+e.current||0).toLocaleString()} → $${(+e.target||0).toLocaleString()} · ${esc(e.status||"Testing")}</span>\n          </div>`).join("")}</div>`:`<div class="empty-note">No streams added yet for ${monthLabelShort(t)}.</div>`,"income",t)}const l=a.map((e,n)=>`\n    <div class="field-card">\n      <input class="textline" placeholder="Stream name / source" value="${esc(e.name)}" oninput="updateIncome('${t}',${n},'name',this.value)" style="font-family:var(--font-display); text-transform:uppercase; font-size:13px;">\n      <div style="height:10px"></div>\n      <div style="display:flex; gap:14px;">\n        <div style="flex:1"><div class="fc-hint" style="margin:0 0 4px;">Current $</div><input class="numline" inputmode="decimal" style="width:100%; text-align:left;" placeholder="0" value="${esc(e.current)}" oninput="updateIncome('${t}',${n},'current',this.value)"></div>\n        <div style="flex:1"><div class="fc-hint" style="margin:0 0 4px;">Target $</div><input class="numline" inputmode="decimal" style="width:100%; text-align:left;" placeholder="0" value="${esc(e.target)}" oninput="updateIncome('${t}',${n},'target',this.value)"></div>\n      </div>\n      <div style="height:10px"></div>\n      <input class="textline" placeholder="Next action / milestone" value="${esc(e.next)}" oninput="updateIncome('${t}',${n},'next',this.value)">\n      <div style="height:10px"></div>\n      <div class="pill-row">${r.map(o=>`<button class="pill ${e.status===o?"active red":""}" onclick="setIncomeStatus('${t}',${n},'${o}')">${esc(o)}</button>`).join("")}</div>\n      <button class="rm-row" style="margin-top:8px; color:var(--muted); font-size:11px; text-decoration:underline;" onclick="removeIncome('${t}',${n})">Remove stream</button>\n    </div>`).join("");return`\n    <div class="two-col" style="margin-bottom:16px;">\n      <div class="stat-mini"><div class="sv">$${i.toLocaleString()}</div><div class="sl">Total monthly rev</div></div>\n      <div class="stat-mini"><div class="sv">$${s.toLocaleString()}</div><div class="sl">Combined target</div></div>\n    </div>\n    <div class="section-label" style="padding:0 0 10px;">Active streams</div>\n    ${l}\n    <button class="add-row-btn" onclick="addIncomeStream('${t}')">${icon("plus",14)} Add income stream</button>\n    <button class="add-row-btn" onclick="lockMonthlyPageNow('income','${t}')">${icon("check",14)} Mark done for ${monthLabelShort(t)}</button>\n  `}
 function addIncomeStream(e){getMonthlyPage("income",e).streams.push({status:"Testing"}),saveDB(),render()}function updateIncome(e,t,n,o){getMonthlyPage("income",e).streams[t][n]=o,saveDB(),"current"!==n&&"target"!==n||render()}function setIncomeStatus(e,t,n){getMonthlyPage("income",e).streams[t].status=n,flashSaved(),saveDB(),render()}function removeIncome(e,t){getMonthlyPage("income",e).streams.splice(t,1),saveDB(),render()}
-function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucket",t),o=getMonthlyPage("bucket",t);if(o.items||(o.items=[{tier:"MUST",text:""},{tier:"MUST",text:""},{tier:"WANT",text:""},{tier:"WANT",text:""},{tier:"WANT",text:""},{tier:"SOMEDAY",text:""},{tier:"SOMEDAY",text:""},{tier:"SOMEDAY",text:""},{tier:"MUST",text:""}]),n){const e=o.items.filter(e=>e.text&&e.text.trim());return monthlyLockedBody(e.length?`<div class="field-card">${e.map(e=>`\n          <div class="locked-item-row">\n            <span class="pill ${"MUST"===e.tier?"active red":""}" style="padding:4px 7px; font-size:9px;">${esc(e.tier)}</span>\n            <span class="${e.done?"strike":""}">${esc(e.text)}</span>\n          </div>`).join("")}</div>`:`<div class="empty-note">Nothing written down yet for ${monthLabelShort(t)}.</div>`,"bucket",t)}const a=o.items.map((e,t)=>({item:e,i:t})).filter(e=>!e.item.done||PENDING_COMPLETE_BUCKET.has(t+":"+e.i)),i=o.items.map((e,t)=>({item:e,i:t})).filter(e=>e.item.done&&!PENDING_COMPLETE_BUCKET.has(t+":"+e.i)),s=a.map(({item:e,i:n})=>`\n    <div class="check-row" id="bucket-row-${n}">\n      <div class="checkbox ${e.done?"checked":""}" onclick="toggleBucketDone('${t}',${n})">${icon("check",14)}</div>\n      <input class="textline" style="flex:1" placeholder="A goal you're chasing..." value="${esc(e.text)}" oninput="updateBucket('${t}',${n},'text',this.value)" ${e.done?"disabled":""}>\n      <button class="pill ${"MUST"===e.tier?"active red":""}" style="padding:5px 8px; font-size:9px;" onclick="cycleTier('${t}',${n})" ${e.done?"disabled":""}>${esc(e.tier)}</button>\n    </div>`).join(""),r=i.map(({item:e,i:n})=>`\n    <div class="check-row">\n      <div class="checkbox checked" onclick="toggleBucketDone('${t}',${n})">${icon("check",14)}</div>\n      <div class="crow-text" style="text-decoration:line-through; color:var(--muted);">${esc(e.text||"Untitled goal")}</div>\n      <button class="tt-remove-btn" onclick="deleteBucketItemToTrash('${t}',${n})" aria-label="Move to trash">${icon("trash",13)}</button>\n    </div>`).join("");return`\n    ${fieldWrap("Things you're chasing this lifetime","Be honest, be specific. Tap the tag to cycle Must / Want / Someday — checking one off tucks it away here. It's still counted once you lock the month, unless you delete it from Trash, which removes it everywhere.",(s||'<div class="empty-note" style="padding:16px 4px;">Nothing open right now.</div>')+`\n      <button class="add-row-btn" onclick="addBucketItem('${t}')">${icon("plus",14)} Add goal</button>\n      ${i.length?`<button class="crow-done-toggle" onclick="toggleShowDoneBucket()">${icon(SHOW_DONE_BUCKET?"chevright":"check",12)} ${SHOW_DONE_BUCKET?"Hide":"Show"} ${i.length} done</button>`:""}\n      ${SHOW_DONE_BUCKET?`<div class="field-card" style="margin-top:10px;">${r}</div>`:""}\n      ${trashCount("bucket",e=>e.monthKey===t)?`<button class="crow-done-toggle" onclick="openTrashSheet('bucket','${t}')">${icon("trash",12)} Trash (${trashCount("bucket",e=>e.monthKey===t)})</button>`:""}\n    `)}\n    <button class="add-row-btn" onclick="lockMonthlyPageNow('bucket','${t}')">${icon("check",14)} Mark done for ${monthLabelShort(t)}</button>\n  `}
+function bucketBody(e){const t=e||currentMonthKey(),n=isMonthlyPageLocked("bucket",t),o=getMonthlyPage("bucket",t);if(o.items||(o.items=[{tier:"MUST",text:""},{tier:"MUST",text:""},{tier:"WANT",text:""},{tier:"WANT",text:""},{tier:"WANT",text:""},{tier:"SOMEDAY",text:""},{tier:"SOMEDAY",text:""},{tier:"SOMEDAY",text:""},{tier:"MUST",text:""}]),n){const e=o.items.filter(e=>e.text&&e.text.trim());return monthlyLockedBody(e.length?`<div class="field-card">${e.map(e=>`\n          <div class="locked-item-row">\n            <span class="pill ${"MUST"===e.tier?"active red":""}" style="padding:4px 7px; font-size:9px;">${esc(e.tier)}</span>\n            <span class="${e.done?"strike":""}">${esc(e.text)}</span>\n          </div>`).join("")}</div>`:`<div class="empty-note">Nothing written down yet for ${monthLabelShort(t)}.</div>`,"bucket",t)}const a=o.items.map((e,t)=>({item:e,i:t})).filter(e=>!e.item.done||PENDING_COMPLETE_BUCKET.has(t+":"+e.i)),i=o.items.map((e,t)=>({item:e,i:t})).filter(e=>e.item.done&&!PENDING_COMPLETE_BUCKET.has(t+":"+e.i)),s=a.map(({item:e,i:n})=>`\n    <div class="check-row" id="bucket-row-${n}">\n      <div class="checkbox ${e.done?"checked":""}" onclick="toggleBucketDone('${t}',${n})">${icon("check",14)}</div>\n      <input class="textline" style="flex:1" placeholder="A goal you're chasing..." value="${esc(e.text)}" oninput="updateBucket('${t}',${n},'text',this.value)" ${e.done?"disabled":""}>\n      <button class="pill tier-pill ${"MUST"===e.tier?"active red":""}" style="padding:5px 8px; font-size:10px;" aria-label="Priority: ${esc(e.tier)}. Tap to change." onclick="cycleTier('${t}',${n})" ${e.done?"disabled":""}>${esc(e.tier)}</button>\n    </div>`).join(""),r=i.map(({item:e,i:n})=>`\n    <div class="check-row">\n      <div class="checkbox checked" onclick="toggleBucketDone('${t}',${n})">${icon("check",14)}</div>\n      <div class="crow-text" style="text-decoration:line-through; color:var(--muted);">${esc(e.text||"Untitled goal")}</div>\n      <button class="tt-remove-btn" onclick="deleteBucketItemToTrash('${t}',${n})" aria-label="Move to trash">${icon("trash",13)}</button>\n    </div>`).join("");return`\n    ${fieldWrap("Things you're chasing this lifetime","Be honest, be specific. Tap the tag to cycle Must / Want / Someday — checking one off tucks it away here. It's still counted once you lock the month, unless you delete it from Trash, which removes it everywhere.",(s||'<div class="empty-note" style="padding:16px 4px;">Nothing open right now.</div>')+`\n      <button class="add-row-btn" onclick="addBucketItem('${t}')">${icon("plus",14)} Add goal</button>\n      ${i.length?`<button class="crow-done-toggle" onclick="toggleShowDoneBucket()">${icon(SHOW_DONE_BUCKET?"chevright":"check",12)} ${SHOW_DONE_BUCKET?"Hide":"Show"} ${i.length} done</button>`:""}\n      ${SHOW_DONE_BUCKET?`<div class="field-card" style="margin-top:10px;">${r}</div>`:""}\n      ${trashCount("bucket",e=>e.monthKey===t)?`<button class="crow-done-toggle" onclick="openTrashSheet('bucket','${t}')">${icon("trash",12)} Trash (${trashCount("bucket",e=>e.monthKey===t)})</button>`:""}\n    `)}\n    <button class="add-row-btn" onclick="lockMonthlyPageNow('bucket','${t}')">${icon("check",14)} Mark done for ${monthLabelShort(t)}</button>\n  `}
 
         window.dashboardBody = dashboardBody; window.renderDashboard = renderDashboard; window.incomeBody = incomeBody; window.bucketBody = bucketBody;
         window.addIncomeStream = addIncomeStream; window.updateIncome = updateIncome; window.setIncomeStatus = setIncomeStatus; window.removeIncome = removeIncome; window.scaleRow10 = scaleRow10;
@@ -8258,6 +8258,69 @@ function musScan(text, out){
   }catch(e){ try{ console.warn('muscle module', e); }catch(x){} }
 })();
 /* MUS:END */
+</script>
+<style id="lb-a11y-css">
+/* A11Y: bigger invisible tap areas (look unchanged) + keyboard focus ring for hand-made controls */
+.week-summary-head{position:relative}
+.week-summary-head::after{content:"";position:absolute;inset:-10px -4px}
+.tier-pill{position:relative}
+.tier-pill::after{content:"";position:absolute;inset:-12px -3px}
+.tt-remove-btn{position:relative}
+.tt-remove-btn::after{content:"";position:absolute;inset:-7px -7px -7px -5px}
+[data-a11y]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<script id="lb-a11y">
+/* A11Y:START - names, roles and keyboard for the few hand-made controls (tick boxes, week strip, "This week" header) */
+(function(){
+  try{
+    function txt(e){ return ((e && e.textContent) || '').replace(/\s+/g, ' ').trim(); }
+    function nameFor(cb){
+      var row = cb.closest('.check-row,.timeline-row') || cb.parentElement, t = '';
+      if(row){
+        t = txt(row.querySelector('.crow-text'));
+        if(!t){ var i = row.querySelector('input.textline'); if(i){ t = String(i.value || '').trim(); if(!t && !/\.\.\.$/.test(i.placeholder || '')) t = String(i.placeholder || '').trim(); } }
+        if(!t){ t = txt(row.querySelector('.ls-goalbtn span')); if(/^tap to/i.test(t)) t = ''; }
+      }
+      return t || 'Mark done';
+    }
+    function mark(e, role, label){
+      e.setAttribute('data-a11y', '1');
+      if(e.getAttribute('role') !== role) e.setAttribute('role', role);
+      if(!e.hasAttribute('tabindex')) e.setAttribute('tabindex', '0');
+      if(e.getAttribute('aria-label') !== label) e.setAttribute('aria-label', label);
+    }
+    function run(){
+      if(document.hidden) return;
+      document.querySelectorAll('.checkbox[onclick]').forEach(function(cb){
+        if(cb.hasAttribute('role') && !cb.hasAttribute('data-a11y')) return;
+        mark(cb, 'checkbox', nameFor(cb));
+        var on = cb.classList.contains('checked') ? 'true' : 'false';
+        if(cb.getAttribute('aria-checked') !== on) cb.setAttribute('aria-checked', on);
+      });
+      document.querySelectorAll('.week-summary-head[onclick]').forEach(function(h){ mark(h, 'button', 'This week. Open Progress.'); });
+      document.querySelectorAll('.week-day[onclick]').forEach(function(d){
+        var m = /selectDate\('(\d{4}-\d{2}-\d{2})'\)/.exec(d.getAttribute('onclick') || ''), l = txt(d);
+        if(m){ try{ l = new Date(m[1] + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }catch(e){} }
+        if(d.classList.contains('today')) l += ', today';
+        mark(d, 'button', l);
+        var sel = d.classList.contains('selected') || (d.classList.contains('today') && !document.querySelector('.week-day.selected')) ? 'true' : 'false';
+        if(d.getAttribute('aria-pressed') !== sel) d.setAttribute('aria-pressed', sel);
+      });
+    }
+    var q = 0;
+    function later(){ if(q) return; q = setTimeout(function(){ q = 0; try{ run(); }catch(e){} }, 60); }
+    document.addEventListener('keydown', function(e){
+      if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      var t = e.target;
+      if(!t || !t.getAttribute || t.getAttribute('data-a11y') !== '1') return;
+      e.preventDefault(); t.click();
+    });
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    later();
+    window.__a11y = { run: run };
+  }catch(e){ try{ console.warn('a11y module', e); }catch(x){} }
+})();
+/* A11Y:END */
 </script>
 </body>
 </html>
