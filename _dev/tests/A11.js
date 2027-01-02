@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});const p=await c.newPage();
+await p.addInitScript(()=>{let s=7;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647}});
+await p.goto('http://localhost:8191/logbook/?l=reading-boy&pv=1',{waitUntil:'load'});await p.waitForTimeout(1400);await p.click('button:has-text("Got it")',{timeout:300}).catch(()=>{});
+await p.evaluate(()=>{['2026-12','2026-11'].forEach(m=>randomFillMonth(m,{skipLoggedDays:false}))});
+await p.evaluate(()=>openDatePicker());await p.waitForTimeout(500);
+const sheet=await p.evaluate(()=>[...document.querySelectorAll('#active-sheet button')].filter(b=>!(b.textContent||'').trim()).map(b=>b.className+':'+(b.getAttribute('aria-label')||b.getAttribute('title')||'MISSING')));
+await p.evaluate(()=>closeSheet());
+await p.evaluate(()=>{DB.onboarded=false;ONSTEP='welcome';render();onboardNext()});await p.waitForTimeout(500);
+const onb=await p.evaluate(()=>[...document.querySelectorAll('.onboard-back')].map(b=>b.getAttribute('aria-label')||'MISSING'));
+await p.evaluate(()=>{DB.onboarded=true;nav('home')});await p.waitForTimeout(300);
+const missing=await p.evaluate(()=>[...document.querySelectorAll('button,[role=button]')].filter(b=>!(b.textContent||'').trim()&&!b.getAttribute('aria-label')&&!b.getAttribute('title')).map(b=>b.className).slice(0,6));
+console.log('sheet icon buttons:',JSON.stringify(sheet),'| onboard back:',JSON.stringify(onb),'| unlabeled icon buttons on Today:',JSON.stringify(missing));
+await b.close()})();

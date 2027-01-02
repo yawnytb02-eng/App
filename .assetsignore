@@ -9,3 +9,4 @@ logbook/native-icons
 .wrangler
 node_modules
 worker.js
+_dev

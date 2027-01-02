@@ -1,0 +1,30 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();
+const ok=(n,v,x='')=>console.log((v?'PASS':'FAIL'),n,x);
+const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,100)));
+await p.goto('http://localhost:8191/logbook/?l=reading-boy&pv=1',{waitUntil:'load'});await p.waitForTimeout(1500);await p.click('button:has-text("Got it")',{timeout:300}).catch(()=>{});
+await p.evaluate(m=>randomFillMonth(m,{skipLoggedDays:false}),'2026-12');
+const {K,good}=await p.evaluate(()=>({K:STORAGE_KEY,good:JSON.stringify(DB)}));
+// A) damaged storage -> loadDB path
+const dmg=JSON.parse(good);dmg.days['2026-11-29']=true;dmg.days['2026-11-30']={pages:null};dmg.days['2026-12-31']={pages:{reading:{pages:20},bad:null}};dmg.bx.boxes.reading=-1;dmg.bx.boxes.fit.fields[1]=null;
+let r=await p.evaluate(([K,raw])=>{localStorage.removeItem(K+'-rescue');localStorage.setItem(K,raw);DB=loadDB();ROUTE.view='home';render();return {home:document.getElementById('app').innerText.length>80,card:!!document.querySelector('.lb-rec'),kept:!!(DB.days['2026-12-31']&&DB.days['2026-12-31'].pages.reading),dropped:!('2026-11-29' in DB.days)&&!DB.days['2026-12-31'].pages.bad&&!('reading' in DB.bx.boxes&&typeof DB.bx.boxes.reading!=='object'),rescue:(localStorage.getItem(K+'-rescue')||'').includes('"2026-11-29":true')}},[K,JSON.stringify(dmg)]);
+ok('A damaged data loads, opens Today, keeps good entry, keeps original as rescue',r.home&&!r.card&&r.kept&&r.dropped&&r.rescue,JSON.stringify(r));
+const views=await p.evaluate(()=>{const o={};for(const v of ['history','tracker','settings','home']){ROUTE.view=v;try{render();o[v]=document.getElementById('app').innerText.length}catch(e){o[v]='ERR '+e.message}}return o});
+ok('A every tab draws',Object.values(views).every(x=>typeof x==='number'&&x>40),JSON.stringify(views));
+// B) card + restore
+const old=JSON.parse(good);old.days['2025-01-15']={pages:{reading:{pages:5}}};
+await p.evaluate(([K,good,oldRaw])=>{localStorage.setItem(K,good);localStorage.setItem(K+'-bak',oldRaw);
+ const si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage&&(k===K||k===K+'-rescue'))try{sessionStorage.setItem('w:'+k,String(v).length+':'+(String(v).includes('2025-01-15')?'OLD':'CUR'))}catch(e){}return si.apply(this,arguments)};
+ window.__rh=renderHome;renderHome=function(){throw new Error('boom')};ROUTE.view='home';render()},[K,good,JSON.stringify(old)]);
+await p.waitForTimeout(300);
+await p.screenshot({path:'/tmp/dmt/recover.png'});
+r=await p.evaluate(()=>({card:!!document.querySelector('.lb-rec'),bak:!!document.getElementById('lb-rec-b')}));
+ok('B card shows Reload and daily-copy button',r.card&&r.bak,JSON.stringify(r));
+await p.click('#lb-rec-b');await p.waitForTimeout(200);
+const t=await p.evaluate(()=>document.getElementById('lb-rec-b').textContent);ok('B first tap only asks again',/Tap again/.test(t),t);
+const w1=await p.evaluate(()=>sessionStorage.getItem('w:'+STORAGE_KEY));ok('B nothing written yet',!w1,String(w1));
+await Promise.all([p.waitForNavigation({waitUntil:'load'}).catch(()=>{}),p.click('#lb-rec-b')]);await p.waitForTimeout(1200);
+const w=await p.evaluate(K=>[sessionStorage.getItem('w:'+K),sessionStorage.getItem('w:'+K+'-rescue')],K);
+ok('B second tap: main replaced by the daily copy, current kept as rescue',/OLD/.test(w[0]||'')&&/CUR/.test(w[1]||''),JSON.stringify(w));
+console.log('errs (expected: injected boom)',JSON.stringify(errs));
+await b.close()})();

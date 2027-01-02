@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',timezoneId:'Asia/Ho_Chi_Minh'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.clock.install({time:new Date('2026-12-26T23:59:20+07:00')});
+await p.goto('http://localhost:8191/logbook/?pv=1&l=clean-boy');await p.waitForTimeout(1500);
+const st=async(t)=>console.log(t,JSON.stringify(await p.evaluate(()=>({today:todayStr(),sel:SELECTED_DATE,view:ROUTE.view,hdr:(document.querySelector('.topbar,.top-date,.date-pill')||{}).innerText&&document.querySelector('.topbar,.top-date,.date-pill').innerText.replace(/\n/g,' ').slice(0,60),dateChip:(document.body.innerText.match(/(Sat|Sun)[a-z]*,? [A-Za-z]+ \d+|Dec \d+/g)||[]).slice(0,3)}))));
+await st('23:59:20');
+await p.clock.fastForward(60000);await p.waitForTimeout(500);await st('00:00:20 (no event)');
+await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.clock.runFor(2000);await st('after visibilitychange');
+await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await p.clock.runFor(2000);await st('after focus');
+await p.reload();await p.waitForTimeout(1200);await st('after reload');
+console.log('errs',errs);await b.close()})();

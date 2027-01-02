@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});const p=await c.newPage();
+await p.goto('http://localhost:8191/logbook/?l=reading-boy&pv=1',{waitUntil:'load'});await p.waitForTimeout(1400);await p.click('button:has-text("Got it")',{timeout:300}).catch(()=>{});
+const r=await p.evaluate(()=>{const K=STORAGE_KEY,out=[];const L=k=>(localStorage.getItem(k)||'').length;
+ DB.junk='x'.repeat(1.5e6);saveDBchk();localStorage.setItem(K+'-bakd','Mon Jan 01 2001');
+ DB.junk='y'.repeat(1.55e6);out.push('normal heavy day: saved='+saveDBchk()+' main '+L(K)+' bak '+L(K+'-bak')+' (backup kept: '+(L(K+'-bak')>1e6)+')');
+ DB.junk='z'.repeat(4.2e6);out.push('grow to 4.2M with backup present: saved='+saveDBchk()+' main '+L(K)+' bak '+L(K+'-bak')+' (backup sacrificed to make room)');
+ DB.junk='z'.repeat(5.6e6);out.push('bigger than the browser allows: saved='+saveDBchk()+' (honest error expected) main still '+L(K));
+ return out.join('\n')});
+console.log(r);await b.close()})();

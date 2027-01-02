@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();
+const ok=(n,v,x='')=>console.log((v?'PASS':'FAIL'),n,x);
+const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,100)));
+await p.goto('http://localhost:8191/logbook/?l=reading-boy',{waitUntil:'load'});await p.waitForTimeout(3000);
+const st=await p.evaluate(async()=>({ctl:!!navigator.serviceWorker.controller,caches:await caches.keys(),swCached:!!(await (await caches.open('lb-119')).match('sw.js'))}));
+ok('SW controls the page, cache lb-119 exists, sw.js NOT cached',st.ctl&&st.caches.includes('lb-119')&&!st.swCached,JSON.stringify(st));
+await c.setOffline(true);
+await p.reload({waitUntil:'load'}).catch(e=>console.log('reload err',e.message.slice(0,60)));await p.waitForTimeout(1500);
+const off=await p.evaluate(()=>({title:document.title,hasApp:!!document.getElementById('app'),len:document.body.textContent.length,stamp:window.LB_BUILD}));
+ok('offline reload still opens the app from the saved copy',off.hasApp&&off.len>500&&off.stamp==='lb-119',JSON.stringify(off));
+await c.setOffline(false);
+console.log('errs',JSON.stringify(errs.filter(e=>!/fetch|supabase|Failed|network/i.test(e))));
+await b.close()})();

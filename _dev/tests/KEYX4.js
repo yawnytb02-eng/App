@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();
+const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,80)));
+await p.goto('http://localhost:8191/logbook/?pv=1&l=clean-boy');await p.waitForTimeout(1300);
+await p.evaluate(()=>randomFillMonth(todayStr().slice(0,7),{}));
+const j=await p.evaluate(()=>JSON.parse(JSON.stringify(DB)));const k=Object.keys(j.days).sort();const n0=k.length;
+j.days["');window.__k1=1;('"]=JSON.parse(JSON.stringify(j.days[k[k.length-1]]));j.days['2026-13-99x']={};j.days['']={};fs.writeFileSync('/tmp/dmt/hostile.json',JSON.stringify(j));
+await p.evaluate(()=>nav('settings'));await p.waitForTimeout(300);
+await p.setInputFiles('#import-file-input','/tmp/dmt/hostile.json');await p.waitForTimeout(400);await p.click('text=Replace with backup');await p.waitForTimeout(700);
+await p.evaluate(()=>nav('history'));await p.waitForTimeout(400);
+console.log('days before',n0,'after import',await p.evaluate(()=>Object.keys(DB.days).length),'(hostile keys dropped, real kept)','rows',await p.evaluate(()=>document.querySelectorAll('.hist-item').length),'flag',await p.evaluate(()=>!!window.__k1),'errs',errs);
+await b.close()})();

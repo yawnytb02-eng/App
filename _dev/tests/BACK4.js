@@ -1,0 +1,17 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();let fails=0;
+const T=(n,ok,x)=>{console.log((ok?'PASS ':'FAIL ')+n+(x?' '+x:''));if(!ok)fails++};
+const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route(url=>/\/logbook\/(index\.html)?(\?.*)?$/.test(new URL(url).pathname+new URL(url).search),async r=>{const resp=await r.fetch();let t=await resp.text();t=t.replace('/[?&]pv=1(&|$)/.test(location.search) || !window.history','false || !window.history');await r.fulfill({response:resp,body:t,headers:{...resp.headers(),'content-length':String(Buffer.byteLength(t))}})});
+await p.goto('about:blank');await p.goto('http://localhost:8191/logbook/?l=reading-boy&pv=1',{waitUntil:'load'});await p.waitForTimeout(1400);await p.click('button:has-text("Got it")',{timeout:300}).catch(()=>{});await p.waitForTimeout(300);
+await p.evaluate(()=>{DB.onboarded=false;ONSTEP='welcome';render()});await p.waitForTimeout(600);
+const step=()=>p.evaluate(()=>({step:ONSTEP,back:!!document.querySelector('.onboard-back'),screen:!!document.querySelector('.onboard-screen')}));
+let s=await step();T('onboarding welcome shown, no back button',s.screen&&!s.back,JSON.stringify(s));
+await p.locator('.onboard-cta, .onboard-actions button').first().tap().catch(async()=>{await p.evaluate(()=>onboardNext())});await p.waitForTimeout(700);
+s=await step();T('moved to step 2 (has back button)',s.screen&&s.back,JSON.stringify(s));
+await p.goBack({waitUntil:'commit'}).catch(()=>{});await p.waitForTimeout(600);
+s=await step();T('OS Back -> previous setup step, still in app',p.url().includes('/logbook/')&&s.step==='welcome'&&s.screen,JSON.stringify(s));
+await p.goBack({waitUntil:'commit'}).catch(()=>{});await p.waitForTimeout(500);
+T('OS Back on the first setup screen leaves the app (root)',!p.url().includes('/logbook/'),p.url());
+T('no errors',!errs.length,errs.join('|'));
+console.log(fails?'FAILURES '+fails:'ALL PASS');await b.close()})();
